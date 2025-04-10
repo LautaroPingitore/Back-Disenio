@@ -11,40 +11,23 @@ import java.util.List;
 @Getter
 public class Hecho {
     @Setter
-    String titulo;
+    private String titulo;
     @Setter
-    String descripcion;
+    private String descripcion;
     @Setter
-    String contenido;
+    private String contenido;
     @Setter
-    Lugar lugar;
+    private Lugar lugar;
     @Setter
-    Date fechaAcontecimiento;
+    private Date fechaAcontecimiento;
     @Setter
-    Date fechaCarga;
+    private Date fechaCarga;
     @Setter
-    Origen origen;
-    List<SolicitudEliminacion> solicitudesEliminacion;
+    private Origen origen;
+    private List<SolicitudEliminacion> solicitudesEliminacion;
     @Setter
-    TipoHecho tipoHecho;
-
-    public String titulo() {
-        return titulo;
-    }
-
-    public List<SolicitudEliminacion> solicitudesEliminacion() {
-        return solicitudesEliminacion;
-    }
-
-    public boolean sonIguales(Hecho h) {
-        return titulo.equals(h.titulo());
-    }
-    public void agregarSolicitudEliminacion(SolicitudEliminacion solicitudEliminacion) {
-        solicitudesEliminacion.add(solicitudEliminacion);
-    }
-    public void eliminarSolicitudEliminacion(SolicitudEliminacion solicitudEliminacion) {
-        solicitudesEliminacion.remove(solicitudEliminacion);
-    }
+    private TipoHecho tipoHecho;
+    private Boolean estaEliminado;
 
     public Hecho(String titulo, String descripcion, String contenido, Lugar lugar, Date fechaAcontecimiento, Date fechaCargo, Origen origen) {
         this.titulo = titulo;
@@ -55,11 +38,24 @@ public class Hecho {
         this.fechaCarga = fechaCarga;
         this.origen = origen;
         this.solicitudesEliminacion = new ArrayList<SolicitudEliminacion>();
+        this.estaEliminado = false;
     }
 
-    public boolean estaEliminada() {
-        // Busca en la lista de solicitudes si hay al menos una aprobada
-        return false;
+    public boolean sonIguales(Hecho h) {
+        return titulo.equals(h.getTitulo());
+    }
+
+    public void agregarSolicitudEliminacion(SolicitudEliminacion solicitudEliminacion) {
+        solicitudesEliminacion.add(solicitudEliminacion);
+    }
+
+    public void eliminarSolicitudEliminacion(SolicitudEliminacion solicitudEliminacion) {
+        solicitudesEliminacion.remove(solicitudEliminacion);
+    }
+
+    public void eliminarHecho() {
+        this.solicitudesEliminacion = null;
+        this.estaEliminado = true;
     }
 
     @Override

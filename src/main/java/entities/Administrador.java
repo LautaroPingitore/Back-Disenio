@@ -15,8 +15,8 @@ public class Administrador {
     // Tal vez en un futuro se tenga que modificar
     private void crearCollecion(List<Hecho> hechos, String nombre, String descripcion) {
         Coleccion coleccion = new Coleccion(hechos, nombre, descripcion);
-        // Sube a la lista de todas las colecciones
         //TODO: Terminar funcion de crearColeccion
+        // Sube a la lista de todas las colecciones
     }
 
     public List<Hecho> importarHechos(String path) {
@@ -24,7 +24,7 @@ public class Administrador {
 
         try (CSVReader reader = new CSVReader(new FileReader(path))) {
             String[] datos;
-            reader.readNext(); // Salta el encabezado
+            reader.readNext();
 
             while ((datos = reader.readNext()) != null) {
                 String titulo = datos[0];
@@ -56,21 +56,31 @@ public class Administrador {
         return hechosCsv;
     }
 
-    private void manejarSolicitudEliminacion(Hecho hecho) {
+    public void manejarSolicitudEliminacion(Hecho hecho) {
         Scanner scanner = new Scanner(System.in);
-        List<SolicitudEliminacion> solicitudes = hecho.solicitudesEliminacion();
-        for (SolicitudEliminacion solicitud : solicitudes) {
+        List<SolicitudEliminacion> solicitudes = hecho.getSolicitudesEliminacion();
+        System.out.println(solicitudes.size());
+        for (int i=0; i < solicitudes.size(); i++) {
+            SolicitudEliminacion solicitud = solicitudes.get(i);
             System.out.println(solicitud.justificacion());
-            System.out.println("Desea eliminar el Hecho?");
-            boolean eliminar = scanner.nextBoolean();
-            if (eliminar) {
-                // TODO: manejarSolicitudEliminacion
-                // elimina de la coleccion y de listas publicas
-                // pero no elimina el objeto en si de la base de datos
-                // (puede usar variable en hecho llamada eliminado)
-            } else {
-                // borra la solicitud del hecho y se mantiene el hecho sin ser eliminado
-            }
+            boolean pusoRtaCorrecta = false;
+            do {
+                System.out.println("Desea eliminar el Hecho? (s/n/e)");
+                String rta = scanner.next();
+                if(rta.equals("s")) {
+                    hecho.eliminarHecho();
+                    System.out.println("Hecho Eliminado");
+                    return;
+                } else if (rta.equals("n")) {
+                    hecho.eliminarSolicitudEliminacion(solicitud);
+                    pusoRtaCorrecta = true;
+                    i--;
+                } else if (rta.equals("e")) {
+                    return;
+                } else {
+                    System.out.println("Seleccione una opcion válida");
+                }
+            } while(!pusoRtaCorrecta);
         }
     }
 }

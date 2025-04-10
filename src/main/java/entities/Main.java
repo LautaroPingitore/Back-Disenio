@@ -10,8 +10,17 @@ public class Main {
 
         for(Hecho hecho : listaHechos) {
             System.out.println(hecho);
-            System.out.println("\n");
         }
+        Hecho hecho = listaHechos.get(0);
 
+        Usuario user = new Usuario();
+        user.solicitarEliminacion(hecho, "Albion online es un MMORPG no lineal en el que escribes tu propia historia sin limitarte a seguir...");
+        user.solicitarEliminacion(hecho, "Porque si");
+        user.solicitarEliminacion(hecho, "Porque xd");
+
+        admin.manejarSolicitudEliminacion(hecho);
+
+        System.out.println("Hecho eliminado = " + hecho.getEstaEliminado());
+        System.out.println("Cantidad de solicitudes = " + hecho.getSolicitudesEliminacion().size());
     }
 }

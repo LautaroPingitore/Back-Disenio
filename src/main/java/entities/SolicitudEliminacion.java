@@ -5,8 +5,8 @@ public class SolicitudEliminacion {
     private String justificacion;
     private EstadoSolicitud estado;
 
-    public void agregarSolicitud() {
-        // agrega la solicitud a la lista del hehco
+    public void agregarSolicitud(Hecho hecho) {
+        hecho.agregarSolicitudEliminacion(this);
     }
     public String justificacion() {
         return justificacion;
@@ -16,7 +16,6 @@ public class SolicitudEliminacion {
         this.titulo = titulo;
         this.justificacion = justificacion;
     }
-
 
     @Override
     public String toString() {

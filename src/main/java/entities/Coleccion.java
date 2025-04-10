@@ -2,6 +2,8 @@ package entities;
 
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -19,7 +21,12 @@ public class Coleccion {
         this.descripcion = descripcion;
     }
 
-    public List<Hecho> hechos() {
+    public List<Hecho> getHechos() {
+        for(Hecho h : hechos) {
+            if(!h.getEstaEliminado()) {
+                hechos.add(h);
+            }
+        }
         return hechos;
     }
 }
