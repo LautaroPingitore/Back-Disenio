@@ -17,6 +17,7 @@ public class SolicitudEliminacion {
         this.justificacion = justificacion;
     }
 
+
     @Override
     public String toString() {
         return "Hecho: " + titulo + " \n Justificacion: " + justificacion + "\n";

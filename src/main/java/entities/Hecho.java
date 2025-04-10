@@ -1,19 +1,31 @@
 package entities;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 // Seria clase abstracta
+@Getter
 public class Hecho {
+    @Setter
     String titulo;
+    @Setter
     String descripcion;
+    @Setter
     String contenido;
+    @Setter
     Lugar lugar;
+    @Setter
     Date fechaAcontecimiento;
+    @Setter
     Date fechaCarga;
+    @Setter
     Origen origen;
     List<SolicitudEliminacion> solicitudesEliminacion;
+    @Setter
     TipoHecho tipoHecho;
 
     public String titulo() {

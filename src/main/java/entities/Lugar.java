@@ -1,10 +1,10 @@
 package entities;
 
 public class Lugar {
-    private Integer latitud;
-    private Integer longitud;
+    private double latitud;
+    private double longitud;
 
-    public Lugar(Integer latitud, Integer longitud) {
+    public Lugar(double latitud, double longitud) {
         this.latitud = latitud;
         this.longitud = longitud;
     }

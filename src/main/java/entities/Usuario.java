@@ -1,7 +1,9 @@
 package entities;
 
+import lombok.Getter;
 import java.util.List;
 
+@Getter
 public class Usuario {
     private boolean esContribuyente = false;
     private String nombre;

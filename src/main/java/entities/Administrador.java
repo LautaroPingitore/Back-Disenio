@@ -1,46 +1,59 @@
 package entities;
 
 import java.time.LocalDate;
+import com.opencsv.CSVReader;
 import java.util.*;
 import java.io.*;
 
 public class Administrador {
     private String nombre;
 
+    public Administrador(String nombre) {
+        this.nombre = nombre;
+    }
+
     // Tal vez en un futuro se tenga que modificar
     private void crearCollecion(List<Hecho> hechos, String nombre, String descripcion) {
         Coleccion coleccion = new Coleccion(hechos, nombre, descripcion);
         // Sube a la lista de todas las colecciones
+        //TODO: Terminar funcion de crearColeccion
     }
 
-    private void importarHechos(String path) {
-        List<Hecho> hechosCsv = new ArrayList<Hecho>();
+    public List<Hecho> importarHechos(String path) {
+        List<Hecho> hechosCsv = new ArrayList<>();
 
-        try(BufferedReader br = new BufferedReader(new FileReader(path))) {
-            String linea;
-            br.readLine(); // Saltea la primera linea
+        try (CSVReader reader = new CSVReader(new FileReader(path))) {
+            String[] datos;
+            reader.readNext(); // Salta el encabezado
 
-            while ((linea = br.readLine()) != null) {
-                String[] datos = linea.split("\\t");
-
+            while ((datos = reader.readNext()) != null) {
                 String titulo = datos[0];
                 String descripcion = datos[1];
                 String contenido = datos[2];
 
-                Integer latitud = Integer.parseInt(datos[3]);
-                Integer longitud = Integer.parseInt(datos[4]);
+                double latitud = Double.parseDouble(datos[3]);
+                double longitud = Double.parseDouble(datos[4]);
                 Lugar lugar = new Lugar(latitud, longitud);
 
-                Date fechaAcontecimiento  = new Date(Long.parseLong(datos[5]));
+                String[] listDate = datos[5].split("/");
+                Integer anio = Integer.parseInt(listDate[2]);
+                Integer mes = Integer.parseInt(listDate[1]);
+                Integer dia = Integer.parseInt(listDate[0]);
+
+                Date fechaAcontecimiento = new Date(anio, mes, dia);
                 Date fechaCarga = java.sql.Date.valueOf(LocalDate.now());
                 Origen origen = Origen.cargaDataSet;
 
                 Hecho hecho = new Hecho(titulo, descripcion, contenido, lugar, fechaAcontecimiento, fechaCarga, origen);
                 hechosCsv.add(hecho);
             }
-        } catch (IOException e) {
+
+        } catch (Exception e) {
             e.printStackTrace();
+            return null;
         }
+
+        return hechosCsv;
     }
 
     private void manejarSolicitudEliminacion(Hecho hecho) {
@@ -51,6 +64,7 @@ public class Administrador {
             System.out.println("Desea eliminar el Hecho?");
             boolean eliminar = scanner.nextBoolean();
             if (eliminar) {
+                // TODO: manejarSolicitudEliminacion
                 // elimina de la coleccion y de listas publicas
                 // pero no elimina el objeto en si de la base de datos
                 // (puede usar variable en hecho llamada eliminado)
