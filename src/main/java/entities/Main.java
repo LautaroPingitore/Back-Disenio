@@ -10,6 +10,7 @@ public class Main {
 
         for(Hecho hecho : listaHechos) {
             System.out.println(hecho);
+            System.out.println("\n");
         }
 
     }
