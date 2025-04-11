@@ -42,9 +42,10 @@ public class Administrador {
                 Integer mes = Integer.parseInt(listDate[1]);
                 Integer dia = Integer.parseInt(listDate[0]);
 
-                Date fechaAcontecimiento = new Date(anio, mes, dia);
-                Date fechaCarga = java.sql.Date.valueOf(LocalDate.now());
-                Origen origen = Origen.cargaDataSet;
+                //LocalDate fechaAcontecimiento = new LocalDate(anio, mes, dia);
+                LocalDate fechaAcontecimiento = LocalDate.of(anio, mes, dia);
+                LocalDate fechaCarga = LocalDate.now();
+                Origen origen = Origen.CARGA_DATASET;
 
                 Hecho hecho = new Hecho(titulo, descripcion, contenido, lugar, fechaAcontecimiento, fechaCarga, origen);
                 hechosCsv.add(hecho);
@@ -58,32 +59,32 @@ public class Administrador {
         return hechosCsv;
     }
 
-    // TODO achicar esto
-    public void manejarSolicitudEliminacion(Hecho hecho) {
-        Scanner scanner = new Scanner(System.in);
-        List<SolicitudEliminacion> solicitudes = hecho.getSolicitudesEliminacion();
-        System.out.println(solicitudes.size());
-        for (int i=0; i < solicitudes.size(); i++) {
-            SolicitudEliminacion solicitud = solicitudes.get(i);
-            System.out.println(solicitud.justificacion());
-            boolean pusoRtaCorrecta = false;
-            do {
-                System.out.println("Desea eliminar el Hecho? (s/n/e)");
-                String rta = scanner.next();
-                if(rta.equals("s")) {
-                    hecho.eliminarHecho();
-                    System.out.println("Hecho Eliminado");
-                    return;
-                } else if (rta.equals("n")) {
-                    hecho.eliminarSolicitudEliminacion(solicitud);
-                    pusoRtaCorrecta = true;
-                    i--;
-                } else if (rta.equals("e")) {
-                    return;
-                } else {
-                    System.out.println("Seleccione una opcion válida");
-                }
-            } while(!pusoRtaCorrecta);
-        }
-    }
+
+//    public void manejarSolicitudEliminacion(Hecho hecho) {
+//        Scanner scanner = new Scanner(System.in);
+//        List<SolicitudEliminacion> solicitudes = hecho.getSolicitudesEliminacion();
+//        System.out.println(solicitudes.size());
+//        for (int i=0; i < solicitudes.size(); i++) {
+//            SolicitudEliminacion solicitud = solicitudes.get(i);
+//            System.out.println(solicitud.getJustificacion());
+//            boolean pusoRtaCorrecta = false;
+//            do {
+//                System.out.println("Desea eliminar el Hecho? (s/n/e)");
+//                String rta = scanner.next();
+//                if(rta.equals("s")) {
+//                    hecho.eliminarHecho();
+//                    System.out.println("Hecho Eliminado");
+//                    return;
+//                } else if (rta.equals("n")) {
+//                    hecho.eliminarSolicitudEliminacion(solicitud);
+//                    pusoRtaCorrecta = true;
+//                    i--;
+//                } else if (rta.equals("e")) {
+//                    return;
+//                } else {
+//                    System.out.println("Seleccione una opcion válida");
+//                }
+//            } while(!pusoRtaCorrecta);
+//        }
+//    }
 }

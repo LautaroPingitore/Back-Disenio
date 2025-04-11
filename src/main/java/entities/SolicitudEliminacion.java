@@ -12,10 +12,6 @@ public class SolicitudEliminacion {
         hecho.agregarSolicitudEliminacion(this);
     }
 
-    // esto es un @Getter es lo mismo
-//    public String justificacion() {
-//        return justificacion;
-//    }
 
     public SolicitudEliminacion(String titulo, String justificacion) {
         this.titulo = titulo;
