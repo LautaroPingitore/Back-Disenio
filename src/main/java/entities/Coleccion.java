@@ -24,7 +24,7 @@ public class Coleccion {
         this.descripcion = descripcion;
     }
 
-    public List<Hecho> getHechos() {
+    public List<Hecho> getHechosNoEliminados() {
         for(Hecho h : hechos) {
             if(!h.getEstaEliminado()) {
                 hechos.add(h);
