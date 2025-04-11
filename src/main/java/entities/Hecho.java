@@ -20,9 +20,9 @@ public class Hecho {
     @Setter
     private Lugar lugar;
     @Setter
-    private Date fechaAcontecimiento;
+    private LocalDate fechaAcontecimiento;
     @Setter
-    private Date fechaCarga;
+    private LocalDate fechaCarga;
     @Setter
     private Origen origen;
     private List<SolicitudEliminacion> solicitudesEliminacion;
@@ -34,7 +34,7 @@ public class Hecho {
     private List<FiltroRespuesta> filtrosRtas;
     private Boolean estaEliminado;
 
-    public Hecho(String titulo, String descripcion, String contenido, Lugar lugar, Date fechaAcontecimiento, Date fechaCargo, Origen origen) {
+    public Hecho(String titulo, String descripcion, String contenido, Lugar lugar, LocalDate fechaAcontecimiento, LocalDate fechaCargo, Origen origen) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.contenido = contenido;

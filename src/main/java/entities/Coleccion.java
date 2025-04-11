@@ -3,6 +3,7 @@ package entities;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,7 +33,15 @@ public class Coleccion {
         return hechos;
     }
 
-//    public boolean perteneceAlCriterio(Hecho hecho){
-//        if(hecho.getFechaAcontecimiento() )
-//    }
+    public boolean perteneceAlCriterio(Hecho hecho){
+        return this.fechaDelHechoPerteneceAlCriterio(hecho.getFechaAcontecimiento()) &&
+                hecho.getLugar().estaEnElMismoPais(this.criterio.getLugar()) &&
+                hecho.getCategoria().equals(this.criterio.getCategoria());
+    }
+
+
+    private boolean fechaDelHechoPerteneceAlCriterio(LocalDate fecha) {
+
+        return fecha.isBefore(this.criterio.getFechaFin()) && fecha.isAfter(this.criterio.getFechaInicio());
+    }
 }

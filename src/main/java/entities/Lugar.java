@@ -16,4 +16,9 @@ public class Lugar {
     public String ciudad() {
         return "Argentina"; // te hace un calculo y te dice en que ciudad esta
     }
+
+    // TODO hacer logica para recibir un lugar y retornar si estan en el mismo pais o no
+    public boolean estaEnElMismoPais(Lugar lugar){
+        return false;
+    }
 }
