@@ -3,6 +3,7 @@ package entities;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -27,6 +28,10 @@ public class Hecho {
     private List<SolicitudEliminacion> solicitudesEliminacion;
     @Setter
     private TipoHecho tipoHecho;
+    @Setter
+    private Categoria categoria;
+    @Setter
+    private List<FiltroRespuesta> filtrosRtas;
     private Boolean estaEliminado;
 
     public Hecho(String titulo, String descripcion, String contenido, Lugar lugar, Date fechaAcontecimiento, Date fechaCargo, Origen origen) {
@@ -37,7 +42,6 @@ public class Hecho {
         this.fechaAcontecimiento = fechaAcontecimiento;
         this.fechaCarga = fechaCarga;
         this.origen = origen;
-        this.solicitudesEliminacion = new ArrayList<SolicitudEliminacion>();
         this.estaEliminado = false;
     }
 
@@ -54,7 +58,8 @@ public class Hecho {
     }
 
     public void eliminarHecho() {
-        this.solicitudesEliminacion = null;
+        // no debemos borrarlo ya que se quiere guardar informacion intermanete aunque este eliminado
+        //this.solicitudesEliminacion = null;
         this.estaEliminado = true;
     }
 

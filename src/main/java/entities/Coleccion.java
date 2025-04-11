@@ -9,11 +9,13 @@ import java.util.List;
 @Getter
 public class Coleccion {
 
-    private List<Hecho> hechos;
+    private List<Hecho> hechos = new ArrayList<>();
     @Setter
     private String titulo;
     @Setter
     private String descripcion;
+    @Setter
+    private CriterioDePertenencia criterio;
 
     public Coleccion(List<Hecho> hechos, String titulo, String descripcion) {
         this.hechos = hechos;
@@ -29,4 +31,8 @@ public class Coleccion {
         }
         return hechos;
     }
+
+//    public boolean perteneceAlCriterio(Hecho hecho){
+//        if(hecho.getFechaAcontecimiento() )
+//    }
 }

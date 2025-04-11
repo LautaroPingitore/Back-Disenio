@@ -12,13 +12,15 @@ public class Administrador {
         this.nombre = nombre;
     }
 
-    // Tal vez en un futuro se tenga que modificar
-    private void crearCollecion(List<Hecho> hechos, String nombre, String descripcion) {
-        Coleccion coleccion = new Coleccion(hechos, nombre, descripcion);
-        //TODO: Terminar funcion de crearColeccion
-        // Sube a la lista de todas las colecciones
-    }
+    // Este metodo no haria nada, cuando el admin quiera crear una coleccion lo va a hacer con una vista, el controller
+    // va a recibir la solicitud y lo va a instanciar pero no accediendo a este metodo (seria un paso mas)
+//    private void crearCollecion(List<Hecho> hechos, String nombre, String descripcion) {
+//        Coleccion coleccion = new Coleccion(hechos, nombre, descripcion);
+//        //TODO: Terminar funcion de crearColeccion
+//        // Sube a la lista de todas las colecciones
+//    }
 
+    // TODO pasar a una clase cargaCSV
     public List<Hecho> importarHechos(String path) {
         List<Hecho> hechosCsv = new ArrayList<>();
 
@@ -56,6 +58,7 @@ public class Administrador {
         return hechosCsv;
     }
 
+    // TODO achicar esto
     public void manejarSolicitudEliminacion(Hecho hecho) {
         Scanner scanner = new Scanner(System.in);
         List<SolicitudEliminacion> solicitudes = hecho.getSolicitudesEliminacion();

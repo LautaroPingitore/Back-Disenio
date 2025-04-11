@@ -1,7 +1,7 @@
 package entities;
 
 public enum EstadoSolicitud {
-    aprobada,
-    rechazada,
-    enProceso
+    APROBADA,
+    RECHAZADA,
+    EN_PROCESO
 }

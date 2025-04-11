@@ -1,7 +1,7 @@
 package entities;
 
 public enum Origen {
-    cargaManual,
-    cargaDataSet,
-    cargaContribuyente
+    CARGA_MANUAL,
+    CARGA_DATASET,
+    CARGA_CONTRIBUYENTE
 }
