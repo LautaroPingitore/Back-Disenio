@@ -1,24 +1,24 @@
 package entities;
 
-public class Lugar {
-    private double latitud;
-    private double longitud;
+import lombok.Getter;
+import lombok.Setter;
 
-    public Lugar(double latitud, double longitud) {
+@Getter
+public class Lugar {
+    @Setter
+    private double latitud;
+    @Setter
+    private double longitud;
+    private Pais pais;
+
+    public Lugar(double latitud, double longitud, Pais pais) {
         this.latitud = latitud;
         this.longitud = longitud;
+        // TODO: Remplazar esto con un metodo que te devuelva el pais
+        this.pais = pais;
     }
 
-    public String pais() {
-        return "argentina"; // te hace un calculo y te dice en que pais esta
-    }
-
-    public String ciudad() {
-        return "Argentina"; // te hace un calculo y te dice en que ciudad esta
-    }
-
-    // TODO hacer logica para recibir un lugar y retornar si estan en el mismo pais o no
-    public boolean estaEnElMismoPais(Lugar lugar){
-        return false;
+    private Pais calcularPais() {
+        return new Pais("");
     }
 }

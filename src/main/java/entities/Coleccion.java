@@ -1,22 +1,24 @@
 package entities;
 
+import entities.Criterios.CriterioDePertenencia;
+import entities.Filtros.FiltroRespuesta;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Getter
 public class Coleccion {
-
-    private List<Hecho> hechos = new ArrayList<>();
+    private List<Hecho> hechos;
     @Setter
     private String titulo;
     @Setter
     private String descripcion;
     @Setter
-    private CriterioDePertenencia criterio;
+    private List <CriterioDePertenencia> criterios = new ArrayList<>();
+    @Setter
+    private List<FiltroRespuesta> filtroRespuestas = new ArrayList<>();
 
     public Coleccion(List<Hecho> hechos, String titulo, String descripcion) {
         this.hechos = hechos;
@@ -24,24 +26,35 @@ public class Coleccion {
         this.descripcion = descripcion;
     }
 
-    public List<Hecho> getHechos() {
-        for(Hecho h : hechos) {
-            if(!h.getEstaEliminado()) {
-                hechos.add(h);
+    public List<Hecho> getHechosDisponibles() {
+        return hechos.stream().filter(Hecho::getEstaDisponible).toList();
+    }
+
+
+    public void agregarFiltro(FiltroRespuesta filtro) {
+        filtroRespuestas.add(filtro);
+    }
+
+    public void eliminarFiltro(FiltroRespuesta filtro) {
+        filtroRespuestas.remove(filtro);
+    }
+
+    public void agregarCriterio(CriterioDePertenencia criterio) {
+        criterios.add(criterio);
+    }
+
+    public void eliminarCriterio(CriterioDePertenencia criterio) {
+        criterios.remove(criterio);
+    }
+
+    public Boolean cumpleTodosLosCriterios(Hecho hecho){
+
+        for (CriterioDePertenencia criterio : criterios){
+            if (!criterio.cumpleConElCriterio(hecho)) {
+                return false;
             }
         }
-        return hechos;
+        return true;
     }
 
-    public boolean perteneceAlCriterio(Hecho hecho){
-        return this.fechaDelHechoPerteneceAlCriterio(hecho.getFechaAcontecimiento()) &&
-                hecho.getLugar().estaEnElMismoPais(this.criterio.getLugar()) &&
-                hecho.getCategoria().equals(this.criterio.getCategoria());
-    }
-
-
-    private boolean fechaDelHechoPerteneceAlCriterio(LocalDate fecha) {
-
-        return fecha.isBefore(this.criterio.getFechaFin()) && fecha.isAfter(this.criterio.getFechaInicio());
-    }
 }

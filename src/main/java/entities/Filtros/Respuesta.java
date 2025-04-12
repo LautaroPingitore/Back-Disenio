@@ -1,4 +1,4 @@
-package entities;
+package entities.Filtros;
 
 public class Respuesta {
     private Pregunta pregunta;

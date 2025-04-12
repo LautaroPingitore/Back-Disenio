@@ -1,4 +1,6 @@
-package entities;
+package entities.Filtros;
+
+import entities.Filtros.Pregunta;
 
 import java.util.List;
 
