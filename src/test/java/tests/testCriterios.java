@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class testCriterios {
 
+    ManejoCsv manejoCsv = new ManejoCsv();
     String pathCsv = "desastres_tecnologicos_argentina.csv";
-    Administrador admin = new Administrador("Pepita");
-    List<Hecho> listaHechos = new ArrayList<Hecho>(admin.importarHechos(pathCsv));
+    List<Hecho> listaHechos = new ArrayList<Hecho>(manejoCsv.importarCsv(pathCsv));
     Pais pais = new Pais("Argentina");
 
     Hecho hecho1 = new Hecho("Pepita", "Pe", new Categoria("Incendios"), new Lugar(-20.5,50, pais), LocalDate.of(2021, 4,5), LocalDate.of(2021, 4,5), Origen.CARGA_DATASET);

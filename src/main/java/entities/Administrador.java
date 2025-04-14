@@ -21,45 +21,8 @@ public class Administrador {
 //    }
 
     // TODO pasar a una clase cargaCSV
-    public List<Hecho> importarHechos(String path) {
-        List<Hecho> hechosCsv = new ArrayList<>();
-
-        try (CSVReader reader = new CSVReader(new FileReader(path))) {
-            String[] datos;
-            reader.readNext();
-
-            while ((datos = reader.readNext()) != null) {
-                String titulo = datos[0];
-                String descripcion = datos[1];
-                String nombreCategoria = datos[2];
-
-                Categoria categoria = new Categoria(nombreCategoria);
-
-                double latitud = Double.parseDouble(datos[3]);
-                double longitud = Double.parseDouble(datos[4]);
-                // TODO: Eliminar el new Pais cuando se arregle la clase Pais
-                Lugar lugar = new Lugar(latitud, longitud, new Pais(""));
-
-                String[] listDate = datos[5].split("/");
-                Integer anio = Integer.parseInt(listDate[2]);
-                Integer mes = Integer.parseInt(listDate[1]);
-                Integer dia = Integer.parseInt(listDate[0]);
-
-                //LocalDate fechaAcontecimiento = new LocalDate(anio, mes, dia);
-                LocalDate fechaAcontecimiento = LocalDate.of(anio, mes, dia);
-                LocalDate fechaCarga = LocalDate.now();
-                Origen origen = Origen.CARGA_DATASET;
-
-                Hecho hecho = new Hecho(titulo, descripcion, categoria, lugar, fechaAcontecimiento, fechaCarga, origen);
-                hechosCsv.add(hecho);
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
-
-        return hechosCsv;
+    public List<Hecho> importarHechos(ManejoCsv manejoCsv, String path) {
+        return manejoCsv.importarCsv(path);
     }
 
 
