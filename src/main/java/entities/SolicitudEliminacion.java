@@ -8,15 +8,16 @@ public class SolicitudEliminacion {
     private String justificacion;
     private EstadoSolicitud estado;
 
-    public void agregarSolicitud(Hecho hecho) {
-        hecho.agregarSolicitudEliminacion(this);
-    }
-
-
     public SolicitudEliminacion(String titulo, String justificacion) {
         this.titulo = titulo;
         this.justificacion = justificacion;
     }
+
+    public void cambiarEstado(EstadoSolicitud nuevoEstado) {
+        estado = nuevoEstado;
+    }
+
+
 
     @Override
     public String toString() {

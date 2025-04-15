@@ -14,11 +14,6 @@ public class Lugar {
     public Lugar(double latitud, double longitud, Pais pais) {
         this.latitud = latitud;
         this.longitud = longitud;
-        // TODO: Remplazar esto con un metodo que te devuelva el pais
         this.pais = pais;
-    }
-
-    private Pais calcularPais() {
-        return new Pais("");
     }
 }

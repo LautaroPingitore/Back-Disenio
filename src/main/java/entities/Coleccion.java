@@ -10,7 +10,7 @@ import java.util.List;
 
 @Getter
 public class Coleccion {
-    private List<Hecho> hechos;
+    private List<Hecho> hechos = new ArrayList<>();
     @Setter
     private String titulo;
     @Setter
@@ -46,6 +46,10 @@ public class Coleccion {
     public void eliminarCriterio(CriterioDePertenencia criterio) {
         criterios.remove(criterio);
     }
+
+    public void agregarHecho(Hecho hecho) { hechos.add(hecho);}
+
+    public void eliminarHecho(Hecho hecho) { hechos.remove(hecho);}
 
     public Boolean cumpleTodosLosCriterios(Hecho hecho){
 

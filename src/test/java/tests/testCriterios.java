@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class testCriterios {
 
+    // para que se usa el csv en este test?
     ManejoCsv manejoCsv = new ManejoCsv();
     String pathCsv = "desastres_tecnologicos_argentina.csv";
     List<Hecho> listaHechos = new ArrayList<Hecho>(manejoCsv.importarCsv(pathCsv));

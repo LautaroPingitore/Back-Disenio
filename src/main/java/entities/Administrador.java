@@ -16,11 +16,9 @@ public class Administrador {
     // va a recibir la solicitud y lo va a instanciar pero no accediendo a este metodo (seria un paso mas)
 //    private void crearCollecion(List<Hecho> hechos, String nombre, String descripcion) {
 //        Coleccion coleccion = new Coleccion(hechos, nombre, descripcion);
-//        //TODO: Terminar funcion de crearColeccion
 //        // Sube a la lista de todas las colecciones
 //    }
 
-    // TODO pasar a una clase cargaCSV
     public List<Hecho> importarHechos(ManejoCsv manejoCsv, String path) {
         return manejoCsv.importarCsv(path);
     }
