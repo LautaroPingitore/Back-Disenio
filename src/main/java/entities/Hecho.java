@@ -20,7 +20,7 @@ public class Hecho {
     @Setter
     private LocalDate fechaCarga;
     @Setter
-    private Origen origen;
+    private CargaOrigen cargaOrigen;
     private List<SolicitudEliminacion> solicitudesEliminacion = new ArrayList<>();
     ;
     @Setter
@@ -29,15 +29,17 @@ public class Hecho {
     private Categoria categoria;
     private Boolean estaDisponible;
     private String multimedia;
+    @Setter
+    private Usuario usuario;
 
-    public Hecho(String titulo, String descripcion, Categoria categoria, Lugar lugar, LocalDate fechaAcontecimiento, LocalDate fechaCargo, Origen origen) {
+    public Hecho(String titulo, String descripcion, Categoria categoria, Lugar lugar, LocalDate fechaAcontecimiento, LocalDate fechaCargo, CargaOrigen cargaOrigen) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.categoria = categoria;
         this.lugar = lugar;
         this.fechaAcontecimiento = fechaAcontecimiento;
         this.fechaCarga = fechaCargo;
-        this.origen = origen;
+        this.cargaOrigen = cargaOrigen;
         this.estaDisponible = false;
     }
 

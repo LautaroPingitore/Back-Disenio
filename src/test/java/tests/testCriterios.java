@@ -22,8 +22,8 @@ public class testCriterios {
     List<Hecho> listaHechos = new ArrayList<Hecho>(manejoCsv.importarCsv(pathCsv));
     Pais pais = new Pais("Argentina");
 
-    Hecho hecho1 = new Hecho("Pepita", "Pe", new Categoria("Incendios"), new Lugar(-20.5,50, pais), LocalDate.of(2021, 4,5), LocalDate.of(2021, 4,5), Origen.CARGA_DATASET);
-    Hecho hecho2 = new Hecho("Pepito", "Pe", new Categoria("Terremoto"), new Lugar(2,3, new Pais("Chile")), LocalDate.of(2000, 4,5), LocalDate.of(2000, 4,5), Origen.CARGA_DATASET);
+    Hecho hecho1 = new Hecho("Pepita", "Pe", new Categoria("Incendios"), new Lugar(-20.5,50, pais), LocalDate.of(2021, 4,5), LocalDate.of(2021, 4,5), CargaOrigen.CARGA_DATASET);
+    Hecho hecho2 = new Hecho("Pepito", "Pe", new Categoria("Terremoto"), new Lugar(2,3, new Pais("Chile")), LocalDate.of(2000, 4,5), LocalDate.of(2000, 4,5), CargaOrigen.CARGA_DATASET);
 
     @Test
     @DisplayName("El criterio Fecha funciona correctamente")

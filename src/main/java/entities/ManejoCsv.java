@@ -42,9 +42,9 @@ public class ManejoCsv {
                 //LocalDate fechaAcontecimiento = new LocalDate(anio, mes, dia);
                 LocalDate fechaAcontecimiento = LocalDate.of(anio, mes, dia);
                 LocalDate fechaCarga = LocalDate.now();
-                Origen origen = Origen.CARGA_DATASET;
+                CargaOrigen cargaOrigen = CargaOrigen.CARGA_DATASET;
 
-                Hecho hecho = new Hecho(titulo, descripcion, categoria, lugar, fechaAcontecimiento, fechaCarga, origen);
+                Hecho hecho = new Hecho(titulo, descripcion, categoria, lugar, fechaAcontecimiento, fechaCarga, cargaOrigen);
                 hechosCsv.add(hecho);
             }
 

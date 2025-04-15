@@ -1,6 +1,6 @@
 package entities;
 
-public enum Origen {
+public enum CargaOrigen {
     CARGA_MANUAL,
     CARGA_DATASET,
     CARGA_CONTRIBUYENTE
