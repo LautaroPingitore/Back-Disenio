@@ -11,9 +11,9 @@ public class Lugar {
     private double longitud;
     private Pais pais;
 
-    public Lugar(double latitud, double longitud, Pais pais) {
+    public Lugar(double latitud, double longitud) {
         this.latitud = latitud;
         this.longitud = longitud;
-        this.pais = pais;
+        //this.pais = this.calcularPais();
     }
 }

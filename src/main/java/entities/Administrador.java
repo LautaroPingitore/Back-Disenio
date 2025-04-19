@@ -14,10 +14,10 @@ public class Administrador {
 
     // Este metodo no haria nada, cuando el admin quiera crear una coleccion lo va a hacer con una vista, el controller
     // va a recibir la solicitud y lo va a instanciar pero no accediendo a este metodo (seria un paso mas)
-//    private void crearCollecion(List<Hecho> hechos, String nombre, String descripcion) {
-//        Coleccion coleccion = new Coleccion(hechos, nombre, descripcion);
-//        // Sube a la lista de todas las colecciones
-//    }
+    public Coleccion crearCollecion(List<Hecho> hechos, String nombre, String descripcion) {
+        return new Coleccion(hechos, nombre, descripcion);
+        // Sube a la lista de todas las colecciones
+    }
 
     public List<Hecho> importarHechos(ManejoCsv manejoCsv, String path) {
         return manejoCsv.importarCsv(path);

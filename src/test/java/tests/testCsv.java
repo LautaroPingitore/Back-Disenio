@@ -12,8 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class testCsv {
     String pathCsv = "desastres_tecnologicos_argentina.csv";
-    ManejoCsv manejoCsv = new ManejoCsv();
-    List<Hecho> listaHechos = new ArrayList<Hecho>(manejoCsv.importarCsv(pathCsv));
+    List<Hecho> listaHechos = new ArrayList<Hecho>(ManejoCsv.importarCsv(pathCsv));
 
     @Test
     @DisplayName("El hecho se importa correctamente")

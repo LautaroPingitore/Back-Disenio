@@ -15,9 +15,7 @@ public class Usuario {
     private Integer edad;
     private Rol rol;
 
-    public Usuario(){
-
-    }
+    public Usuario(){}
     public Usuario(String nombre) {
         this.nombre = nombre;
     }

@@ -1,5 +1,6 @@
 package entities;
 
+import entities.utils.ParseFecha;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -22,9 +23,6 @@ public class Hecho {
     @Setter
     private CargaOrigen cargaOrigen;
     private List<SolicitudEliminacion> solicitudesEliminacion = new ArrayList<>();
-    ;
-    @Setter
-    private TipoHecho tipoHecho;
     @Setter
     private Categoria categoria;
     private Boolean estaDisponible;
@@ -32,13 +30,13 @@ public class Hecho {
     @Setter
     private Usuario usuario;
 
-    public Hecho(String titulo, String descripcion, Categoria categoria, Lugar lugar, LocalDate fechaAcontecimiento, LocalDate fechaCargo, CargaOrigen cargaOrigen) {
+    public Hecho(String titulo, String descripcion, String categoria, Lugar lugar, LocalDate fechaAcontecimiento, CargaOrigen cargaOrigen) {
         this.titulo = titulo;
         this.descripcion = descripcion;
-        this.categoria = categoria;
+        this.categoria = Categoria.obtenerCategoria(categoria);
         this.lugar = lugar;
         this.fechaAcontecimiento = fechaAcontecimiento;
-        this.fechaCarga = fechaCargo;
+        this.fechaCarga = LocalDate.now();
         this.cargaOrigen = cargaOrigen;
         this.estaDisponible = false;
     }
