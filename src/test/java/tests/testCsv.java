@@ -20,7 +20,7 @@ public class testCsv {
         Hecho hecho = listaHechos.get(0);
 
         assertEquals("Chivilcoy en alerta por Emanación de gas tóxico", hecho.getTitulo());
-        assertEquals("Emanación de gas tóxico", hecho.getCategoria().getNombreCategoria());
+        assertEquals("Emanación de gas tóxico", hecho.getCategoria().getNombre());
         assertEquals(-60.035774, hecho.getLugar().getLongitud());
         assertEquals(LocalDate.of(2022, 6,7), hecho.getFechaAcontecimiento());
     }

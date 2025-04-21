@@ -11,7 +11,7 @@ import java.util.List;
 @Getter
 public class Hecho {
     @Setter
-    private String titulo;
+    private TituloHecho titulo;
     @Setter
     private String descripcion;
     @Setter
@@ -30,7 +30,7 @@ public class Hecho {
     @Setter
     private Usuario usuario;
 
-    public Hecho(String titulo, String descripcion, String categoria, Lugar lugar, LocalDate fechaAcontecimiento, CargaOrigen cargaOrigen) {
+    public Hecho(TituloHecho titulo, String descripcion, String categoria, Lugar lugar, LocalDate fechaAcontecimiento, CargaOrigen cargaOrigen) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.categoria = Categoria.obtenerCategoria(categoria);

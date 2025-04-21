@@ -1,7 +1,6 @@
 package entities.Criterios;
 
 import entities.Categoria;
-import entities.Criterios.CriterioDePertenencia;
 import entities.Hecho;
 
 public class CriterioSegunCategoria implements CriterioDePertenencia {
@@ -14,6 +13,6 @@ public class CriterioSegunCategoria implements CriterioDePertenencia {
 
     @Override
     public boolean cumpleConElCriterio(Hecho hecho) {
-        return hecho.getCategoria().getNombreCategoria().equals(this.categoria.getNombreCategoria());
+        return hecho.getCategoria().getNombre().equals(this.categoria.getNombre());
     }
 }

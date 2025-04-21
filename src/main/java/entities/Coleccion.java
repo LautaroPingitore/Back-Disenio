@@ -1,6 +1,7 @@
 package entities;
 
 import entities.Criterios.CriterioDePertenencia;
+import entities.Filtros.FiltroHecho;
 import entities.Filtros.FiltroRespuesta;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,9 +17,9 @@ public class Coleccion {
     @Setter
     private String descripcion;
     @Setter
-    private List <CriterioDePertenencia> criterios = new ArrayList<>();
+    private List<CriterioDePertenencia> criterios = new ArrayList<>();
     @Setter
-    private List<FiltroRespuesta> filtroRespuestas = new ArrayList<>();
+    private List<FiltroHecho> filtros = new ArrayList<>();
 
     public Coleccion(List<Hecho> hechos, String titulo, String descripcion) {
         this.hechos = hechos;
@@ -28,15 +29,6 @@ public class Coleccion {
 
     public List<Hecho> getHechosDisponibles() {
         return hechos.stream().filter(Hecho::getEstaDisponible).toList();
-    }
-
-
-    public void agregarFiltro(FiltroRespuesta filtro) {
-        filtroRespuestas.add(filtro);
-    }
-
-    public void eliminarFiltro(FiltroRespuesta filtro) {
-        filtroRespuestas.remove(filtro);
     }
 
     public void agregarCriterio(CriterioDePertenencia criterio) {
@@ -52,5 +44,11 @@ public class Coleccion {
     public void eliminarHecho(Hecho hecho) { hechos.remove(hecho);}
 
     public Boolean cumpleTodosLosCriterios(Hecho hecho){ return criterios.stream().allMatch(c -> c.cumpleConElCriterio(hecho));}
+
+    public Boolean cumpleTodosLosFiltros(Hecho hecho){ return filtros.stream().allMatch(f -> f.cumpleConFiltro(hecho));}
+
+    public List<Hecho> filtrarHechos(){ return hechos.stream().filter(this::cumpleTodosLosFiltros).toList();}
+
+    public List<Hecho> hechosQueCumplenCriterios(){ return hechos.stream().filter(this::cumpleTodosLosCriterios).toList();}
 
 }
