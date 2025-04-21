@@ -3,6 +3,7 @@ package entities;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -14,10 +15,12 @@ public class Usuario {
     private String email;
     private Integer edad;
     private Rol rol;
+    private List<SolicitudEliminacion> solicitudes = new ArrayList<>();
 
     public Usuario(){}
     public Usuario(String nombre) {
         this.nombre = nombre;
+        this.rol = Rol.CONTRIBUYENTE;
     }
 
 
@@ -32,10 +35,14 @@ public class Usuario {
 //        }
 //    }
 
-//    public void solicitarEliminacion(Hecho hecho, String justificacion) {
-//        SolicitudEliminacion solicitud = new SolicitudEliminacion(hecho.getTitulo(), justificacion);
-//        solicitud.agregarSolicitud(hecho);
-//    }
+    public void solicitarEliminacion(Hecho hecho, String justificacion) {
+        if(rol == Rol.CONTRIBUYENTE) {
+            SolicitudEliminacion solicitud = new SolicitudEliminacion(hecho.getTitulo().getNombre(), justificacion);
+            hecho.agregarSolicitudEliminacion(solicitud);
+            this.solicitudes.add(solicitud);
+        }
+
+    }
 
 //    public void subirHecho(Hecho hecho) {
 //        esContribuyente = true;

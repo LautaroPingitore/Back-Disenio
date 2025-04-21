@@ -18,9 +18,11 @@ public class testCsv {
     @DisplayName("El hecho se importa correctamente")
     public void seImportaCorrectante() {
         Hecho hecho = listaHechos.get(0);
+        TituloHecho t1 = TituloHecho.obtenerTitulo("Chivilcoy en alerta por Emanación de gas tóxico");
+        Categoria c1 = Categoria.obtenerCategoria("Emanación de gas tóxico");
 
-        assertEquals("Chivilcoy en alerta por Emanación de gas tóxico", hecho.getTitulo());
-        assertEquals("Emanación de gas tóxico", hecho.getCategoria().getNombre());
+        assertEquals(t1, hecho.getTitulo());
+        assertEquals(c1, hecho.getCategoria());
         assertEquals(-60.035774, hecho.getLugar().getLongitud());
         assertEquals(LocalDate.of(2022, 6,7), hecho.getFechaAcontecimiento());
     }

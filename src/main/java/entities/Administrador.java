@@ -21,5 +21,14 @@ public class Administrador {
     public List<Hecho> importarHechos(ManejoCsv manejoCsv, String path) {
         return manejoCsv.importarCsv(path);
     }
-
+    
+    public void manejarSolicitudEliminacion(Hecho hecho, Boolean eliminarHecho, int indexActualizar) {
+        SolicitudEliminacion solicitud = hecho.getSolicitudesEliminacion().get(indexActualizar);
+        if (eliminarHecho) {
+            hecho.eliminarHecho();
+            solicitud.cambiarEstado(EstadoSolicitud.APROBADA);
+        } else {
+            hecho.eliminarSolicitudEliminacion(solicitud);
+        }
+    }
 }

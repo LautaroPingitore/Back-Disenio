@@ -29,6 +29,7 @@ public class Hecho {
     private String multimedia;
     @Setter
     private Usuario usuario;
+    private List<Etiqueta> etiquetas = new ArrayList<>();
 
     public Hecho(TituloHecho titulo, String descripcion, String categoria, Lugar lugar, LocalDate fechaAcontecimiento, CargaOrigen cargaOrigen) {
         this.titulo = titulo;
@@ -41,16 +42,25 @@ public class Hecho {
         this.estaDisponible = false;
     }
 
-    public void agregarSolicitudEliminacion(SolicitudEliminacion solicitudEliminacion) {
-        solicitudesEliminacion.add(solicitudEliminacion);
+    public void agregarSolicitudEliminacion(SolicitudEliminacion solicitud) {
+        this.solicitudesEliminacion.add(solicitud);
     }
 
-    public void eliminarSolicitudEliminacion(SolicitudEliminacion solicitudEliminacion) {
-        solicitudesEliminacion.remove(solicitudEliminacion);
+    public void eliminarSolicitudEliminacion(SolicitudEliminacion solicitud) {
+        this.solicitudesEliminacion.remove(solicitud);
+        solicitud.cambiarEstado(EstadoSolicitud.RECHAZADA);
     }
 
     public void eliminarHecho() {
         this.estaDisponible = false;
+    }
+    
+    public void agregarEtiqueta(Etiqueta etiqueta) {
+        this.etiquetas.add(etiqueta);
+    }
+
+    public void eliminarEtiqueta(Etiqueta etiqueta) {
+        this.etiquetas.remove(etiqueta);
     }
 
 
@@ -58,6 +68,6 @@ public class Hecho {
     public String toString() {
         return "Titulo: " + titulo;
     }
-
+    
 }
 

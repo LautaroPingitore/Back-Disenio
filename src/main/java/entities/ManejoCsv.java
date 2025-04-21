@@ -21,7 +21,7 @@ public class ManejoCsv {
 
             while ((datos = reader.readNext()) != null) {
                 String titulo = datos[0];
-                TituloHecho tituloHecho = new TituloHecho(titulo);
+                TituloHecho tituloHecho = TituloHecho.obtenerTitulo(titulo);
                 String descripcion = datos[1];
                 String nombreCategoria = datos[2];
 
