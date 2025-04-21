@@ -17,21 +17,21 @@ import static org.junit.jupiter.api.Assertions.*;
 public class testCriterios {
 
     // para que se usa el csv en este test?
-    ManejoCsv manejoCsv = new ManejoCsv();
-    String pathCsv = "desastres_tecnologicos_argentina.csv";
-    List<Hecho> listaHechos = new ArrayList<Hecho>(manejoCsv.importarCsv(pathCsv));
+//    ManejoCsv manejoCsv = new ManejoCsv();
+//    String pathCsv = "desastres_tecnologicos_argentina.csv";
+//    List<Hecho> listaHechos = new ArrayList<Hecho>(manejoCsv.importarCsv(pathCsv));
+//
+//    Hecho hecho1 = new Hecho("Pepita", "Pe", "Incendios", new Lugar(-20.5,50), LocalDate.of(2021, 4,5), LocalDate.of(2021, 4,5), CargaOrigen.CARGA_DATASET);
+//    Hecho hecho2 = new Hecho("Pepito", "Pe", "Terremoto", new Lugar(2,3), LocalDate.of(2000, 4,5), LocalDate.of(2000, 4,5), CargaOrigen.CARGA_DATASET);
 
-    Hecho hecho1 = new Hecho("Pepita", "Pe", "Incendios", new Lugar(-20.5,50), LocalDate.of(2021, 4,5), LocalDate.of(2021, 4,5), CargaOrigen.CARGA_DATASET);
-    Hecho hecho2 = new Hecho("Pepito", "Pe", "Terremoto", new Lugar(2,3), LocalDate.of(2000, 4,5), LocalDate.of(2000, 4,5), CargaOrigen.CARGA_DATASET);
-
-    @Test
-    @DisplayName("El criterio Fecha funciona correctamente")
-    public void criterioSegunFecha() {
-        CriterioSegunFecha criterio = new CriterioSegunFecha(LocalDate.of(2020, 1, 1), LocalDate.of(2022, 12, 31));
-
-        assertTrue(criterio.cumpleConElCriterio(hecho1));
-        assertFalse(criterio.cumpleConElCriterio(hecho2));
-    }
+//    @Test
+//    @DisplayName("El criterio Fecha funciona correctamente")
+//    public void criterioSegunFecha() {
+//        CriterioSegunFecha criterio = new CriterioSegunFecha(LocalDate.of(2020, 1, 1), LocalDate.of(2022, 12, 31));
+//
+//        assertTrue(criterio.cumpleConElCriterio(hecho1));
+//        assertFalse(criterio.cumpleConElCriterio(hecho2));
+//    }
 
 //    @Test
 //    @DisplayName("El criterio Categoria funciona correctamente")

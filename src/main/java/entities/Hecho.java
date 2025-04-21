@@ -41,10 +41,6 @@ public class Hecho {
         this.estaDisponible = false;
     }
 
-    public boolean sonIguales(Hecho h) {
-        return titulo.equals(h.getTitulo());
-    }
-
     public void agregarSolicitudEliminacion(SolicitudEliminacion solicitudEliminacion) {
         solicitudesEliminacion.add(solicitudEliminacion);
     }

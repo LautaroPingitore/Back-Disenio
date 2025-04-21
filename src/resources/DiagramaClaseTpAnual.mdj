@@ -11720,7 +11720,7 @@
 											"font": "Arial;13;1",
 											"left": 421,
 											"top": 135,
-											"width": 76.2353515625,
+											"width": 92.853515625,
 											"height": 13,
 											"text": "TituloHecho"
 										},
@@ -11755,7 +11755,7 @@
 									"font": "Arial;13;0",
 									"left": 416,
 									"top": 128,
-									"width": 86.2353515625,
+									"width": 102.853515625,
 									"height": 25,
 									"stereotypeLabel": {
 										"$ref": "AAAAAAGWWJXWVc9EMw0="
@@ -11792,16 +11792,16 @@
 											"font": "Arial;13;0",
 											"left": 421,
 											"top": 158,
-											"width": 76.2353515625,
+											"width": 92.853515625,
 											"height": 13,
-											"text": "+titulo: String",
+											"text": "+nombre: String",
 											"horizontalAlignment": 0
 										}
 									],
 									"font": "Arial;13;0",
 									"left": 416,
 									"top": 153,
-									"width": 86.2353515625,
+									"width": 102.853515625,
 									"height": 23
 								},
 								{
@@ -11816,7 +11816,7 @@
 									"font": "Arial;13;0",
 									"left": 416,
 									"top": 176,
-									"width": 86.2353515625,
+									"width": 102.853515625,
 									"height": 10
 								},
 								{
@@ -11856,7 +11856,7 @@
 							"containerChangeable": true,
 							"left": 416,
 							"top": 128,
-							"width": 86.2353515625,
+							"width": 102.853515625,
 							"height": 58,
 							"nameCompartment": {
 								"$ref": "AAAAAAGWWJXWVc9DqIo="
@@ -11895,8 +11895,8 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 493,
-									"top": 205,
+									"left": 499,
+									"top": 204,
 									"height": 13,
 									"alpha": 1.5707963267948966,
 									"distance": 15,
@@ -11916,8 +11916,8 @@
 									},
 									"visible": null,
 									"font": "Arial;13;0",
-									"left": 482,
-									"top": 216,
+									"left": 488,
+									"top": 215,
 									"height": 13,
 									"alpha": 1.5707963267948966,
 									"distance": 30,
@@ -11937,8 +11937,8 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 514,
-									"top": 184,
+									"left": 520,
+									"top": 183,
 									"height": 13,
 									"alpha": -1.5707963267948966,
 									"distance": 15,
@@ -11958,8 +11958,8 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 490,
-									"top": 202,
+									"left": 495,
+									"top": 200,
 									"height": 13,
 									"alpha": 0.5235987755982988,
 									"distance": 30,
@@ -11979,8 +11979,8 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 479,
-									"top": 210,
+									"left": 484,
+									"top": 208,
 									"height": 13,
 									"alpha": 0.7853981633974483,
 									"distance": 40,
@@ -12000,8 +12000,8 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 512,
-									"top": 185,
+									"left": 517,
+									"top": 184,
 									"height": 13,
 									"alpha": -0.5235987755982988,
 									"distance": 25,
@@ -12021,8 +12021,8 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 496,
-									"top": 208,
+									"left": 503,
+									"top": 209,
 									"height": 13,
 									"alpha": -0.5235987755982988,
 									"distance": 30,
@@ -12041,7 +12041,7 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 489,
+									"left": 495,
 									"top": 219,
 									"height": 13,
 									"alpha": -0.7853981633974483,
@@ -12061,7 +12061,7 @@
 									},
 									"visible": false,
 									"font": "Arial;13;0",
-									"left": 513,
+									"left": 520,
 									"top": 186,
 									"height": 13,
 									"alpha": 0.5235987755982988,
@@ -12107,7 +12107,7 @@
 								"$ref": "AAAAAAGV/VF3h0qqubM="
 							},
 							"lineStyle": 1,
-							"points": "519:216;489:186",
+							"points": "524:215;496:186",
 							"showVisibility": true,
 							"nameLabel": {
 								"$ref": "AAAAAAGWWJYd0NuylsQ="
@@ -15316,7 +15316,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGWWJXWVc9A+BM="
 							},
-							"name": "titulo",
+							"name": "nombre",
 							"type": "String"
 						}
 					]

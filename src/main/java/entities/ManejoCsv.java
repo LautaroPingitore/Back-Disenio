@@ -21,19 +21,19 @@ public class ManejoCsv {
 
             while ((datos = reader.readNext()) != null) {
                 String titulo = datos[0];
+                TituloHecho tituloHecho = new TituloHecho(titulo);
                 String descripcion = datos[1];
                 String nombreCategoria = datos[2];
 
                 double latitud = Double.parseDouble(datos[3]);
                 double longitud = Double.parseDouble(datos[4]);
-                // TODO: Eliminar el new Pais cuando se arregle la clase Pais
-                Lugar lugar = new Lugar(latitud, longitud);//, new Pais(""));
+                Lugar lugar = new Lugar(latitud, longitud);
 
                 LocalDate fechaAcontecimiento = ParseFecha.parseFecha(datos[5]);
 
                 CargaOrigen cargaOrigen = CargaOrigen.CARGA_DATASET;
 
-                Hecho hecho = new Hecho(titulo, descripcion, nombreCategoria, lugar, fechaAcontecimiento, cargaOrigen);
+                Hecho hecho = new Hecho(tituloHecho, descripcion, nombreCategoria, lugar, fechaAcontecimiento, cargaOrigen);
                 hechosCsv.add(hecho);
             }
 
