@@ -51,14 +51,6 @@ public class Coleccion {
 
     public void eliminarHecho(Hecho hecho) { hechos.remove(hecho);}
 
-    public Boolean cumpleTodosLosCriterios(Hecho hecho){
-
-        for (CriterioDePertenencia criterio : criterios){
-            if (!criterio.cumpleConElCriterio(hecho)) {
-                return false;
-            }
-        }
-        return true;
-    }
+    public Boolean cumpleTodosLosCriterios(Hecho hecho){ return criterios.stream().allMatch(c -> c.cumpleConElCriterio(hecho));}
 
 }
