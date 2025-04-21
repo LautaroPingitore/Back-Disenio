@@ -10,7 +10,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class testCsv {
+public class testEscenarioCsv {
     String pathCsv = "desastres_tecnologicos_argentina.csv";
     List<Hecho> listaHechos = new ArrayList<Hecho>(ManejoCsv.importarCsv(pathCsv));
 

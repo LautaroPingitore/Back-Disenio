@@ -12,12 +12,6 @@ public class Administrador {
         this.nombre = nombre;
     }
 
-
-    public Coleccion crearCollecion(List<Hecho> hechos, String nombre, String descripcion) {
-        return new Coleccion(hechos, nombre, descripcion);
-        // Sube a la lista de todas las colecciones
-    }
-
     public List<Hecho> importarHechos(ManejoCsv manejoCsv, String path) {
         return manejoCsv.importarCsv(path);
     }

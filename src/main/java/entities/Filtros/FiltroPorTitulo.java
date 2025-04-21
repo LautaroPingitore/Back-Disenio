@@ -12,7 +12,7 @@ public class FiltroPorTitulo implements FiltroHecho {
     }
 
     @Override
-    public Boolean cumpleConFiltro(Hecho hecho) {
+    public Boolean cumpleConElFiltro(Hecho hecho) {
         return hecho.getTitulo().getNombre().equals(this.titulo.getNombre());
     }
 }

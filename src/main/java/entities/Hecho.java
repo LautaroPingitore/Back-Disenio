@@ -39,7 +39,7 @@ public class Hecho {
         this.fechaAcontecimiento = fechaAcontecimiento;
         this.fechaCarga = LocalDate.now();
         this.cargaOrigen = cargaOrigen;
-        this.estaDisponible = false;
+        this.estaDisponible = true;
     }
 
     public void agregarSolicitudEliminacion(SolicitudEliminacion solicitud) {

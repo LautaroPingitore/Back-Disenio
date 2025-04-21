@@ -2,7 +2,6 @@ package entities;
 
 import entities.Criterios.CriterioDePertenencia;
 import entities.Filtros.FiltroHecho;
-import entities.Filtros.FiltroRespuesta;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -41,6 +40,8 @@ public class Coleccion {
     public void agregarHecho(Hecho hecho) {
         if(hecho.getEstaDisponible()) {
             hechos.add(hecho);
+        } else {
+            throw new IllegalArgumentException("El hecho no se puede agregar ya que no esta disponible");
         }
     }
 
@@ -51,7 +52,7 @@ public class Coleccion {
     }
 
     public Boolean cumpleTodosLosFiltros(Hecho hecho, List<FiltroHecho> filtros){
-        return filtros.stream().allMatch(f -> f.cumpleConFiltro(hecho));
+        return filtros.stream().allMatch(f -> f.cumpleConElFiltro(hecho));
     }
 
     public List<Hecho> filtrarHechos(List<FiltroHecho> filtros) {
@@ -60,7 +61,7 @@ public class Coleccion {
 
     public List<Hecho> hechosQueCumplenCriterios(){return hechos.stream().filter(this::cumpleTodosLosCriterios).toList();}
 
-    public void refactorizarColeccion() {
+    public void refactorizarHechosQueCumplenCriterios() {
         this.hechos = this.hechosQueCumplenCriterios();
     }
 

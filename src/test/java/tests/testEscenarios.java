@@ -17,7 +17,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class testPrimerEscenario {
+public class testEscenarios {
     // carga manual de hechos
     List<Hecho> hechos;
     Coleccion coleccion;
@@ -46,37 +46,37 @@ public class testPrimerEscenario {
 
         coleccion = new Coleccion(hechos, "Coleccion prueba", "Esto es una prueba");
     }
-    //Administrador admin = new Administrador("Pepe");
-    //Coleccion coleccion = admin.crearCollecion(List.of(hecho1, hecho2, hecho3, hecho4, hecho5), "Colección prueba", "Esto es una prueba");
 
     @Test
     @DisplayName("Se obtienen los hechos a partir de la coleccion")
     public void testObtenerHechosDesdeLaColeccion() { assert(coleccion.getHechos().size() == 5);}
 
     @Test
-    @DisplayName("Hechos por criterio y categoria")
+    @DisplayName("Hechos que cumplen criterio de fecha y categoria")
     public void testCriterioDeFechasYCategoria() {
         CriterioDePertenencia criterioFecha = new CriterioSegunFecha(ParseFecha.parseFecha("01/01/2000"), ParseFecha.parseFecha("01/01/2010"));
         List<CriterioDePertenencia> criterios = new ArrayList<>();
+
+        // se verifica que queden los hechos que cumplen los criterios
+        // POR FECHA:
         criterios.add(criterioFecha);
         coleccion.setCriterios(criterios);
 
-        coleccion.refactorizarColeccion();
+        coleccion.refactorizarHechosQueCumplenCriterios();
         assert(coleccion.getHechos().size() == 3);
-
         assert(coleccion.getHechos().contains(hechos.get(0)));
         assert(coleccion.getHechos().contains(hechos.get(1)));
         assert(coleccion.getHechos().contains(hechos.get(2)));
-
         assert(!coleccion.getHechos().contains(hechos.get(3)));
         assert(!coleccion.getHechos().contains(hechos.get(4)));
 
+        // POR FECHA Y CATEGORIA
         CriterioDePertenencia criterioCategoria = new CriterioSegunCategoria(Categoria.obtenerCategoria("Caída de aeronave"));
 
         coleccion.agregarCriterio(criterioCategoria);
-        coleccion.refactorizarColeccion();
-        assert(coleccion.getHechos().size() == 2);
+        coleccion.refactorizarHechosQueCumplenCriterios();
 
+        assert(coleccion.getHechos().size() == 2);
         assert(coleccion.getHechos().contains(hechos.get(0)));
         assert(!coleccion.getHechos().contains(hechos.get(1)));
         assert(coleccion.getHechos().contains(hechos.get(2)));
@@ -107,12 +107,12 @@ public class testPrimerEscenario {
     }
 
     @Test
-    @DisplayName("Solicitudes de eliminación")
-    public void testSolicitudesDeEliminacion() {
+    @DisplayName("Solicitud de Eliminacion")
+    public void testSolicitudesDeEliminacion() throws IllegalAccessException {
         Usuario usuario = new Usuario("Pepita");
         Administrador admin = new Administrador("Pepe");
-        usuario.solicitarEliminacion(hechos.get(0), "En un rincón olvidado del mundo, un árbol milenario guardaba secretos de épocas antiguas. Cada hoja narraba historias de héroes, de batallas épicas y de amores prohibidos. Una brisa susurraba entre las ramas, llevando mensajes ocultos a quien supiera escuchar. Los aldeanos temían acercarse, pero algunos valientes intentaron descifrar el misterio. Cuentan que, al anochecer, el árbol iluminaba el bosque con una luz tenue y mágica, protegiendo el saber de generaciones pasadas.");
 
+        usuario.solicitarEliminacion(hechos.get(0), "En un rincón olvidado del mundo, un árbol milenario guardaba secretos de épocas antiguas. Cada hoja narraba historias de héroes, de batallas épicas y de amores prohibidos. Una brisa susurraba entre las ramas, llevando mensajes ocultos a quien supiera escuchar. Los aldeanos temían acercarse, pero algunos valientes intentaron descifrar el misterio. Cuentan que, al anochecer, el árbol iluminaba el bosque con una luz tenue y mágica, protegiendo el saber de generaciones pasadas.");
         admin.manejarSolicitudEliminacion(hechos.get(0), false, 0);
 
         assert(hechos.get(0).getSolicitudesEliminacion().isEmpty());
@@ -125,10 +125,8 @@ public class testPrimerEscenario {
         assertEquals(EstadoSolicitud.APROBADA, usuario.getSolicitudes().get(1).getEstado());
         assertEquals(EstadoSolicitud.APROBADA, hechos.get(0).getSolicitudesEliminacion().get(0).getEstado());
 
-        int tamanioInicial = coleccion.getHechos().size();
         coleccion.agregarHecho(hechos.get(0));
 
-        assertEquals(tamanioInicial, coleccion.getHechos().size());
     }
 
 

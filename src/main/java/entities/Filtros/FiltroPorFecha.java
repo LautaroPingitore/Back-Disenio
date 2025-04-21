@@ -9,7 +9,7 @@ public class FiltroPorFecha implements FiltroHecho {
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
     @Override
-    public Boolean cumpleConFiltro(Hecho hecho) {
+    public Boolean cumpleConElFiltro(Hecho hecho) {
         return hecho.getFechaAcontecimiento().isBefore(this.fechaFin) && hecho.getFechaAcontecimiento().isAfter(this.fechaInicio);
     }
 }
