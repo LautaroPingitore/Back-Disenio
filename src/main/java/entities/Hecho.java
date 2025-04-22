@@ -1,5 +1,6 @@
 package entities;
 
+import entities.utils.ParseFecha;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,11 +11,9 @@ import java.util.List;
 @Getter
 public class Hecho {
     @Setter
-    private String titulo;
+    private TituloHecho titulo;
     @Setter
     private String descripcion;
-    @Setter
-    private String contenido;
     @Setter
     private Lugar lugar;
     @Setter
@@ -22,41 +21,48 @@ public class Hecho {
     @Setter
     private LocalDate fechaCarga;
     @Setter
-    private Origen origen;
-    private List<SolicitudEliminacion> solicitudesEliminacion = new ArrayList<>();;
-    @Setter
-    private TipoHecho tipoHecho;
+    private CargaOrigen cargaOrigen;
+    private List<SolicitudEliminacion> solicitudesEliminacion = new ArrayList<>();
     @Setter
     private Categoria categoria;
     private Boolean estaDisponible;
     private String multimedia;
+    @Setter
+    private Usuario usuario;
+    private List<Etiqueta> etiquetas = new ArrayList<>();
 
-    public Hecho(String titulo, String descripcion, String contenido, Lugar lugar, LocalDate fechaAcontecimiento, LocalDate fechaCargo, Origen origen) {
+    public Hecho(TituloHecho titulo, String descripcion, String categoria, Lugar lugar, LocalDate fechaAcontecimiento, CargaOrigen cargaOrigen) {
         this.titulo = titulo;
         this.descripcion = descripcion;
-        this.contenido = contenido;
+        this.categoria = Categoria.obtenerCategoria(categoria);
         this.lugar = lugar;
         this.fechaAcontecimiento = fechaAcontecimiento;
-        this.fechaCarga = fechaCargo;
-        this.origen = origen;
-        this.estaDisponible = false;
+        this.fechaCarga = LocalDate.now();
+        this.cargaOrigen = cargaOrigen;
+        this.estaDisponible = true;
     }
 
-    public boolean sonIguales(Hecho h) {
-        return titulo.equals(h.getTitulo());
+    public void agregarSolicitudEliminacion(SolicitudEliminacion solicitud) {
+        this.solicitudesEliminacion.add(solicitud);
     }
 
-    public void agregarSolicitudEliminacion(SolicitudEliminacion solicitudEliminacion) {
-        solicitudesEliminacion.add(solicitudEliminacion);
-    }
-
-    public void eliminarSolicitudEliminacion(SolicitudEliminacion solicitudEliminacion) {
-        solicitudesEliminacion.remove(solicitudEliminacion);
+    public void eliminarSolicitudEliminacion(SolicitudEliminacion solicitud) {
+        this.solicitudesEliminacion.remove(solicitud);
+        solicitud.cambiarEstado(EstadoSolicitud.RECHAZADA);
     }
 
     public void eliminarHecho() {
         this.estaDisponible = false;
     }
+    
+    public void agregarEtiqueta(Etiqueta etiqueta) {
+        this.etiquetas.add(etiqueta);
+    }
+
+    public void eliminarEtiqueta(Etiqueta etiqueta) {
+        this.etiquetas.remove(etiqueta);
+    }
+
 
 
 
@@ -65,6 +71,6 @@ public class Hecho {
     public String toString() {
         return "Titulo: " + titulo;
     }
-
+    
 }
 
