@@ -125,6 +125,7 @@ public class testEscenarios {
         assertEquals(EstadoSolicitud.APROBADA, usuario.getSolicitudes().get(1).getEstado());
         assertEquals(EstadoSolicitud.APROBADA, hechos.get(0).getSolicitudesEliminacion().get(0).getEstado());
 
+        // lanza excepcion
         coleccion.agregarHecho(hechos.get(0));
 
     }
