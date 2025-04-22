@@ -1,4 +1,5 @@
 package entities.Criterios;
+import entities.Categoria;
 import entities.Criterios.CriterioDePertenencia;
 import entities.Hecho;
 
