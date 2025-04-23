@@ -11,6 +11,8 @@ public class Administrador {
     public Administrador(String nombre) {
         this.nombre = nombre;
     }
+
+    // TODO responsabilidad de otra capa
     public List<Hecho> importarHechos(ManejoCsv manejoCsv, String path) {
         return manejoCsv.importarCsv(path);
     }

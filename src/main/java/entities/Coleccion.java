@@ -54,6 +54,7 @@ public class Coleccion {
     }
 
     public List<Hecho> filtrarHechos(List<FiltroHecho> filtros) {
+        // TODO filtrar hechos disponibles
         return hechos.stream().filter(h -> this.cumpleTodosLosFiltros(h, filtros)).toList();
     }
 

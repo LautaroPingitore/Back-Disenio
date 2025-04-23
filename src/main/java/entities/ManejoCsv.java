@@ -11,7 +11,7 @@ import java.util.List;
 
 @Getter
 public class ManejoCsv {
-
+    // TODO manejar posibles errores en la importacion (ej falta titulo)
     public static List<Hecho> importarCsv(String path) {
         List<Hecho> hechosCsv = new ArrayList<>();
 
