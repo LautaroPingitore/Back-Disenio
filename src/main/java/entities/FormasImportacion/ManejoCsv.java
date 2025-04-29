@@ -1,6 +1,10 @@
-package entities;
+package entities.FormasImportacion;
 
 import com.opencsv.CSVReader;
+import entities.CargaOrigen;
+import entities.Hecho;
+import entities.Lugar;
+import entities.TituloHecho;
 import entities.utils.ParseFecha;
 import lombok.Getter;
 
@@ -9,10 +13,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-@Getter
-public class ManejoCsv {
-    // TODO manejar posibles errores en la importacion (ej falta titulo)
-    public static List<Hecho> importarCsv(String path) {
+public class ManejoCsv implements ImportarHechos {
+    @Override
+    public List<Hecho> importarHechos(String path) {
         List<Hecho> hechosCsv = new ArrayList<>();
 
         try (CSVReader reader = new CSVReader(new FileReader(path))) {
@@ -20,6 +23,10 @@ public class ManejoCsv {
             reader.readNext();
 
             while ((datos = reader.readNext()) != null) {
+                if(datos.length != 6) {
+                    throw new Exception("Datos invalidos");
+                }
+                
                 String titulo = datos[0];
                 TituloHecho tituloHecho = TituloHecho.obtenerTitulo(titulo);
                 String descripcion = datos[1];

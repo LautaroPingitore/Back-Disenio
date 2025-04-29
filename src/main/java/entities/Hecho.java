@@ -48,7 +48,6 @@ public class Hecho {
 
     public void eliminarSolicitudEliminacion(SolicitudEliminacion solicitud) {
         this.solicitudesEliminacion.remove(solicitud);
-        solicitud.cambiarEstado(EstadoSolicitud.RECHAZADA);
     }
 
     public void eliminarHecho() {
@@ -62,10 +61,6 @@ public class Hecho {
     public void eliminarEtiqueta(Etiqueta etiqueta) {
         this.etiquetas.remove(etiqueta);
     }
-
-
-
-
 
     @Override
     public String toString() {

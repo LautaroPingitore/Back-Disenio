@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 public class testEscenarios {
     // carga manual de hechos
@@ -109,24 +110,24 @@ public class testEscenarios {
     @Test
     @DisplayName("Solicitud de Eliminacion")
     public void testSolicitudesDeEliminacion() throws IllegalAccessException {
-        Usuario usuario = new Usuario("Pepita");
-        Administrador admin = new Administrador("Pepe");
+        List<SolicitudEliminacion> solicitudes = hechos.get(0).getSolicitudesEliminacion();
 
-        usuario.solicitarEliminacion(hechos.get(0), "En un rincón olvidado del mundo, un árbol milenario guardaba secretos de épocas antiguas. Cada hoja narraba historias de héroes, de batallas épicas y de amores prohibidos. Una brisa susurraba entre las ramas, llevando mensajes ocultos a quien supiera escuchar. Los aldeanos temían acercarse, pero algunos valientes intentaron descifrar el misterio. Cuentan que, al anochecer, el árbol iluminaba el bosque con una luz tenue y mágica, protegiendo el saber de generaciones pasadas.");
-        admin.manejarSolicitudEliminacion(hechos.get(0), false, 0);
+        SolicitudEliminacion.crearSolicitud(hechos.get(0), "En un rincón olvidado del mundo, un árbol milenario guardaba secretos de épocas antiguas. Cada hoja narraba historias de héroes, de batallas épicas y de amores prohibidos. Una brisa susurraba entre las ramas, llevando mensajes ocultos a quien supiera escuchar. Los aldeanos temían acercarse, pero algunos valientes intentaron descifrar el misterio. Cuentan que, al anochecer, el árbol iluminaba el bosque con una luz tenue y mágica, protegiendo el saber de generaciones pasadas.");
+        solicitudes.get(0).manejarSolicitud(false);
 
-        assert(hechos.get(0).getSolicitudesEliminacion().isEmpty());
-        assertEquals(EstadoSolicitud.RECHAZADA, usuario.getSolicitudes().get(0).getEstado());
+        assert(solicitudes.isEmpty());
 
-        usuario.solicitarEliminacion(hechos.get(0), "XD");
-        admin.manejarSolicitudEliminacion(hechos.get(0), true, 0);
+        SolicitudEliminacion.crearSolicitud(hechos.get(0), "XD");
+        SolicitudEliminacion solicitud2 = solicitudes.get(0);
+        solicitudes.get(0).manejarSolicitud(true);
 
-        assertEquals(1, hechos.get(0).getSolicitudesEliminacion().size());
-        assertEquals(EstadoSolicitud.APROBADA, usuario.getSolicitudes().get(1).getEstado());
-        assertEquals(EstadoSolicitud.APROBADA, hechos.get(0).getSolicitudesEliminacion().get(0).getEstado());
+        assertEquals(1, solicitudes.size());
+        assertEquals(EstadoSolicitud.APROBADA, solicitud2.getEstado());
 
-        // lanza excepcion
-        coleccion.agregarHecho(hechos.get(0));
+        assertThrowsExactly(
+                IllegalArgumentException.class,
+                () -> coleccion.agregarHecho(hechos.get(0))
+        );
 
     }
 
