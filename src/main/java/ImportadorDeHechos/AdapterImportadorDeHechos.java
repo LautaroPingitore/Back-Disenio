@@ -1,8 +1,9 @@
-package entities.FormasImportacion;
+package ImportadorDeHechos;
+
 import entities.Hecho;
+
 import java.util.List;
 
-public interface ImportarHechos {
+public interface AdapterImportadorDeHechos {
     public List<Hecho> importarHechos(String path);
 }
-

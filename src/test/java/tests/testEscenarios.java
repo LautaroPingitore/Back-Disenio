@@ -7,7 +7,7 @@ import entities.Criterios.CriterioSegunFecha;
 import entities.Filtros.FiltroHecho;
 import entities.Filtros.FiltroPorCategoria;
 import entities.Filtros.FiltroPorTitulo;
-import entities.utils.ParseFecha;
+import entities.Utils.ParseFecha;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

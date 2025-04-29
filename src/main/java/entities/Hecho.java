@@ -1,6 +1,5 @@
 package entities;
 
-import entities.utils.ParseFecha;
 import lombok.Getter;
 import lombok.Setter;
 

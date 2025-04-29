@@ -1,19 +1,15 @@
-package entities.FormasImportacion;
+package ImportadorDeHechos;
 
 import com.opencsv.CSVReader;
-import entities.CargaOrigen;
-import entities.Hecho;
-import entities.Lugar;
-import entities.TituloHecho;
-import entities.utils.ParseFecha;
-import lombok.Getter;
+import entities.*;
+import entities.Utils.ParseFecha;
 
 import java.io.FileReader;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ManejoCsv implements ImportarHechos {
+public class ImportadorDeHechosCSV implements AdapterImportadorDeHechos {
     @Override
     public List<Hecho> importarHechos(String path) {
         List<Hecho> hechosCsv = new ArrayList<>();
