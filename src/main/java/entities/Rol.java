@@ -2,5 +2,6 @@ package entities;
 
 public enum Rol {
     VISUALIZADOR,
-    CONTRIBUYENTE
+    CONTRIBUYENTE,
+    ADMINISTRADOR
 }

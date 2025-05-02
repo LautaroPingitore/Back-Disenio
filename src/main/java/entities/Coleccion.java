@@ -49,12 +49,12 @@ public class Coleccion {
         return criterios.stream().allMatch(c -> c.cumpleConElCriterio(hecho));
     }
 
-    public Boolean cumpleTodosLosFiltros(Hecho hecho, List<FiltroHecho> filtros){
-        return filtros.stream().allMatch(f -> f.cumpleConElFiltro(hecho));
-    }
+//    public Boolean cumpleTodosLosFiltros(Hecho hecho, List<FiltroHecho> filtros){
+//        return filtros.stream().allMatch(f -> f.cumpleConElFiltro(hecho));
+//    }
 
-    public List<Hecho> filtrarHechos(List<FiltroHecho> filtros) {
-        return this.getHechosDisponibles().stream().filter(h -> this.cumpleTodosLosFiltros(h, filtros)).toList();
+    public List<Hecho> filtrarHechos(FiltroHecho filtro) {
+        return this.getHechosDisponibles().stream().filter(filtro::cumpleConElFiltro).toList();
     }
 
     public List<Hecho> hechosQueCumplenCriterios(){return hechos.stream().filter(this::cumpleTodosLosCriterios).toList();}
