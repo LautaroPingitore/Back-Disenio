@@ -1,8 +1,11 @@
 package entities;
 
 import lombok.Getter;
+import lombok.Setter;
 
 public class SolicitudEliminacion {
+    @Setter
+    private Long id;
     private Hecho hecho;
     @Getter
     private String justificacion;

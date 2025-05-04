@@ -11,6 +11,8 @@ import java.util.Locale;
 
 @Getter
 public class Coleccion {
+    @Setter
+    private Long id;
     private List<Hecho> hechos = new ArrayList<>();
     @Setter
     private String titulo;

@@ -10,6 +10,8 @@ import java.util.List;
 @Getter
 public class Hecho {
     @Setter
+    private long id;
+    @Setter
     private TituloHecho titulo;
     @Setter
     private String descripcion;

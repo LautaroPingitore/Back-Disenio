@@ -1,4 +1,4 @@
-package ImportadorDeHechos;
+package entities.ImportadorDeHechos;
 
 import com.opencsv.CSVReader;
 import entities.*;

@@ -6,5 +6,4 @@ public class Administrador {
     public Administrador(String nombre) {
         this.nombre = nombre;
     }
-
 }

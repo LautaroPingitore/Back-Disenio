@@ -5,6 +5,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Etiqueta {
+    private Long id;
     private String nombre;
 
     public Etiqueta(String nombre) {

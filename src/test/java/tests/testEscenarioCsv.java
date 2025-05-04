@@ -1,7 +1,7 @@
 package tests;
 
 import entities.*;
-import ImportadorDeHechos.ImportadorDeHechosCSV;
+import entities.ImportadorDeHechos.ImportadorDeHechosCSV;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

@@ -6,10 +6,9 @@ import entities.TituloHecho;
 import java.util.List;
 
 public interface IHechosRepository {
-public void guardarHecho(Hecho hecho);
-public void eliminarHecho(Hecho hecho);
-public List<Hecho> obtenerHechos();
-public Hecho obtenerHechoPorNombre(TituloHecho titulo);
-//public Hecho obtenerHechoPorId(int id);
-
+    public void guardarHecho(Hecho hecho);
+    public void eliminarHecho(Hecho hecho);
+    public List<Hecho> obtenerHechos();
+    public Hecho obtenerHechoPorNombre(TituloHecho titulo);
+    public Hecho obtenerHechoPorId(int id);
 }
