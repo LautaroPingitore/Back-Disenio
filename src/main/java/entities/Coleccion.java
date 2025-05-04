@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Getter
 public class Coleccion {
@@ -62,5 +63,6 @@ public class Coleccion {
     public void refactorizarHechosQueCumplenCriterios() {
         this.hechos = this.hechosQueCumplenCriterios();
     }
+
 
 }
