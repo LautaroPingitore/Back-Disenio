@@ -3,26 +3,42 @@ package entities;
 import lombok.Getter;
 
 public class SolicitudEliminacion {
-    private String titulo;
+    private Hecho hecho;
     @Getter
     private String justificacion;
     @Getter
     private EstadoSolicitud estado;
 
-    public SolicitudEliminacion(String titulo, String justificacion) {
-        this.titulo = titulo;
+    private SolicitudEliminacion(Hecho hecho, String justificacion) {
+        this.hecho = hecho;
         this.justificacion = justificacion;
         this.estado = EstadoSolicitud.PENDIENTE;
     }
 
-    public void cambiarEstado(EstadoSolicitud estadoNuevo) {
+    static public void crearSolicitud(Hecho hecho, String justificacion) {
+        SolicitudEliminacion solicitud = new SolicitudEliminacion(hecho, justificacion);
+        hecho.agregarSolicitudEliminacion(solicitud);
+    }
+
+    public void manejarSolicitud(Boolean seElimina) {
+        if(seElimina) {
+            this.cambiarEstado(EstadoSolicitud.APROBADA);
+            hecho.eliminarHecho();
+        } else {
+            this.cambiarEstado(EstadoSolicitud.APROBADA);
+            hecho.eliminarSolicitudEliminacion(this);
+        }
+    }
+
+    private void cambiarEstado(EstadoSolicitud estadoNuevo) {
         this.estado = estadoNuevo;
     }
 
     @Override
     public String toString() {
-        return "Hecho: " + titulo + " \n Justificacion: " + justificacion + "\n";
+        return "Hecho: " + this.hecho.getTitulo() + " \n Justificacion: " + justificacion + "\n";
     }
+
 
 
 }

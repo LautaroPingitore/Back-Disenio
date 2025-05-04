@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Getter
 public class Coleccion {
@@ -49,13 +50,12 @@ public class Coleccion {
         return criterios.stream().allMatch(c -> c.cumpleConElCriterio(hecho));
     }
 
-    public Boolean cumpleTodosLosFiltros(Hecho hecho, List<FiltroHecho> filtros){
-        return filtros.stream().allMatch(f -> f.cumpleConElFiltro(hecho));
-    }
+//    public Boolean cumpleTodosLosFiltros(Hecho hecho, List<FiltroHecho> filtros){
+//        return filtros.stream().allMatch(f -> f.cumpleConElFiltro(hecho));
+//    }
 
-    public List<Hecho> filtrarHechos(List<FiltroHecho> filtros) {
-        // TODO filtrar hechos disponibles
-        return hechos.stream().filter(h -> this.cumpleTodosLosFiltros(h, filtros)).toList();
+    public List<Hecho> filtrarHechos(FiltroHecho filtro) {
+        return this.getHechosDisponibles().stream().filter(filtro::cumpleConElFiltro).toList();
     }
 
     public List<Hecho> hechosQueCumplenCriterios(){return hechos.stream().filter(this::cumpleTodosLosCriterios).toList();}
@@ -63,5 +63,6 @@ public class Coleccion {
     public void refactorizarHechosQueCumplenCriterios() {
         this.hechos = this.hechosQueCumplenCriterios();
     }
+
 
 }
