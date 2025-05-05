@@ -1,13 +1,13 @@
 package tests;
 
-import entities.*;
-import entities.Criterios.CriterioDePertenencia;
-import entities.Criterios.CriterioSegunCategoria;
-import entities.Criterios.CriterioSegunFecha;
-import entities.Filtros.FiltroHecho;
-import entities.Filtros.FiltroPorCategoria;
-import entities.Filtros.FiltroPorTitulo;
-import entities.Utils.ParseFecha;
+import models.entities.Criterios.CriterioDePertenencia;
+import models.entities.Criterios.CriterioSegunCategoria;
+import models.entities.Criterios.CriterioSegunFecha;
+import models.entities.Filtros.FiltroHecho;
+import models.entities.Filtros.FiltroPorCategoria;
+import models.entities.Filtros.FiltroPorTitulo;
+import models.entities.Utils.ParseFecha;
+import models.entities.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
