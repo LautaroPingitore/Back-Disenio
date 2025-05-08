@@ -1,7 +1,7 @@
 package models.entities;
 
 import models.entities.Criterios.CriterioDePertenencia;
-import models.entities.Filtros.FiltroHecho;
+import models.entities.FiltroHecho;
 import lombok.Getter;
 import lombok.Setter;
 

@@ -15,4 +15,10 @@ public class Lugar {
         this.latitud = latitud;
         this.longitud = longitud;
     }
+
+    public Lugar(double latitud, double longitud, Pais pais) {
+        this.latitud = latitud;
+        this.longitud = longitud;
+        this.pais = pais;
+    }
 }

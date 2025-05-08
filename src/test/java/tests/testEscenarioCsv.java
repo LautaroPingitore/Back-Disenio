@@ -3,7 +3,6 @@ package tests;
 import models.entities.Categoria;
 import models.entities.Hecho;
 import models.entities.ImportadorDeHechos.ImportadorDeHechosCSV;
-import models.entities.TituloHecho;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

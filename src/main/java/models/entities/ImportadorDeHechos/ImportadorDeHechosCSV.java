@@ -5,7 +5,6 @@ import entities.*;
 import models.entities.CargaOrigen;
 import models.entities.Hecho;
 import models.entities.Lugar;
-import models.entities.TituloHecho;
 import models.entities.Utils.ParseFecha;
 
 import java.io.FileReader;
