@@ -1,5 +1,6 @@
 package models.repositories.implemnets;
 
+import models.entities.FiltroHecho;
 import models.entities.Hecho;
 import org.springframework.stereotype.Repository;
 import models.repositories.IHechosRepository;
@@ -38,8 +39,8 @@ public class HechosRepository implements IHechosRepository {
     }
 
     @Override
-    public List<Hecho> obtenerHechos() {
-        return this.hechos;
+    public List<Hecho> obtenerHechos(FiltroHecho filtro) {
+        return this.hechos.stream().filter(filtro::cumpleConFiltros).toList();
     }
 
     @Override
