@@ -1,7 +1,8 @@
 package services.impl;
 
 import models.dtos.input.FiltroInputDTO;
-import models.entities.Utils.Page;
+import models.dtos.input.PageInputDTO;
+import models.dtos.output.PageOutputDTO;
 import models.entities.Utils.StringToCargaOrigen;
 import services.IHechoService;
 import models.dtos.LugarDTO;
@@ -17,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -81,7 +84,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List <HechoOutputDTO> getAllHechos(Page paginacion, FiltroInputDTO filtroDTO){
+    public PageOutputDTO getAllHechos(PageInputDTO paginacion, FiltroInputDTO filtroDTO){
         Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(filtroDTO.getIdCategoria().orElse(null));
         LocalDate fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
         LocalDate fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
@@ -90,11 +93,22 @@ public class HechoService implements IHechoService {
 
         FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen);
 
-        return this.hechosRepository
+        List<HechoOutputDTO> hechosOutputDTO = this.hechosRepository
                 .obtenerHechos(paginacion, filtro)
                 .stream()
                 .map(this::toOutputDTO)
                 .toList();
+
+        Integer total = this.hechosRepository.coutAll();
+        Integer totalPages = (int) Math.ceil((double) total / paginacion.getLimit());
+
+        PageOutputDTO pageOutputDTO = new PageOutputDTO(
+                paginacion.getPage(),
+                paginacion.getLimit(),
+                total,
+                totalPages,
+                new ArrayList<>(hechosOutputDTO));
+        return pageOutputDTO;
     }
 
     @Override

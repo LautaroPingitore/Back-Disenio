@@ -1,14 +1,13 @@
 package models.repositories.implemnets;
 
+import models.dtos.input.PageInputDTO;
 import models.entities.FiltroHecho;
 import models.entities.Hecho;
-import models.entities.Utils.Page;
 import org.springframework.stereotype.Repository;
 import models.repositories.IHechosRepository;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.IntStream;
 
 @Repository
 public class HechosRepository implements IHechosRepository {
@@ -40,7 +39,7 @@ public class HechosRepository implements IHechosRepository {
     }
 
     @Override
-    public List<Hecho> obtenerHechos(Page paginacion, FiltroHecho filtro) {
+    public List<Hecho> obtenerHechos(PageInputDTO paginacion, FiltroHecho filtro) {
         List<Hecho> hechosFiltrados = this.hechos.stream().filter(filtro::cumpleConFiltros).toList();
 
         int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
@@ -69,5 +68,10 @@ public class HechosRepository implements IHechosRepository {
     public Hecho updateHecho(int index, Hecho hechoNuevo) {
         this.hechos.set(index, hechoNuevo);
         return hechoNuevo;
+    }
+
+    @Override
+    public Integer coutAll() {
+        return this.hechos.size();
     }
 }

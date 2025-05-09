@@ -2,12 +2,12 @@ package controllers;
 
 import models.dtos.input.FiltroInputDTO;
 import models.dtos.input.HechoInputDTO;
+import models.dtos.input.PageInputDTO;
 import models.dtos.output.HechoOutputDTO;
-import models.entities.Utils.Page;
+import models.dtos.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import services.IHechoService;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/hechos")
@@ -24,7 +24,7 @@ public class HechoController {
     }
 
     @GetMapping
-    public List<HechoOutputDTO> getAllHechos(
+    public PageOutputDTO getAllHechos(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Long idCategoria,
@@ -33,7 +33,7 @@ public class HechoController {
             @RequestParam(required = false) Long idPais,
             @RequestParam(required = false) String cargaOrigen
     ) {
-        Page paginacion = new Page(page, limit);
+        PageInputDTO paginacion = new PageInputDTO(page, limit);
         FiltroInputDTO filtro = new FiltroInputDTO(idCategoria, fechaInicio, fechaFin, idPais, cargaOrigen);
 
         return this.hechoService.getAllHechos(paginacion, filtro);
