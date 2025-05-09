@@ -1,50 +1,54 @@
 package models.entities;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-@Getter
-@AllArgsConstructor
-@NoArgsConstructor
+@Data
 public class Hecho {
-    @Setter
+    // Se necesitan pasar en el Builder
     private long id;
-    @Setter
     private String titulo;
-    @Setter
     private String descripcion;
-    @Setter
-    private Lugar lugar;
-    @Setter
-    private LocalDate fechaAcontecimiento;
-    @Setter
-    private LocalDate fechaCarga = LocalDate.now();;
-    @Setter
-    private CargaOrigen cargaOrigen;
-    private List<SolicitudEliminacion> solicitudesEliminacion = new ArrayList<>();
-    @Setter
     private Categoria categoria;
+    private Lugar lugar;
+    private LocalDate fechaAcontecimiento;
+    private CargaOrigen cargaOrigen;
+
+    // Se generan automaticamente
+    private LocalDate fechaCarga = LocalDate.now();
+    private List<SolicitudEliminacion> solicitudesEliminacion = new ArrayList<>();
     private Boolean estaDisponible = true;
-    @Setter
-    private Optional<List<String>> multimedia;
-    @Setter
-    private Usuario usuario;
+
+    // Se van cargando manualmente
     private List<Etiqueta> etiquetas = new ArrayList<>();
 
-    public Hecho(String titulo, String descripcion, Categoria categoria, Lugar lugar, LocalDate fechaAcontecimiento, CargaOrigen cargaOrigen) {
-        this.titulo = titulo;
-        this.descripcion = descripcion;
-        this.categoria = categoria;
-        this.lugar = lugar;
-        this.fechaAcontecimiento = fechaAcontecimiento;
-        this.cargaOrigen = cargaOrigen;
+    // Opcionales
+    private List<String> multimedia;
+    private Usuario usuario;
+
+    private Hecho(Builder builder) {
+        this.titulo = builder.titulo;
+        this.descripcion = builder.descripcion;
+        this.lugar = builder.lugar;
+        this.fechaAcontecimiento = builder.fechaAcontecimiento;
+        this.cargaOrigen = builder.cargaOrigen;
+        this.categoria = builder.categoria;
+
+        this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
+        this.usuario = builder.usuario;
+
+        this.fechaCarga = LocalDate.now();
+        this.solicitudesEliminacion = new ArrayList<>();
+        this.estaDisponible = true;
+        this.etiquetas = new ArrayList<>();
+    }
+
+    public Boolean aceptaArchivosMultimedia() {
+        return this.multimedia != null;
     }
 
     public void agregarSolicitudEliminacion(SolicitudEliminacion solicitud) {
@@ -67,10 +71,42 @@ public class Hecho {
         this.etiquetas.remove(etiqueta);
     }
 
-    @Override
-    public String toString() {
-        return "Titulo: " + titulo;
+    public static class Builder {
+        // Obligatorios
+        private final String titulo;
+        private final String descripcion;
+        private final Categoria categoria;
+        private final Lugar lugar;
+        private final LocalDate fechaAcontecimiento;
+        private final CargaOrigen cargaOrigen;
+
+        // Opcionales
+        private List<String> multimedia;
+        private Usuario usuario;
+
+        public Builder(String titulo, String descripcion, Categoria categoria, Lugar lugar, LocalDate fechaAcontecimiento, CargaOrigen cargaOrigen) {
+            this.titulo = titulo;
+            this.descripcion = descripcion;
+            this.categoria = categoria;
+            this.lugar = lugar;
+            this.fechaAcontecimiento = fechaAcontecimiento;
+            this.cargaOrigen = cargaOrigen;
+
+        }
+
+        public Builder multimedia(List<String> multimedia) {
+            this.multimedia = multimedia;
+            return this;
+        }
+
+        public Builder usuario(Usuario usuario) {
+            this.usuario = usuario;
+            return this;
+        }
+
+        public Hecho build() {
+            return new Hecho(this);
+        }
     }
-    
 }
 

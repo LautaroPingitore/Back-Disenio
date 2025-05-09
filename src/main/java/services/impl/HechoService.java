@@ -1,5 +1,7 @@
 package services.impl;
 
+import models.dtos.input.FiltroInputDTO;
+import models.entities.Utils.Page;
 import models.entities.Utils.StringToCargaOrigen;
 import services.IHechoService;
 import models.dtos.LugarDTO;
@@ -14,7 +16,6 @@ import models.repositories.IPaisRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.awt.print.Pageable;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -44,22 +45,27 @@ public class HechoService implements IHechoService {
                 pais
         );
 
-        var hecho = new Hecho();
-        hecho.setTitulo(hechoInputDTO.getTitulo());
-        hecho.setDescripcion(hechoInputDTO.getDescripcion());
-        hecho.setCategoria(categoria);
-        hecho.setLugar(lugar);
-        hecho.setFechaAcontecimiento(ParseFecha.parseFecha(hechoInputDTO.getFechaAcontecimiento()));
-        hecho.setCargaOrigen(CargaOrigen.CARGA_CONTRIBUYENTE);
+        Usuario usuario = null;
+        if(hechoInputDTO.getIdUsuario() != null) {
+            // usuario = this.usuarioRepository.obtenerUsuarioPorId(hechoInputDTO.getIdUsuario());
+        }
+
+        Hecho hecho = new Hecho.Builder(
+                hechoInputDTO.getTitulo(),
+                hechoInputDTO.getDescripcion(),
+                categoria,
+                lugar,
+                ParseFecha.parseFecha(hechoInputDTO.getFechaAcontecimiento()),
+                CargaOrigen.CARGA_CONTRIBUYENTE
+                )
+                .multimedia(hechoInputDTO.getArchivosMultimedia())
+                .usuario(usuario)
+                .build();
 
         hechoInputDTO.getIdEtiquetas().forEach(id -> {
             var etiqueta = this.etiquetaRepository.obtenerEtiquetaPorId(id);
             hecho.agregarEtiqueta(etiqueta);
         });
-
-        if(hechoInputDTO.getArchivosMultimedia().isPresent()) {
-            hecho.setMultimedia(hechoInputDTO.getArchivosMultimedia());
-        }
 
         this.hechosRepository.guardarHecho(hecho);
 
@@ -75,17 +81,17 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List <HechoOutputDTO> getAllHechos(Long idCategoria, String fechaInicio, String fechaFin, Long idPais, String cargaOrigen){
-        Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(idCategoria);
-        LocalDate fechaI = ParseFecha.parseFecha(fechaInicio);
-        LocalDate fechaF = ParseFecha.parseFecha(fechaFin);
-        Pais pais = this.paisRepository.obtenerPaisPorId(idPais);
-        CargaOrigen enumOrigen = StringToCargaOrigen.toEnum(cargaOrigen);
+    public List <HechoOutputDTO> getAllHechos(Page paginacion, FiltroInputDTO filtroDTO){
+        Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(filtroDTO.getIdCategoria().orElse(null));
+        LocalDate fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
+        LocalDate fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
+        Pais pais = this.paisRepository.obtenerPaisPorId(filtroDTO.getIdPais().orElse(null));
+        CargaOrigen enumOrigen = StringToCargaOrigen.toEnum(filtroDTO.getCargaOrigen().orElse(null));
 
         FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen);
 
         return this.hechosRepository
-                .obtenerHechos(filtro)
+                .obtenerHechos(paginacion, filtro)
                 .stream()
                 .map(this::toOutputDTO)
                 .toList();

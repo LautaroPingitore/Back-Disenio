@@ -2,6 +2,7 @@ package models.repositories.implemnets;
 
 import models.entities.FiltroHecho;
 import models.entities.Hecho;
+import models.entities.Utils.Page;
 import org.springframework.stereotype.Repository;
 import models.repositories.IHechosRepository;
 
@@ -39,8 +40,13 @@ public class HechosRepository implements IHechosRepository {
     }
 
     @Override
-    public List<Hecho> obtenerHechos(FiltroHecho filtro) {
-        return this.hechos.stream().filter(filtro::cumpleConFiltros).toList();
+    public List<Hecho> obtenerHechos(Page paginacion, FiltroHecho filtro) {
+        List<Hecho> hechosFiltrados = this.hechos.stream().filter(filtro::cumpleConFiltros).toList();
+
+        int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
+        int endIndex = Math.min(starIndex + paginacion.getLimit(), hechosFiltrados.size());
+
+        return hechosFiltrados.subList(starIndex, endIndex);
     }
 
     @Override

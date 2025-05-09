@@ -17,5 +17,5 @@ public class HechoOutputDTO {
     private String cargaOrigen;
     private List<Long> idEtiquetas;
 
-    private Optional<List<String>> archivosMultimedia;
+    private List<String> archivosMultimedia;
 }
