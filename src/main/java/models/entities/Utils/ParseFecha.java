@@ -9,9 +9,27 @@ public interface ParseFecha {
         }
 
         String[] listDate = fecha.split("/");
-        Integer anio = Integer.parseInt(listDate[2]);
-        Integer mes = Integer.parseInt(listDate[1]);
-        Integer dia = Integer.parseInt(listDate[0]);
+        if(listDate.length != 3) {
+            throw new IllegalArgumentException("Formato de fecha inválido. Debe ser dd/MM/yyyy o yyyy/MM/dd");
+        }
+        Integer anio, mes, dia;
+
+        if(listDate[0].length() == 4) {
+            // yyyy/MM/dd
+            anio = Integer.parseInt(listDate[0]);
+            mes = Integer.parseInt(listDate[1]);
+            dia = Integer.parseInt(listDate[2]);
+
+        } else if(listDate[0].length() == 2){
+            // dd/MM/yyyy
+            anio = Integer.parseInt(listDate[2]);
+            mes = Integer.parseInt(listDate[1]);
+            dia = Integer.parseInt(listDate[0]);
+
+        } else {
+            throw new IllegalArgumentException("Formato de fecha inválido. Debe ser dd/MM/yyyy o yyyy/MM/dd");
+        }
+
 
         return LocalDate.of(anio, mes, dia);
     }

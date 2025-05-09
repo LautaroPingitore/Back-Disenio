@@ -55,10 +55,6 @@ public class Coleccion {
 //        return filtros.stream().allMatch(f -> f.cumpleConElFiltro(hecho));
 //    }
 
-    public List<Hecho> filtrarHechos(FiltroHecho filtro) {
-        return this.getHechosDisponibles().stream().filter(filtro::cumpleConElFiltro).toList();
-    }
-
     public List<Hecho> hechosQueCumplenCriterios(){return hechos.stream().filter(this::cumpleTodosLosCriterios).toList();}
 
     public void refactorizarHechosQueCumplenCriterios() {

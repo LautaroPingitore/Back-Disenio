@@ -1,7 +1,6 @@
 package models.entities.ImportadorDeHechos;
 
 import com.opencsv.CSVReader;
-import entities.*;
 import models.entities.CargaOrigen;
 import models.entities.Hecho;
 import models.entities.Lugar;
@@ -26,8 +25,7 @@ public class ImportadorDeHechosCSV implements AdapterImportadorDeHechos {
                     throw new Exception("Datos invalidos");
                 }
                 
-                String titulo = datos[0];
-                TituloHecho tituloHecho = TituloHecho.obtenerTitulo(titulo);
+                String titulo = datos[0];;
                 String descripcion = datos[1];
                 String nombreCategoria = datos[2];
 
@@ -39,8 +37,8 @@ public class ImportadorDeHechosCSV implements AdapterImportadorDeHechos {
 
                 CargaOrigen cargaOrigen = CargaOrigen.CARGA_DATASET;
 
-                Hecho hecho = new Hecho(tituloHecho, descripcion, nombreCategoria, lugar, fechaAcontecimiento, cargaOrigen);
-                hechosCsv.add(hecho);
+//                Hecho hecho = new Hecho.Builder(titulo, descripcion, nombreCategoria, lugar, fechaAcontecimiento, cargaOrigen);
+//                hechosCsv.add(hecho);
             }
 
         } catch (Exception e) {

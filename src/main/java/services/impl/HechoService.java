@@ -37,7 +37,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO crear(HechoInputDTO hechoInputDTO) {
-        var categoria = this.categoriaRepository.obtenerCategoriaPorId(hechoInputDTO.getIdCategoria());
+        Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(hechoInputDTO.getIdCategoria());
         Pais pais = this.paisRepository.obtenerPaisPorId(hechoInputDTO.getLugar().getIdPais());
         Lugar lugar = new Lugar(
                 hechoInputDTO.getLugar().getLatitud(),

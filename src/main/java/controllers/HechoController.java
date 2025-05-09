@@ -1,23 +1,26 @@
 package controllers;
 
 import models.dtos.input.FiltroInputDTO;
+import models.dtos.input.HechoInputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.entities.Utils.Page;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import services.IHechoService;
 
-import java.awt.print.Pageable;
 import java.util.List;
 
 @RestController
 @RequestMapping("/hechos")
-@CrossOrigin(origins = "https://localhost:3000")
 public class HechoController {
     private IHechoService hechoService;
 
     public HechoController(IHechoService hechoService) {
         this.hechoService = hechoService;
+    }
+
+    @GetMapping("/health")
+    public String health() {
+        return "HechoController is up and running!";
     }
 
     @GetMapping
@@ -34,6 +37,11 @@ public class HechoController {
         FiltroInputDTO filtro = new FiltroInputDTO(idCategoria, fechaInicio, fechaFin, idPais, cargaOrigen);
 
         return this.hechoService.getAllHechos(paginacion, filtro);
+    }
+
+    @PostMapping("/new")
+    public HechoOutputDTO craeteHecho(HechoInputDTO hechoInputDTO) {
+        return this.hechoService.crear(hechoInputDTO);
     }
 
 
