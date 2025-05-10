@@ -1,17 +1,23 @@
 package models.entities.Utils;
-
 import models.entities.CargaOrigen;
 
 public interface StringToCargaOrigen {
-    static CargaOrigen toEnum(String cargaOrigen) {
-        if (cargaOrigen == null || cargaOrigen.isEmpty()) {
+
+    static CargaOrigen ParsearCargaOrigen (String cargaOrigen){
+        if(cargaOrigen == null || cargaOrigen.isEmpty()) {
             return null;
         }
 
-        try {
-            return CargaOrigen.valueOf(cargaOrigen.toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Carga origen no válida: " + cargaOrigen);
+        switch (cargaOrigen) {
+            case "MANUAL":
+                return CargaOrigen.CARGA_MANUAL;
+            case "DATASET":
+                return CargaOrigen.CARGA_DATASET;
+            case "CONTRIBUYENTE":
+                return CargaOrigen.CARGA_CONTRIBUYENTE;
+            default:
+                return null; // o lanzar una excepción si es necesario
         }
+
     }
 }

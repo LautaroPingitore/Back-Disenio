@@ -3,13 +3,13 @@ package services.impl;
 import models.dtos.input.FiltroInputDTO;
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
+import models.entities.Utils.ParseFecha;
 import models.entities.Utils.StringToCargaOrigen;
 import services.IHechoService;
 import models.dtos.LugarDTO;
 import models.dtos.input.HechoInputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.entities.*;
-import models.entities.Utils.ParseFecha;
 import models.repositories.ICategoriaRepository;
 import models.repositories.IEtiquetaRepository;
 import models.repositories.IHechosRepository;
@@ -89,7 +89,7 @@ public class HechoService implements IHechoService {
         LocalDate fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
         LocalDate fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
         Pais pais = this.paisRepository.obtenerPaisPorId(filtroDTO.getIdPais().orElse(null));
-        CargaOrigen enumOrigen = StringToCargaOrigen.toEnum(filtroDTO.getCargaOrigen().orElse(null));
+        CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().orElse(null));
 
         FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen);
 
