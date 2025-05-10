@@ -5,8 +5,6 @@ import models.entities.Hecho;
 public class CriterioSegunCategoria implements CriterioDePertenencia {
 
     private Categoria categoria;
-    private Long id;
-
 
     public CriterioSegunCategoria(Categoria categoria) {
         this.categoria = categoria;

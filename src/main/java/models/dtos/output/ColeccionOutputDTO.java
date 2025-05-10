@@ -10,5 +10,4 @@ public class ColeccionOutputDTO {
     private String descripcion;
     private Long idColeccion;
     private List<HechoOutputDTO> hechos;
-
 }

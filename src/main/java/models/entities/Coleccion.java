@@ -1,34 +1,24 @@
 package models.entities;
 
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
+import lombok.Data;
 import models.entities.Criterios.CriterioDePertenencia;
-import models.entities.FiltroHecho;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
+@Data
 public class Coleccion {
-    @Setter
     private Long id;
-    private List<Hecho> hechos = new ArrayList<>();
-    @Setter
+    private List<Hecho> hechos;
     private String titulo;
-    @Setter
     private String descripcion;
-    @Setter
-    private List<CriterioDePertenencia> criterios = new ArrayList<>();
+    private List<CriterioDePertenencia> criterios;
 
-
-    public Coleccion(List<Hecho> hechos, String titulo, String descripcion) {
-        this.hechos = hechos;
-        this.titulo = titulo;
-        this.descripcion = descripcion;
+    private Coleccion(Builder builder) {
+        this.titulo = builder.titulo;
+        this.descripcion = builder.descripcion;
+        this.hechos = builder.hechos != null ? builder.hechos : new ArrayList<>();
+        this.criterios = builder.criterios != null ? builder.criterios : new ArrayList<>();
     }
 
     public List<Hecho> getHechosDisponibles() {return hechos.stream().filter(Hecho::getEstaDisponible).toList();}
@@ -55,15 +45,38 @@ public class Coleccion {
         return criterios.stream().allMatch(c -> c.cumpleConElCriterio(hecho));
     }
 
-//    public Boolean cumpleTodosLosFiltros(Hecho hecho, List<FiltroHecho> filtros){
-//        return filtros.stream().allMatch(f -> f.cumpleConElFiltro(hecho));
-//    }
-
     public List<Hecho> hechosQueCumplenCriterios(){return hechos.stream().filter(this::cumpleTodosLosCriterios).toList();}
 
     public void refactorizarHechosQueCumplenCriterios() {
         this.hechos = this.hechosQueCumplenCriterios();
     }
 
+    public static class Builder {
+        // Obligatorios
+        private final String titulo;
+        private final String descripcion;
 
+        // Opcional
+        private List<Hecho> hechos;
+        private List<CriterioDePertenencia> criterios;
+
+        public Builder(String titulo, String descripcion) {
+            this.titulo = titulo;
+            this.descripcion = descripcion;
+        }
+
+        public Builder hechos(List<Hecho> hechos) {
+            this.hechos = hechos;
+            return this;
+        }
+
+        public Builder criterios(List<CriterioDePertenencia> criterios) {
+            this.criterios = criterios;
+            return this;
+        }
+
+        public Coleccion build() {
+            return new Coleccion(this);
+        }
+    }
 }

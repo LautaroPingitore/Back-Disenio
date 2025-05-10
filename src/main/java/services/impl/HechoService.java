@@ -99,16 +99,11 @@ public class HechoService implements IHechoService {
                 .map(this::toOutputDTO)
                 .toList();
 
-        Integer total = this.hechosRepository.coutAll();
-        Integer totalPages = (int) Math.ceil((double) total / paginacion.getLimit());
-
-        PageOutputDTO pageOutputDTO = new PageOutputDTO(
+        return new PageOutputDTO(
                 paginacion.getPage(),
                 paginacion.getLimit(),
-                total,
-                totalPages,
+                this.hechosRepository.coutAll(),
                 new ArrayList<>(hechosOutputDTO));
-        return pageOutputDTO;
     }
 
     @Override

@@ -1,18 +1,16 @@
 package models.entities.Criterios;
 
 import models.entities.Hecho;
-import models.entities.Lugar;
+import models.entities.Pais;
 
 public class CriterioSegunLugar implements CriterioDePertenencia {
-    private Lugar lugar;
-    private Long id;
+    private Pais pais;
 
-
-    public CriterioSegunLugar(Lugar lugar) {
-        this.lugar = lugar;
+    public CriterioSegunLugar(Pais pais) {
+        this.pais = pais;
     }
     @Override
     public boolean cumpleConElCriterio(Hecho hecho) {
-        return hecho.getLugar().getPais().equals(lugar.getPais());
+        return hecho.getLugar().getPais().equals(pais);
     }
 }

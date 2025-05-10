@@ -10,7 +10,6 @@ public class CriterioSegunFecha implements CriterioDePertenencia {
 
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
-    private Long id;
 
 
     public CriterioSegunFecha(LocalDate fechaInicio, LocalDate fechaFin) {

@@ -28,10 +28,9 @@ public class ColeccionRepository implements IColeccionRepository {
         this.colecciones.remove(coleccion);
     }
 
-    @Override
-    public Coleccion obtenerColeccionPorNombre(Coleccion coleccion) {
+    public Coleccion obtenerColeccionPorTitulo(String titulo) {
         return this.colecciones.stream()
-                .filter(c -> c.getTitulo().equalsIgnoreCase(coleccion.getTitulo()))
+                .filter(c -> c.getTitulo().equalsIgnoreCase(titulo))
                 .findFirst()
                 .orElse(null);
     }
@@ -47,5 +46,10 @@ public class ColeccionRepository implements IColeccionRepository {
                 .filter(c -> c.getId().equals(id))
                 .findFirst()
                 .orElse(null);
+    }
+
+    @Override
+    public Integer countAll() {
+        return this.colecciones.size();
     }
 }

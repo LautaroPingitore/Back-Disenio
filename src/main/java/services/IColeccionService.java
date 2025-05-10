@@ -12,6 +12,6 @@ import models.entities.Coleccion;
 public interface IColeccionService {
     public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO);
     public void eliminarColeccion(Long id);
-    //public PageOutputDTO getAllColecciones(PageInputDTO paginacion, FiltroInputDTO filtro);
+    public PageOutputDTO getAllColecciones(PageInputDTO paginacion);
     public ColeccionOutputDTO updateColeccion(ColeccionInputDTO coleccion);
 }
