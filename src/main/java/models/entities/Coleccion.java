@@ -1,5 +1,7 @@
 package models.entities;
 
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import models.entities.Criterios.CriterioDePertenencia;
 import models.entities.FiltroHecho;
 import lombok.Getter;
@@ -8,6 +10,8 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
+@AllArgsConstructor
+@NoArgsConstructor
 @Getter
 public class Coleccion {
     @Setter
