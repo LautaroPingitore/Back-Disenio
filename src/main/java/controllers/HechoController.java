@@ -24,7 +24,7 @@ public class HechoController {
     }
 
     @GetMapping
-    public PageOutputDTO getAllHechos(
+    public PageOutputDTO getAllColecciones(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Long idCategoria,

@@ -25,17 +25,21 @@ import java.util.List;
 
 @Service
 public class HechoService implements IHechoService {
-    @Autowired
+
     private IHechosRepository hechosRepository;
-
-    @Autowired
     private ICategoriaRepository categoriaRepository;
-
-    @Autowired
     private IEtiquetaRepository etiquetaRepository;
-
-    @Autowired
     private IPaisRepository paisRepository;
+
+    public HechoService(IHechosRepository hechosRepository,
+            ICategoriaRepository categoriaRepository,
+            IEtiquetaRepository etiquetaRepository,
+            IPaisRepository paisRepository) {
+        this.hechosRepository = hechosRepository;
+        this.categoriaRepository = categoriaRepository;
+        this.etiquetaRepository = etiquetaRepository;
+        this.paisRepository = paisRepository;
+    }
 
 
     @Override
@@ -105,6 +109,8 @@ public class HechoService implements IHechoService {
                 this.hechosRepository.coutAll(),
                 new ArrayList<>(hechosOutputDTO));
     }
+
+
 
     @Override
     public HechoOutputDTO updateHecho(HechoInputDTO hecho) {

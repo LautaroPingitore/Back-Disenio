@@ -8,6 +8,10 @@ import models.dtos.output.ColeccionOutputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.entities.Coleccion;
+import models.entities.FiltroHecho;
+import models.entities.Hecho;
+
+import java.util.List;
 
 public interface IColeccionService {
     public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO);

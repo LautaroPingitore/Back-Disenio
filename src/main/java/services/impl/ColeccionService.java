@@ -3,19 +3,18 @@ package services.impl;
 import models.dtos.LugarDTO;
 import models.dtos.input.ColeccionInputDTO;
 import models.dtos.input.CriterioPertenenciaInputDTO;
+import models.dtos.input.FiltroInputDTO;
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.ColeccionOutputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.PageOutputDTO;
-import models.entities.Coleccion;
+import models.entities.*;
 import models.entities.Criterios.CriterioDePertenencia;
 import models.entities.Criterios.CriterioSegunCategoria;
 import models.entities.Criterios.CriterioSegunFecha;
 import models.entities.Criterios.CriterioSegunLugar;
-import models.entities.Etiqueta;
-import models.entities.Hecho;
-import models.entities.Usuario;
 import models.entities.Utils.ParseFecha;
+import models.entities.Utils.StringToCargaOrigen;
 import models.repositories.*;
 import models.repositories.implemnets.ColeccionRepository;
 import org.springframework.stereotype.Service;
@@ -36,8 +35,7 @@ public class ColeccionService implements IColeccionService {
 
 
     public ColeccionService(ColeccionRepository coleccionRepository, IHechosRepository hechosRepository,
-            ICategoriaRepository categoriaRepository,
-            IPaisRepository paisRepository) {
+            ICategoriaRepository categoriaRepository,       IPaisRepository paisRepository) {
         this.coleccionRepository = coleccionRepository;
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = categoriaRepository;
@@ -46,7 +44,10 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public void eliminarColeccion(Long id) {
-        //TODO
+        Coleccion coleccion = this.coleccionRepository.obtenerColeccionPorId(id);
+        if (coleccion != null) {
+            this.coleccionRepository.eliminarColeccion(coleccion);
+        }
     }
 
     @Override
@@ -180,5 +181,50 @@ public class ColeccionService implements IColeccionService {
 
         hechoOutputDTO.setLugar(lugar);
         return hechoOutputDTO;
+    }
+
+    public PageOutputDTO getAllHechosColeccion(Long id, PageInputDTO paginacion, FiltroInputDTO filtroDTO) {
+        Coleccion coleccion = this.coleccionRepository.obtenerColeccionPorId(id);
+        Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(filtroDTO.getIdCategoria().orElse(null));
+        LocalDate fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
+        LocalDate fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
+        Pais pais = this.paisRepository.obtenerPaisPorId(filtroDTO.getIdPais().orElse(null));
+        CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().orElse(null));
+
+        FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen);
+
+        if (coleccion == null) {
+            return null;
+        }
+
+
+        List<Hecho> hechosFiltrados = obtenerHechosFiltrados(paginacion, coleccion.getHechos(), filtro);
+        List<HechoOutputDTO> hechosOutputDTO = hechosFiltrados.stream()
+                .map(this::toOutputDTOHecho)
+                .toList();
+
+
+
+        return new PageOutputDTO(
+                paginacion.getPage(),
+                paginacion.getLimit(),
+                this.coleccionRepository.countAll(),
+                new ArrayList<>(hechosOutputDTO)
+        );
+
+
+
+
+    }
+
+
+    public List<Hecho> obtenerHechosFiltrados(PageInputDTO page, List<Hecho> hechos, FiltroHecho filtro) {
+
+        List<Hecho> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
+
+        int starIndex = (page.getPage() - 1) * page.getLimit();
+        int endIndex = Math.min(starIndex + page.getLimit(), hechosFiltrados.size());
+
+        return hechosFiltrados.subList(starIndex, endIndex);
     }
 }

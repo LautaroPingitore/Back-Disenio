@@ -1,37 +1,59 @@
 package controllers;
 
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import models.dtos.input.FiltroInputDTO;
+import models.dtos.input.HechoInputDTO;
 import models.dtos.input.PageInputDTO;
-import models.dtos.output.ColeccionOutputDTO;
+import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;
-import services.IColeccionService;
+import services.IHechoService;
+import services.impl.ColeccionService;
+
 
 @RestController
 @RequestMapping("/colecciones")
 public class ColeccionController {
-    private IColeccionService coleccionService;
 
-    public ColeccionController(IColeccionService coleccionService) {
+    private ColeccionService coleccionService;
+    private IHechoService hechoService;
+
+    public ColeccionController(ColeccionService coleccionService) {
         this.coleccionService = coleccionService;
+        this.hechoService = hechoService;
     }
 
     @GetMapping("/health")
     public String health() {
-        return "ColeccionController is up and running!";
+        return "Coleccion Controller is up and running!";
     }
 
     @GetMapping
-    public PageOutputDTO getAllColecciones(
+    public PageOutputDTO getAllHechos(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit
+
     ) {
         PageInputDTO paginacion = new PageInputDTO(page, limit);
-
         return this.coleccionService.getAllColecciones(paginacion);
     }
 
-    @PostMapping
-    public ColeccionOutputDTO crearColeccion(
-            @RequestParam
-    )
+    @GetMapping("/{id}/hechos")
+    public PageOutputDTO getHechosColeccion(
+            @PathVariable Long id,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Long idCategoria,
+            @RequestParam(required = false) String fechaInicio,
+            @RequestParam(required = false) String fechaFin,
+            @RequestParam(required = false) Long idPais,
+            @RequestParam(required = false) String cargaOrigen
+    ) {
+        PageInputDTO paginacion = new PageInputDTO(page, limit);
+        FiltroInputDTO filtro = new FiltroInputDTO(idCategoria, fechaInicio, fechaFin, idPais, cargaOrigen);
+
+        return this.coleccionService.getAllHechosColeccion(id, paginacion, filtro);
+    }
+
 }

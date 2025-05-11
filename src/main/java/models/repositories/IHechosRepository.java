@@ -14,5 +14,6 @@ public interface IHechosRepository {
     public Hecho obtenerHechoPorId(Long id);
     public Hecho updateHecho(int index, Hecho hechoNuevo);
 
+
     public Integer coutAll();
 }

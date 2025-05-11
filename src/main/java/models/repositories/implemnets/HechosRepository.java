@@ -70,6 +70,8 @@ public class HechosRepository implements IHechosRepository {
         return hechoNuevo;
     }
 
+
+
     @Override
     public Integer coutAll() {
         return this.hechos.size();
