@@ -1,11 +1,11 @@
 package controllers;
 
+import models.dtos.input.ColeccionInputDTO;
+import models.dtos.output.ColeccionOutputDTO;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import models.dtos.input.FiltroInputDTO;
-import models.dtos.input.HechoInputDTO;
 import models.dtos.input.PageInputDTO;
-import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import services.IHechoService;
@@ -30,7 +30,7 @@ public class ColeccionController {
     }
 
     @GetMapping
-    public PageOutputDTO getAllHechos(
+    public PageOutputDTO getAllColecciones(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit
 
@@ -39,9 +39,9 @@ public class ColeccionController {
         return this.coleccionService.getAllColecciones(paginacion);
     }
 
-    @GetMapping("/{id}/hechos")
+    @GetMapping("/{idColeccion}/hechos")
     public PageOutputDTO getHechosColeccion(
-            @PathVariable Long id,
+            @PathVariable Long idColeccion,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Long idCategoria,
@@ -53,7 +53,12 @@ public class ColeccionController {
         PageInputDTO paginacion = new PageInputDTO(page, limit);
         FiltroInputDTO filtro = new FiltroInputDTO(idCategoria, fechaInicio, fechaFin, idPais, cargaOrigen);
 
-        return this.coleccionService.getAllHechosColeccion(id, paginacion, filtro);
+        return this.coleccionService.getAllHechosColeccion(idColeccion, paginacion, filtro);
+    }
+
+    @PostMapping("/new")
+    public ColeccionOutputDTO craeteColeccion(ColeccionInputDTO coleccionInputDTO) {
+        return this.coleccionService.crear(coleccionInputDTO);
     }
 
 }
