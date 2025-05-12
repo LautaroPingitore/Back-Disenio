@@ -5,15 +5,12 @@ import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.entities.Utils.ParseFecha;
 import models.entities.Utils.StringToCargaOrigen;
+import models.repositories.*;
 import services.IHechoService;
 import models.dtos.LugarDTO;
 import models.dtos.input.HechoInputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.entities.*;
-import models.repositories.ICategoriaRepository;
-import models.repositories.IEtiquetaRepository;
-import models.repositories.IHechosRepository;
-import models.repositories.IPaisRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -30,15 +27,17 @@ public class HechoService implements IHechoService {
     private ICategoriaRepository categoriaRepository;
     private IEtiquetaRepository etiquetaRepository;
     private IPaisRepository paisRepository;
+    private IUsuarioRepository usuarioRepository;
 
     public HechoService(IHechosRepository hechosRepository,
             ICategoriaRepository categoriaRepository,
             IEtiquetaRepository etiquetaRepository,
-            IPaisRepository paisRepository) {
+            IPaisRepository paisRepository, IUsuarioRepository usuarioRepository) {
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = categoriaRepository;
         this.etiquetaRepository = etiquetaRepository;
         this.paisRepository = paisRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
 
@@ -54,7 +53,7 @@ public class HechoService implements IHechoService {
 
         Usuario usuario = null;
         if(hechoInputDTO.getIdUsuario() != null) {
-            // usuario = this.usuarioRepository.obtenerUsuarioPorId(hechoInputDTO.getIdUsuario());
+            usuario = this.usuarioRepository.obtenerUsuarioPorId(hechoInputDTO.getIdUsuario());
         }
 
         Hecho hecho = new Hecho.Builder(
