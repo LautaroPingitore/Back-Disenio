@@ -43,6 +43,10 @@ public class SolicitudEliminacionRepository implements ISolicitudEliminacioRepos
                 .orElse(null);
     }
 
+    @Override
+    public Integer countAll() {
+        return this.solicitudesEliminacion.size();
+    }
 
 
 }

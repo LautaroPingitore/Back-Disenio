@@ -9,4 +9,5 @@ public interface ISolicitudEliminacioRepository {
     public void eliminarSolicitudEliminacion(SolicitudEliminacion solicitud);
     public List<SolicitudEliminacion> obtenerSolicitudEliminacion();
     public SolicitudEliminacion obtenerSolicitudEliminacionPorId(Long id);
+    public Integer countAll();
 }

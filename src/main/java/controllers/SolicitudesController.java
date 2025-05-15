@@ -1,23 +1,37 @@
 package controllers;
 
 
-import models.dtos.input.ColeccionInputDTO;
-import models.dtos.output.ColeccionOutputDTO;
-import models.entities.Coleccion;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import models.dtos.input.FiltroInputDTO;
-import models.dtos.input.HechoInputDTO;
 import models.dtos.input.PageInputDTO;
-import models.dtos.output.HechoOutputDTO;
+import models.dtos.input.SolicitudInputDTO;
 import models.dtos.output.PageOutputDTO;
+import models.dtos.output.SolicitudOutputDTO;
 import org.springframework.web.bind.annotation.*;
-import services.IHechoService;
-import services.impl.ColeccionService;
+import services.ISolicitudesEliminacionService;
+import services.impl.SolicitudesEliminacionService;
 
 
 @RestController
 @RequestMapping("/solicitudes")
 public class SolicitudesController {
+    private ISolicitudesEliminacionService solicitudesEliminacionService;
 
+    public SolicitudesController(SolicitudesEliminacionService solicitudesEliminacionService) {
+        this.solicitudesEliminacionService = solicitudesEliminacionService;
+    }
+
+    @PostMapping
+    public SolicitudOutputDTO crearSolicitud(
+            @RequestBody SolicitudInputDTO solicitudInputDTO
+    ) {
+        return this.solicitudesEliminacionService.crearSolicitudEliminacion(solicitudInputDTO);
+    }
+
+    @GetMapping
+    public PageOutputDTO getAllSolicitudes(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer limit
+    ) {
+        PageInputDTO paginacion = new PageInputDTO(page, limit);
+        return this.solicitudesEliminacionService.getAllSolicitudesEliminacion(paginacion);
+    }
 }

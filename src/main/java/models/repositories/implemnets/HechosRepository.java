@@ -34,7 +34,7 @@ public class HechosRepository implements IHechosRepository {
         int index = this.hechos.indexOf(hechoEliminado);
 
         hechoEliminado.eliminarHecho();
-        this.updateHecho(index, hechoEliminado);
+        this.updateHecho((long) index, hechoEliminado);
         return true;
     }
 
@@ -65,8 +65,8 @@ public class HechosRepository implements IHechosRepository {
     }
 
     @Override
-    public Hecho updateHecho(int index, Hecho hechoNuevo) {
-        this.hechos.set(index, hechoNuevo);
+    public Hecho updateHecho(Long index, Hecho hechoNuevo) {
+        this.hechos.set(Math.toIntExact(index), hechoNuevo);
         return hechoNuevo;
     }
 

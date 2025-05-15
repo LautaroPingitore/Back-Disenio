@@ -9,8 +9,13 @@ import models.dtos.output.SolicitudOutputDTO;
 import models.entities.*;
 import models.repositories.IHechosRepository;
 import models.repositories.ISolicitudEliminacioRepository;
+import org.springframework.stereotype.Service;
 import services.ISolicitudesEliminacionService;
 
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
 public class SolicitudesEliminacionService implements ISolicitudesEliminacionService {
 
     private ISolicitudEliminacioRepository solicitudesRepositorio;
@@ -25,10 +30,10 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
     @Override
     public SolicitudOutputDTO crearSolicitudEliminacion(SolicitudInputDTO solicitudInputDTO) {
-        // TODO
-         //Falta BUILDER
-        //SolicitudEliminacion solicitud = new SolicitudEliminacion();
         Hecho hecho = this.hechosRepositorio.obtenerHechoPorId(solicitudInputDTO.getIdHecho());
+        if(hecho == null) {
+            return null;
+        }
 
         SolicitudEliminacion solicitud = new SolicitudEliminacion.Builder(
                 solicitudInputDTO.getJustificacion(),
@@ -37,11 +42,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
         this.solicitudesRepositorio.guardarSolicitudEliminacion(solicitud);
 
-
-
         return toOutputDTOSolicitud(solicitud);
-
-
     }
 
     private SolicitudOutputDTO toOutputDTOSolicitud(SolicitudEliminacion solicitud) {
@@ -87,10 +88,14 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
     @Override
     public PageOutputDTO getAllSolicitudesEliminacion(PageInputDTO paginacion) {
+        List<SolicitudOutputDTO> solicitudes = this.solicitudesRepositorio.obtenerSolicitudEliminacion()
+                .stream().map(this::toOutputDTOSolicitud).toList();
 
-        //TODO
-        return null;
-        
-
+        return new PageOutputDTO(
+                paginacion.getPage(),
+                paginacion.getLimit(),
+                this.solicitudesRepositorio.countAll(),
+                new ArrayList<>(solicitudes)
+        );
     }
 }

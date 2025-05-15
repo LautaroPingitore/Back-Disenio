@@ -12,8 +12,7 @@ public interface IHechosRepository {
     public List<Hecho> obtenerHechos(PageInputDTO paginacion, FiltroHecho filtro);
     public Hecho obtenerHechoPorNombre(String titulo);
     public Hecho obtenerHechoPorId(Long id);
-    public Hecho updateHecho(int index, Hecho hechoNuevo);
-
+    public Hecho updateHecho(Long index, Hecho hechoNuevo);
 
     public Integer coutAll();
 }
