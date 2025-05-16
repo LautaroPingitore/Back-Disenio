@@ -13,6 +13,7 @@ public interface IHechosRepository {
     public Hecho obtenerHechoPorNombre(String titulo);
     public Hecho obtenerHechoPorId(Long id);
     public Hecho updateHecho(Long index, Hecho hechoNuevo);
+    public List<Hecho> getAllHechos();
 
     public Integer coutAll();
 }

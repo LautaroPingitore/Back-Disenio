@@ -18,4 +18,5 @@ public class HechoOutputDTO {
     private List<Long> idEtiquetas;
 
     private List<String> archivosMultimedia;
+    private Long idUsuario;
 }

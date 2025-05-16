@@ -9,7 +9,6 @@ import models.dtos.output.ColeccionOutputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.entities.*;
-import models.entities.Criterios.CriterioDePertenencia;
 import models.entities.Criterios.CriterioSegunCategoria;
 import models.entities.Criterios.CriterioSegunFecha;
 import models.entities.Criterios.CriterioSegunLugar;
@@ -18,15 +17,19 @@ import models.entities.Utils.StringToCargaOrigen;
 import models.repositories.*;
 import models.repositories.implemnets.ColeccionRepository;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import services.IColeccionService;
-import services.IHechoService;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class ColeccionService implements IColeccionService {
+    private static final Logger logger = LoggerFactory.getLogger(ColeccionService.class);
 
     private IColeccionRepository coleccionRepository;
     private IHechosRepository hechosRepository;
@@ -51,23 +54,23 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public PageOutputDTO getAllColecciones(PageInputDTO paginacion) {
+    public Mono<PageOutputDTO> getAllColecciones(PageInputDTO paginacion) {
         List<ColeccionOutputDTO> colecciones = this.coleccionRepository.
                 obtenerColecciones()
                 .stream()
                 .map(this::toOutputDTOColeccion)
                 .toList();
 
-        return new PageOutputDTO(
+        return Mono.just(new PageOutputDTO(
                 paginacion.getPage(),
                 paginacion.getLimit(),
                 this.coleccionRepository.countAll(),
                 new ArrayList<>(colecciones)
-        );
+        ));
     }
 
     @Override
-    public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO) {
+    public Mono<ColeccionOutputDTO> crear(ColeccionInputDTO coleccionInputDTO) {
         Coleccion coleccion = new Coleccion.Builder(
                 coleccionInputDTO.getTitulo(),
                 coleccionInputDTO.getDescripcion()
@@ -88,11 +91,11 @@ public class ColeccionService implements IColeccionService {
 
         this.coleccionRepository.guardarColeccion(coleccion);
 
-        return toOutputDTOColeccion(coleccion);
+        return Mono.just(toOutputDTOColeccion(coleccion));
     }
 
     @Override
-    public ColeccionOutputDTO updateColeccion(ColeccionInputDTO coleccion) {
+    public Mono<ColeccionOutputDTO> updateColeccion(ColeccionInputDTO coleccion) {
         var coleccionExistente = this.coleccionRepository.obtenerColeccionPorTitulo(coleccion.getTitulo());
 
         if(coleccionExistente == null){
@@ -113,8 +116,64 @@ public class ColeccionService implements IColeccionService {
             this.asignarCriteriosPertenenciaDTO(coleccionExistente, coleccion.getCriterios());
         }
 
-        return this.toOutputDTOColeccion(coleccionExistente);
+        return Mono.just(this.toOutputDTOColeccion(coleccionExistente));
     }
+
+    @Override
+    public Mono<PageOutputDTO> getAllHechosColeccion(Long id, PageInputDTO paginacion, FiltroInputDTO filtroDTO) {
+        Coleccion coleccion = this.coleccionRepository.obtenerColeccionPorId(id);
+        Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(filtroDTO.getIdCategoria().orElse(null));
+        LocalDate fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
+        LocalDate fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
+        Pais pais = this.paisRepository.obtenerPaisPorId(filtroDTO.getIdPais().orElse(null));
+        CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().orElse(null));
+
+        FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen);
+
+        if (coleccion == null) {
+            return null;
+        }
+
+        List<Hecho> hechosFiltrados = obtenerHechosFiltrados(paginacion, coleccion.getHechos(), filtro);
+        List<HechoOutputDTO> hechosOutputDTO = hechosFiltrados.stream()
+                .map(this::toOutputDTOHecho)
+                .toList();
+
+        return Mono.just(new PageOutputDTO(
+                paginacion.getPage(),
+                paginacion.getLimit(),
+                this.coleccionRepository.countAll(),
+                new ArrayList<>(hechosOutputDTO)
+        ));
+
+    }
+
+    @Override
+    public List<Hecho> obtenerHechosFiltrados(PageInputDTO page, List<Hecho> hechos, FiltroHecho filtro) {
+
+        List<Hecho> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
+
+        int starIndex = (page.getPage() - 1) * page.getLimit();
+        int endIndex = Math.min(starIndex + page.getLimit(), hechosFiltrados.size());
+
+        return hechosFiltrados.subList(starIndex, endIndex);
+    }
+
+    @Override
+    public Mono<Void> refactorizarHechosColeccion() {
+        return Flux.fromIterable(this.coleccionRepository.obtenerColecciones())
+                .flatMap(c -> {
+                    c.refactorizarHechosQueCumplenCriterios();
+                    this.coleccionRepository.guardarColeccion(c);
+                    return Mono.empty();
+                })
+                .onErrorResume(e -> {
+                    logger.error("Error refactorizando colecciones: {}", e.getMessage());
+                    return Mono.empty();
+                })
+                .then();
+    }
+
 
     private void asignarCriteriosPertenenciaDTO(Coleccion coleccion, CriterioPertenenciaInputDTO c) {
         c.getIdCategorias().forEach(id -> {
@@ -181,50 +240,5 @@ public class ColeccionService implements IColeccionService {
 
         hechoOutputDTO.setLugar(lugar);
         return hechoOutputDTO;
-    }
-
-    public PageOutputDTO getAllHechosColeccion(Long id, PageInputDTO paginacion, FiltroInputDTO filtroDTO) {
-        Coleccion coleccion = this.coleccionRepository.obtenerColeccionPorId(id);
-        Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(filtroDTO.getIdCategoria().orElse(null));
-        LocalDate fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
-        LocalDate fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
-        Pais pais = this.paisRepository.obtenerPaisPorId(filtroDTO.getIdPais().orElse(null));
-        CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().orElse(null));
-
-        FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen);
-
-        if (coleccion == null) {
-            return null;
-        }
-
-
-        List<Hecho> hechosFiltrados = obtenerHechosFiltrados(paginacion, coleccion.getHechos(), filtro);
-        List<HechoOutputDTO> hechosOutputDTO = hechosFiltrados.stream()
-                .map(this::toOutputDTOHecho)
-                .toList();
-
-
-
-        return new PageOutputDTO(
-                paginacion.getPage(),
-                paginacion.getLimit(),
-                this.coleccionRepository.countAll(),
-                new ArrayList<>(hechosOutputDTO)
-        );
-
-
-
-
-    }
-
-
-    public List<Hecho> obtenerHechosFiltrados(PageInputDTO page, List<Hecho> hechos, FiltroHecho filtro) {
-
-        List<Hecho> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
-
-        int starIndex = (page.getPage() - 1) * page.getLimit();
-        int endIndex = Math.min(starIndex + page.getLimit(), hechosFiltrados.size());
-
-        return hechosFiltrados.subList(starIndex, endIndex);
     }
 }

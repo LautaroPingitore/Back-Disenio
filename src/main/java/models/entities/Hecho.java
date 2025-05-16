@@ -19,16 +19,19 @@ public class Hecho {
     private CargaOrigen cargaOrigen;
 
     // Se generan automaticamente
-    private LocalDate fechaCarga = LocalDate.now();
-    private List<SolicitudEliminacion> solicitudesEliminacion = new ArrayList<>();
-    private Boolean estaDisponible = true;
+    private LocalDate fechaCarga;
+    private List<SolicitudEliminacion> solicitudesEliminacion;
+    private Boolean estaDisponible;
 
     // Se van cargando manualmente
-    private List<Etiqueta> etiquetas = new ArrayList<>();
+    private List<Etiqueta> etiquetas;
 
     // Opcionales
     private List<String> multimedia;
     private Usuario usuario;
+
+    // Para Edicion
+    private Boolean sePuedeEditar;
 
     private Hecho(Builder builder) {
         this.titulo = builder.titulo;
@@ -45,6 +48,8 @@ public class Hecho {
         this.solicitudesEliminacion = new ArrayList<>();
         this.estaDisponible = true;
         this.etiquetas = new ArrayList<>();
+
+        this.sePuedeEditar = true;
     }
 
     public Boolean aceptaArchivosMultimedia() {

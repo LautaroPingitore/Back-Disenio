@@ -8,8 +8,15 @@ public class PageInputDTO {
     private Integer limit;
 
     public PageInputDTO(Integer page, Integer limit) {
-        this.page = (page != null) ? page : 1;
-        this.limit = (limit != null) ? limit : 10;
+        if(page < 1) {
+            this.page = 1;
+        } else {
+            this.page = page;
+        }
+        if(limit > 100 || limit < 1) {
+            this.limit = 10;
+        } else {
+            this.limit = limit;
+        }
     }
-
 }

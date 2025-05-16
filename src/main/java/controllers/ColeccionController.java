@@ -8,6 +8,7 @@ import models.dtos.input.FiltroInputDTO;
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
 import services.IHechoService;
 import services.impl.ColeccionService;
 
@@ -30,7 +31,7 @@ public class ColeccionController {
     }
 
     @GetMapping
-    public PageOutputDTO getAllColecciones(
+    public Mono<PageOutputDTO> getAllColecciones(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit
 
@@ -40,7 +41,7 @@ public class ColeccionController {
     }
 
     @GetMapping("/{idColeccion}/hechos")
-    public PageOutputDTO getHechosColeccion(
+    public Mono<PageOutputDTO> getHechosColeccion(
             @PathVariable Long idColeccion,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit,
@@ -57,7 +58,7 @@ public class ColeccionController {
     }
 
     @PostMapping("/new")
-    public ColeccionOutputDTO craeteColeccion(ColeccionInputDTO coleccionInputDTO) {
+    public Mono<ColeccionOutputDTO> craeteColeccion(ColeccionInputDTO coleccionInputDTO) {
         return this.coleccionService.crear(coleccionInputDTO);
     }
 

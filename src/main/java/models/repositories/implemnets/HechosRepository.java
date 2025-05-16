@@ -49,6 +49,11 @@ public class HechosRepository implements IHechosRepository {
     }
 
     @Override
+    public List<Hecho> getAllHechos() {
+        return this.hechos;
+    }
+
+    @Override
     public Hecho obtenerHechoPorNombre(String titulo) {
         return this.hechos.stream()
                 .filter(hecho -> hecho.getTitulo().equalsIgnoreCase(titulo))

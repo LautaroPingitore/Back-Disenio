@@ -109,8 +109,6 @@ public class HechoService implements IHechoService {
                 new ArrayList<>(hechosOutputDTO));
     }
 
-
-
     @Override
     public HechoOutputDTO updateHecho(HechoInputDTO hecho) {
         var hechoExistente = this.hechosRepository.obtenerHechoPorNombre(hecho.getTitulo());
