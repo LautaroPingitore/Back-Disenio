@@ -4,9 +4,9 @@ import models.entities.Etiqueta;
 import java.util.List;
 
 public interface IEtiquetaRepository {
-    public void guardarEtiqueta(Etiqueta etiqueta);
-    public void eliminarEtiqueta(Etiqueta etiqueta);
-    public Etiqueta obtenerEtiquetaPorNombre(Etiqueta etiqueta);
-    public List<Etiqueta> obtenerEtiquetas();
-    public Etiqueta obtenerEtiquetaPorId(Long id);
+    public Etiqueta save(Etiqueta etiqueta);
+    public Boolean deleteByEtiqueta(Etiqueta etiqueta);
+    public Etiqueta getByEtiqueta(Etiqueta etiqueta);
+    public List<Etiqueta> getAll();
+    public Etiqueta getById(Long id);
 }

@@ -5,48 +5,54 @@ import org.springframework.stereotype.Repository;
 import models.repositories.IPaisRepository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class PaisRepository implements IPaisRepository {
-    private List<Pais> paises;
-    private Long nextId;
+    private final Map<Long, Pais> paises = new HashMap<>();
+    private final Map<String, Long> paisToId = new HashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
 
-    public PaisRepository() {
-        this.paises = new ArrayList<>();
-        this.nextId = 0L;
+    @Override
+    public Pais save(Pais pais) {
+        if(pais.getId() == null) {
+            Long id = idGenerator.getAndIncrement();
+            pais.setId(id);
+            this.paises.put(id, pais);
+            this.paisToId.put(pais.getNombre(), id);
+        } else {
+            this.paises.put(pais.getId(), pais);
+            this.paisToId.put(pais.getNombre(), pais.getId());
+        }
+        return pais;
     }
 
     @Override
-    public void guardarPais(Pais pais) {
-        pais.setId(this.nextId);
-        this.paises.add(pais);
-        this.nextId++;
+    public Boolean deleteByPais(Pais pais) {
+        if(pais.getId() == null) return false;
+        if(this.paises.get(pais.getId()) == null) return false;
+
+        this.paises.remove(pais.getId());
+        this.paisToId.remove(pais.getNombre());
+        return true;
     }
 
     @Override
-    public void eliminarPais(Pais pais) {
-        this.paises.remove(pais);
+    public List<Pais> getAll() {
+        return new ArrayList<>(this.paises.values());
     }
 
     @Override
-    public List<Pais> obtenerPaises() {
-        return this.paises;
+    public Pais getByName(String nombre) {
+        Long id = this.paisToId.get(nombre);
+        return this.paises.get(id);
     }
 
     @Override
-    public Pais obtenerPaisPorNombre(String nombre) {
-        return this.paises.stream()
-                .filter(p -> p.getNombre().equalsIgnoreCase(nombre))
-                .findFirst()
-                .orElse(null);
-    }
-
-    @Override
-    public Pais obtenerPaisPorId(Long id) {
-        return this.paises.stream()
-                .filter(p -> p.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+    public Pais getById(Long id) {
+        return this.paises.get(id);
     }
 }

@@ -42,9 +42,9 @@ public class HechoService implements IHechoService {
 
 
     @Override
-    public HechoOutputDTO crear(HechoInputDTO hechoInputDTO) {
-        Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(hechoInputDTO.getIdCategoria());
-        Pais pais = this.paisRepository.obtenerPaisPorId(hechoInputDTO.getLugar().getIdPais());
+    public HechoOutputDTO create(HechoInputDTO hechoInputDTO) {
+        Categoria categoria = this.categoriaRepository.getById(hechoInputDTO.getIdCategoria());
+        Pais pais = this.paisRepository.getById(hechoInputDTO.getLugar().getIdPais());
         Lugar lugar = new Lugar(
                 hechoInputDTO.getLugar().getLatitud(),
                 hechoInputDTO.getLugar().getLongitud(),
@@ -53,7 +53,7 @@ public class HechoService implements IHechoService {
 
         Usuario usuario = null;
         if(hechoInputDTO.getIdUsuario() != null) {
-            usuario = this.usuarioRepository.obtenerUsuarioPorId(hechoInputDTO.getIdUsuario());
+            usuario = this.usuarioRepository.getById(hechoInputDTO.getIdUsuario());
         }
 
         Hecho hecho = new Hecho.Builder(
@@ -69,18 +69,18 @@ public class HechoService implements IHechoService {
                 .build();
 
         hechoInputDTO.getIdEtiquetas().forEach(id -> {
-            var etiqueta = this.etiquetaRepository.obtenerEtiquetaPorId(id);
+            var etiqueta = this.etiquetaRepository.getById(id);
             hecho.agregarEtiqueta(etiqueta);
         });
 
-        this.hechosRepository.guardarHecho(hecho);
+        this.hechosRepository.save(hecho);
 
         return this.toOutputDTO(hecho);
     }
 
     @Override
-    public void eliminarHecho(Long id) {
-        var rta = this.hechosRepository.eliminarHechoPorId(id);
+    public void deleteById(Long id) {
+        var rta = this.hechosRepository.deleteById(id);
         if(!rta) {
             // manejo error
         }
@@ -88,16 +88,16 @@ public class HechoService implements IHechoService {
 
     @Override
     public PageOutputDTO getAllHechos(PageInputDTO paginacion, FiltroInputDTO filtroDTO){
-        Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(filtroDTO.getIdCategoria().orElse(null));
+        Categoria categoria = this.categoriaRepository.getById(filtroDTO.getIdCategoria().orElse(null));
         LocalDate fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
         LocalDate fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
-        Pais pais = this.paisRepository.obtenerPaisPorId(filtroDTO.getIdPais().orElse(null));
+        Pais pais = this.paisRepository.getById(filtroDTO.getIdPais().orElse(null));
         CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().orElse(null));
 
         FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen);
 
         List<HechoOutputDTO> hechosOutputDTO = this.hechosRepository
-                .obtenerHechos(paginacion, filtro)
+                .getAllByPage(paginacion, filtro)
                 .stream()
                 .map(this::toOutputDTO)
                 .toList();
@@ -111,14 +111,14 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO updateHecho(HechoInputDTO hecho) {
-        var hechoExistente = this.hechosRepository.obtenerHechoPorNombre(hecho.getTitulo());
+        var hechoExistente = this.hechosRepository.getByTitulo(hecho.getTitulo());
         if(hechoExistente != null){
             return null;
         }
 
         hechoExistente.setTitulo(hecho.getTitulo());
         hechoExistente.setDescripcion(hecho.getDescripcion());
-        hechoExistente.setCategoria(this.categoriaRepository.obtenerCategoriaPorId(hecho.getIdCategoria()));
+        hechoExistente.setCategoria(this.categoriaRepository.getById(hecho.getIdCategoria()));
         //hechoExistente.setLugar();
         hechoExistente.setFechaAcontecimiento(LocalDate.parse(hecho.getFechaAcontecimiento()));
         //hechoExistente.setEtiquetas();

@@ -46,17 +46,17 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public void eliminarColeccion(Long id) {
-        Coleccion coleccion = this.coleccionRepository.obtenerColeccionPorId(id);
+    public void deleteById(Long id) {
+        Coleccion coleccion = this.coleccionRepository.getById(id);
         if (coleccion != null) {
-            this.coleccionRepository.eliminarColeccion(coleccion);
+            this.coleccionRepository.deleteByColeccion(coleccion);
         }
     }
 
     @Override
     public Mono<PageOutputDTO> getAllColecciones(PageInputDTO paginacion) {
-        List<ColeccionOutputDTO> colecciones = this.coleccionRepository.
-                obtenerColecciones()
+        List<ColeccionOutputDTO> colecciones = this.coleccionRepository
+                .getAllByPage(paginacion)
                 .stream()
                 .map(this::toOutputDTOColeccion)
                 .toList();
@@ -70,14 +70,14 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public Mono<ColeccionOutputDTO> crear(ColeccionInputDTO coleccionInputDTO) {
+    public Mono<ColeccionOutputDTO> create(ColeccionInputDTO coleccionInputDTO) {
         Coleccion coleccion = new Coleccion.Builder(
                 coleccionInputDTO.getTitulo(),
                 coleccionInputDTO.getDescripcion()
         ).build();
 
         coleccionInputDTO.getIdHechos().forEach(id -> {
-            var hecho = this.hechosRepository.obtenerHechoPorId(id);
+            var hecho = this.hechosRepository.getById(id);
             if (hecho != null) {
                 coleccion.agregarHecho(hecho);
             }
@@ -89,14 +89,14 @@ public class ColeccionService implements IColeccionService {
             coleccion.refactorizarHechosQueCumplenCriterios();
         }
 
-        this.coleccionRepository.guardarColeccion(coleccion);
+        this.coleccionRepository.save(coleccion);
 
         return Mono.just(toOutputDTOColeccion(coleccion));
     }
 
     @Override
     public Mono<ColeccionOutputDTO> updateColeccion(ColeccionInputDTO coleccion) {
-        var coleccionExistente = this.coleccionRepository.obtenerColeccionPorTitulo(coleccion.getTitulo());
+        var coleccionExistente = this.coleccionRepository.getByTitulo(coleccion.getTitulo());
 
         if(coleccionExistente == null){
             return null;
@@ -106,7 +106,7 @@ public class ColeccionService implements IColeccionService {
         coleccionExistente.setDescripcion(coleccion.getDescripcion());
 
         coleccionExistente.getHechos().forEach(hechoExistente -> {
-            var hecho = this.hechosRepository.obtenerHechoPorId(hechoExistente.getId());
+            var hecho = this.hechosRepository.getById(hechoExistente.getId());
             if (hecho != null) {
                 coleccionExistente.agregarHecho(hecho);
             }
@@ -121,11 +121,11 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public Mono<PageOutputDTO> getAllHechosColeccion(Long id, PageInputDTO paginacion, FiltroInputDTO filtroDTO) {
-        Coleccion coleccion = this.coleccionRepository.obtenerColeccionPorId(id);
-        Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(filtroDTO.getIdCategoria().orElse(null));
+        Coleccion coleccion = this.coleccionRepository.getById(id);
+        Categoria categoria = this.categoriaRepository.getById(filtroDTO.getIdCategoria().orElse(null));
         LocalDate fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
         LocalDate fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
-        Pais pais = this.paisRepository.obtenerPaisPorId(filtroDTO.getIdPais().orElse(null));
+        Pais pais = this.paisRepository.getById(filtroDTO.getIdPais().orElse(null));
         CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().orElse(null));
 
         FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen);
@@ -134,7 +134,7 @@ public class ColeccionService implements IColeccionService {
             return null;
         }
 
-        List<Hecho> hechosFiltrados = obtenerHechosFiltrados(paginacion, coleccion.getHechos(), filtro);
+        List<Hecho> hechosFiltrados = getHechosFiltered(paginacion, coleccion.getHechos(), filtro);
         List<HechoOutputDTO> hechosOutputDTO = hechosFiltrados.stream()
                 .map(this::toOutputDTOHecho)
                 .toList();
@@ -149,7 +149,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public List<Hecho> obtenerHechosFiltrados(PageInputDTO page, List<Hecho> hechos, FiltroHecho filtro) {
+    public List<Hecho> getHechosFiltered(PageInputDTO page, List<Hecho> hechos, FiltroHecho filtro) {
 
         List<Hecho> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
 
@@ -161,10 +161,10 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public Mono<Void> refactorizarHechosColeccion() {
-        return Flux.fromIterable(this.coleccionRepository.obtenerColecciones())
+        return Flux.fromIterable(this.coleccionRepository.getAll())
                 .flatMap(c -> {
                     c.refactorizarHechosQueCumplenCriterios();
-                    this.coleccionRepository.guardarColeccion(c);
+                    this.coleccionRepository.save(c);
                     return Mono.empty();
                 })
                 .onErrorResume(e -> {
@@ -177,7 +177,7 @@ public class ColeccionService implements IColeccionService {
 
     private void asignarCriteriosPertenenciaDTO(Coleccion coleccion, CriterioPertenenciaInputDTO c) {
         c.getIdCategorias().forEach(id -> {
-            var categoria = this.categoriaRepository.obtenerCategoriaPorId(id);
+            var categoria = this.categoriaRepository.getById(id);
             if (categoria != null) {
                 CriterioSegunCategoria criterio = new CriterioSegunCategoria(categoria);
                 coleccion.agregarCriterio(criterio);
@@ -185,7 +185,7 @@ public class ColeccionService implements IColeccionService {
         });
 
         c.getIdPaises().forEach(id -> {
-            var pais = this.paisRepository.obtenerPaisPorId(id);
+            var pais = this.paisRepository.getById(id);
             if (pais != null) {
                 CriterioSegunLugar criterio = new CriterioSegunLugar(pais);
                 coleccion.agregarCriterio(criterio);

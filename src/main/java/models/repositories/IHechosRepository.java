@@ -7,12 +7,11 @@ import models.entities.Hecho;
 import java.util.List;
 
 public interface IHechosRepository {
-    public void guardarHecho(Hecho hecho);
-    public Boolean eliminarHechoPorId(Long id);
-    public List<Hecho> obtenerHechos(PageInputDTO paginacion, FiltroHecho filtro);
-    public Hecho obtenerHechoPorNombre(String titulo);
-    public Hecho obtenerHechoPorId(Long id);
-    public Hecho updateHecho(Long index, Hecho hechoNuevo);
+    public Hecho save(Hecho hecho);
+    public Boolean deleteById(Long id);
+    public List<Hecho> getAllByPage(PageInputDTO paginacion, FiltroHecho filtro);
+    public Hecho getByTitulo(String titulo);
+    public Hecho getById(Long id);
     public List<Hecho> getAllHechos();
 
     public Integer coutAll();

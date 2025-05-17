@@ -7,7 +7,7 @@ import models.dtos.output.PageOutputDTO;
 import models.dtos.output.SolicitudOutputDTO;
 
 public interface ISolicitudesEliminacionService {
-    public SolicitudOutputDTO crearSolicitudEliminacion(SolicitudInputDTO solicitudInputDTO);
-    public void eliminarSolicitudEliminacion(Long idSolicitud);
-    public PageOutputDTO getAllSolicitudesEliminacion(PageInputDTO paginacion);
+    public SolicitudOutputDTO create(SolicitudInputDTO solicitudInputDTO);
+    public void deleteById(Long idSolicitud);
+    public PageOutputDTO getAllSolicitudes(PageInputDTO paginacion);
 }

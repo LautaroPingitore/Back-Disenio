@@ -15,12 +15,12 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 public interface IColeccionService {
-    public Mono<ColeccionOutputDTO> crear(ColeccionInputDTO coleccionInputDTO);
-    public void eliminarColeccion(Long id);
+    public Mono<ColeccionOutputDTO> create(ColeccionInputDTO coleccionInputDTO);
+    public void deleteById(Long id);
     public Mono<PageOutputDTO> getAllColecciones(PageInputDTO paginacion);
     public Mono<ColeccionOutputDTO> updateColeccion(ColeccionInputDTO coleccion);
     public Mono<PageOutputDTO> getAllHechosColeccion(Long id, PageInputDTO paginacion, FiltroInputDTO filtro);
-    public List<Hecho> obtenerHechosFiltrados(PageInputDTO page, List<Hecho> hechos, FiltroHecho filtro);
+    public List<Hecho> getHechosFiltered(PageInputDTO page, List<Hecho> hechos, FiltroHecho filtro);
 
     public Mono<Void> refactorizarHechosColeccion();
 }

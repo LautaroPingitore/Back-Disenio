@@ -30,10 +30,10 @@ public class DinamicaHechoService {
         this.paisRepository = paisRepository;
     }
 
-    public HechoOutputDTO crear(HechoInputDTO hechoInputDTO, Long idUsuario) {
+    public HechoOutputDTO create(HechoInputDTO hechoInputDTO, Long idUsuario) {
         // TODO: Se obtiene el usuario en base a su id
-        Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(hechoInputDTO.getIdCategoria());
-        Pais pais = this.paisRepository.obtenerPaisPorId(hechoInputDTO.getLugar().getIdPais());
+        Categoria categoria = this.categoriaRepository.getById(hechoInputDTO.getIdCategoria());
+        Pais pais = this.paisRepository.getById(hechoInputDTO.getLugar().getIdPais());
         Lugar lugar = new Lugar(
                 hechoInputDTO.getLugar().getLatitud(),
                 hechoInputDTO.getLugar().getLongitud(),
@@ -49,7 +49,7 @@ public class DinamicaHechoService {
                 CargaOrigen.CARGA_CONTRIBUYENTE
         ).usuario(new Usuario("AA")).build();
         
-        this.hechosRepository.guardarHecho(hecho);
+        this.hechosRepository.save(hecho);
 
         return this.toOutputDTO((hecho));
     }
@@ -61,7 +61,7 @@ public class DinamicaHechoService {
             return null;
         }
         
-        Hecho hecho = this.hechosRepository.obtenerHechoPorId(idHecho);
+        Hecho hecho = this.hechosRepository.getById(idHecho);
         if(hecho == null) {
             return null;
         }
@@ -69,10 +69,10 @@ public class DinamicaHechoService {
         hecho.setTitulo(hechoInputDTO.getTitulo());
         hecho.setDescripcion(hechoInputDTO.getDescripcion());
 
-        Categoria categoria = this.categoriaRepository.obtenerCategoriaPorId(hechoInputDTO.getIdCategoria());
+        Categoria categoria = this.categoriaRepository.getById(hechoInputDTO.getIdCategoria());
         hecho.setCategoria(categoria);
 
-        Pais pais = this.paisRepository.obtenerPaisPorId(hechoInputDTO.getLugar().getIdPais());
+        Pais pais = this.paisRepository.getById(hechoInputDTO.getLugar().getIdPais());
         Lugar lugar = new Lugar(
                 hechoInputDTO.getLugar().getLatitud(),
                 hechoInputDTO.getLugar().getLongitud(),
@@ -94,7 +94,7 @@ public class DinamicaHechoService {
                 .flatMap(h -> {
                     if(ChronoUnit.DAYS.between(h.getFechaCarga(), LocalDate.now()) >= 7) {
                         h.setSePuedeEditar(false);
-                        this.hechosRepository.guardarHecho(h);
+                        this.hechosRepository.save(h);
                     }
                     return Mono.empty();
                 })

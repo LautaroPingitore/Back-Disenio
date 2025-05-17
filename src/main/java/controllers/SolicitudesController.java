@@ -23,7 +23,7 @@ public class SolicitudesController {
     public SolicitudOutputDTO crearSolicitud(
             @RequestBody SolicitudInputDTO solicitudInputDTO
     ) {
-        return this.solicitudesEliminacionService.crearSolicitudEliminacion(solicitudInputDTO);
+        return this.solicitudesEliminacionService.create(solicitudInputDTO);
     }
 
     @GetMapping
@@ -32,6 +32,6 @@ public class SolicitudesController {
             @RequestParam(required = false) Integer limit
     ) {
         PageInputDTO paginacion = new PageInputDTO(page, limit);
-        return this.solicitudesEliminacionService.getAllSolicitudesEliminacion(paginacion);
+        return this.solicitudesEliminacionService.getAllSolicitudes(paginacion);
     }
 }

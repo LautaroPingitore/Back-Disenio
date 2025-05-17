@@ -10,7 +10,7 @@ import java.util.Optional;
 @Data
 public class Hecho {
     // Se necesitan pasar en el Builder
-    private long id;
+    private Long id;
     private String titulo;
     private String descripcion;
     private Categoria categoria;

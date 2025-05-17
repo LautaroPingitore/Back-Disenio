@@ -5,50 +5,55 @@ import org.springframework.stereotype.Repository;
 import models.repositories.ICategoriaRepository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 
 @Repository
 public class CategoriaRepository implements ICategoriaRepository {
-    private List<Categoria> categorias;
-    private Long nexId;
+    private final Map<Long, Categoria> categorias = new HashMap<>();
+    private final Map<String, Long> categoriaToId = new HashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
 
-    public CategoriaRepository() {
-        this.categorias = new ArrayList<>();
-        this.nexId = 0L;
+    @Override
+    public Categoria save(Categoria categoria) {
+        if(categoria.getId() == null) {
+            Long id = idGenerator.getAndIncrement();
+            categoria.setId(id);
+            this.categorias.put(id, categoria);
+            this.categoriaToId.put(categoria.getNombre(), id);
+        } else {
+            this.categorias.put(categoria.getId(), categoria);
+            this.categoriaToId.put(categoria.getNombre(), categoria.getId());
+        }
+        return categoria;
     }
 
     @Override
-    public void guardarCategoria(Categoria categoria) {
-        categoria.setId(this.nexId);
-        this.categorias.add(categoria);
-        this.nexId++;
+    public Boolean deleteByCategoria(Categoria categoria) {
+        if(categoria.getId() == null) return false;
+        if(this.categorias.get(categoria.getId()) == null) return false;
+
+        this.categorias.remove(categoria.getId());
+        this.categoriaToId.remove(categoria.getNombre());
+        return true;
     }
 
     @Override
-    public void eliminarCategoria(Categoria categoria) {
-            this.categorias.remove(categoria);
+    public List<Categoria> getAll() {
+        return  new ArrayList<>(this.categorias.values());
     }
 
     @Override
-    public List<Categoria> obtenerCategorias() {
-        return  this.categorias;
+    public Categoria getByName(String nombre) {
+        Long id = this.categoriaToId.get(nombre);
+        return this.categorias.get(id);
     }
 
     @Override
-    public Categoria obtenerCategoriaPorNombre(String nombre) {
-        return this.categorias
-                .stream()
-                .filter(c -> c.getNombre().equalsIgnoreCase(nombre))
-                .findFirst()
-                .orElse(null);
-    }
-
-
-    @Override
-    public Categoria obtenerCategoriaPorId(Long id) {
-        return this.categorias.stream().filter(c -> c.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+    public Categoria getById(Long id) {
+        return this.categorias.get(id);
     }
 }

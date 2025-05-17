@@ -4,9 +4,9 @@ import models.entities.Usuario;
 import java.util.List;
 
 public interface IUsuarioRepository {
-    public void guardarUsuario(Usuario usuario);
-    public void eliminarUsuario(Usuario usuario);
-    public List<Usuario> obtenerUsuarios();
-    public Usuario obtenerUsuarioPorNombre(String nombreUsuario);
-    public Usuario obtenerUsuarioPorId(Long id);
+    public Usuario save(Usuario usuario);
+    public Boolean deleteByUsuario(Usuario usuario);
+    public List<Usuario> getAll();
+    public Usuario getByName(String nombreUsuario);
+    public Usuario getById(Long id);
 }

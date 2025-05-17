@@ -4,43 +4,55 @@ import models.entities.TipoHecho;
 import org.springframework.stereotype.Repository;
 import models.repositories.ITipoHechoRepository;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class TipoHechoRepository implements ITipoHechoRepository {
-    private List<TipoHecho> tiposHechos;
+    private final Map<Long, TipoHecho> tiposHechos = new HashMap<>();
+    private final Map<String, Long> tipoToId = new HashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
 
-    public TipoHechoRepository() {
-        this.tiposHechos = new ArrayList<>();
+    @Override
+    public TipoHecho save(TipoHecho tipoHecho) {
+        if(tipoHecho.getId() == null) {
+            Long id = idGenerator.getAndIncrement();
+            tipoHecho.setId(id);
+            this.tiposHechos.put(id, tipoHecho);
+            this.tipoToId.put(tipoHecho.getTipoHecho(), id);
+        } else {
+            this.tiposHechos.put(tipoHecho.getId(), tipoHecho);
+            this.tipoToId.put(tipoHecho.getTipoHecho(), tipoHecho.getId());
+        }
+        return tipoHecho;
     }
 
     @Override
-    public void guardarTipoHecho(TipoHecho tipoHecho) {
-        this.tiposHechos.add(tipoHecho);
+    public Boolean deleteByTipo(TipoHecho tipoHecho) {
+        if(tipoHecho.getId() == null) return false;
+        if(this.tiposHechos.get(tipoHecho.getId()) == null) return false;
+
+        this.tiposHechos.remove(tipoHecho.getId());
+        this.tipoToId.remove(tipoHecho.getTipoHecho());
+        return true;
     }
 
     @Override
-    public void eliminarTipoHecho(TipoHecho tipoHecho) {
-        this.tiposHechos.remove(tipoHecho);
+    public List<TipoHecho> getAll() {
+        return new ArrayList<>(this.tiposHechos.values());
     }
 
     @Override
-    public List<TipoHecho> obtenerTipoHechos() {
-        return this.tiposHechos;
+    public TipoHecho getByTipo(String tipoHecho) {
+        Long id = this.tipoToId.get(tipoHecho);
+        return this.tiposHechos.get(id);
     }
 
     @Override
-    public TipoHecho obtenerTipoHechoPorNombre(TipoHecho tipoHecho) {
-        return this.tiposHechos.stream().filter(t -> t.getTipoHecho().equalsIgnoreCase(tipoHecho.getTipoHecho()))
-                .findFirst()
-                .orElse(null);
-    }
-
-    @Override
-    public TipoHecho obtenerTipoHechoPorId(Long id) {
-        return this.tiposHechos.stream().filter(t -> t.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+    public TipoHecho getById(Long id) {
+        return this.tiposHechos.get(id);
     }
 }

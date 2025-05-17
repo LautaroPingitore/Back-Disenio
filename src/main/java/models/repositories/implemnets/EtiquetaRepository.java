@@ -4,49 +4,55 @@ import models.entities.Etiqueta;
 import org.springframework.stereotype.Repository;
 import models.repositories.IEtiquetaRepository;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class EtiquetaRepository implements IEtiquetaRepository {
-    private List<Etiqueta> etiquetas;
-    private Long nextId;
+    private final Map<Long, Etiqueta> etiquetas = new HashMap<>();
+    private final Map<String, Long> etiquetaToId = new HashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
 
-    public EtiquetaRepository() {
-        this.etiquetas = new ArrayList<>();
-        this.nextId = 0L;
+    @Override
+    public Etiqueta save(Etiqueta etiqueta) {
+        if(etiqueta.getId() == null) {
+            Long id = idGenerator.getAndIncrement();
+            etiqueta.setId(id);
+            this.etiquetas.put(id, etiqueta);
+            this.etiquetaToId.put(etiqueta.getNombre(), id);
+        } else {
+            this.etiquetas.put(etiqueta.getId(), etiqueta);
+            this.etiquetaToId.put(etiqueta.getNombre(), etiqueta.getId());
+        }
+        return etiqueta;
     }
 
     @Override
-    public void guardarEtiqueta(Etiqueta etiqueta) {
-        etiqueta.setId(this.nextId);
-        this.etiquetas.add(etiqueta);
-        this.nextId++;
+    public Boolean deleteByEtiqueta(Etiqueta etiqueta) {
+        if(etiqueta.getId() == null) return false;
+        if(this.etiquetas.get(etiqueta.getId()) == null) return false;
+
+        this.etiquetas.remove(etiqueta.getId());
+        this.etiquetaToId.remove(etiqueta.getNombre());
+        return true;
     }
 
     @Override
-    public void eliminarEtiqueta(Etiqueta etiqueta) {
-        this.etiquetas.remove(etiqueta);
+    public Etiqueta getByEtiqueta(Etiqueta etiqueta) {
+        Long id = this.etiquetaToId.get(etiqueta.getNombre());
+        return this.etiquetas.get(id);
     }
 
     @Override
-    public Etiqueta obtenerEtiquetaPorNombre(Etiqueta etiqueta) {
-        return this.etiquetas.stream()
-                .filter(e -> e.getNombre().equalsIgnoreCase(etiqueta.getNombre()))
-                .findFirst()
-                .orElse(null);
+    public List<Etiqueta> getAll() {
+        return new ArrayList<>(this.etiquetas.values());
     }
 
     @Override
-    public List<Etiqueta> obtenerEtiquetas() {
-        return this.etiquetas;
-    }
-
-    @Override
-    public Etiqueta obtenerEtiquetaPorId(Long id) {
-        return this.etiquetas.stream()
-                .filter(e -> e.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+    public Etiqueta getById(Long id) {
+        return this.etiquetas.get(id);
     }
 }

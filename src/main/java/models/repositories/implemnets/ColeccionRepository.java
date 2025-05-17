@@ -1,51 +1,66 @@
 package models.repositories.implemnets;
 
+import models.dtos.input.PageInputDTO;
 import models.entities.Coleccion;
 import org.springframework.stereotype.Repository;
 import models.repositories.IColeccionRepository;
+
+import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class ColeccionRepository implements IColeccionRepository {
-    private List <Coleccion> colecciones;
-    private Long nextId;
+    private final Map<Long, Coleccion> colecciones = new HashMap<>();
+    private final Map<String, Long> coleccionToId = new HashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
 
-    public ColeccionRepository() {
-        this.colecciones = new ArrayList<>();
-        this.nextId = 0L;
+    @Override
+    public Coleccion save(Coleccion coleccion) {
+        if(coleccion.getId() == null) {
+            Long id = idGenerator.getAndIncrement();
+            coleccion.setId(id);
+            this.colecciones.put(id, coleccion);
+            this.coleccionToId.put(coleccion.getTitulo(), id);
+        } else {
+            this.colecciones.put(coleccion.getId(), coleccion);
+            this.coleccionToId.put(coleccion.getTitulo(), coleccion.getId());
+        }
+        return coleccion;
     }
 
     @Override
-    public void guardarColeccion(Coleccion coleccion) {
-        coleccion.setId(nextId);
-        this.colecciones.add(coleccion);
-        this.nextId++;
+    public Boolean deleteById(Long id) {
+        if(this.colecciones.get(id) == null) return false;
+
+        this.colecciones.remove(id);
+        return true;
+    }
+
+    public Coleccion getByTitulo(String titulo) {
+        Long id = this.coleccionToId.get(titulo);
+        return this.colecciones.get(id);
     }
 
     @Override
-    public void eliminarColeccion(Coleccion coleccion) {
-        this.colecciones.remove(coleccion);
-    }
-
-    public Coleccion obtenerColeccionPorTitulo(String titulo) {
-        return this.colecciones.stream()
-                .filter(c -> c.getTitulo().equalsIgnoreCase(titulo))
-                .findFirst()
-                .orElse(null);
+    public List<Coleccion> getAll() {
+        return new ArrayList<>(this.colecciones.values());
     }
 
     @Override
-    public List<Coleccion> obtenerColecciones() {
-        return this.colecciones;
+    public List<Coleccion> getAllByPage(PageInputDTO paginacion) {
+        int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
+        int endIndex = Math.min(starIndex + paginacion.getLimit(), this.colecciones.size());
+        List<Coleccion> colecciones = new ArrayList<>(this.colecciones.values());
+
+        return colecciones.subList(starIndex, endIndex);
     }
 
     @Override
-    public Coleccion obtenerColeccionPorId(Long id) {
-        return this.colecciones.stream()
-                .filter(c -> c.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+    public Coleccion getById(Long id) {
+        return this.colecciones.get(id);
     }
 
     @Override

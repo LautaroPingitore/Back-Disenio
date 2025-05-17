@@ -1,52 +1,63 @@
 package models.repositories.implemnets;
 
+import models.dtos.input.PageInputDTO;
 import org.springframework.stereotype.Repository;
 import models.repositories.ISolicitudEliminacioRepository;
 import models.entities.SolicitudEliminacion;
+
+import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class SolicitudEliminacionRepository implements ISolicitudEliminacioRepository {
+    private final Map<Long, SolicitudEliminacion> solicitudes = new HashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
 
-    private List<SolicitudEliminacion> solicitudesEliminacion;
-    private Long nextId;
-
-
-    public SolicitudEliminacionRepository() {
-        this.solicitudesEliminacion = new ArrayList<>();
-        this.nextId = 0L;
+    @Override
+    public SolicitudEliminacion save(SolicitudEliminacion solicitud) {
+        if(solicitud.getId() == null) {
+            Long id = idGenerator.getAndIncrement();
+            solicitud.setId(id);
+            this.solicitudes.put(id, solicitud);
+        } else {
+            this.solicitudes.put(solicitud.getId(), solicitud);
+        }
+        return solicitud;
     }
 
     @Override
-    public void guardarSolicitudEliminacion(SolicitudEliminacion solicitud) {
-        solicitud.setId(this.nextId);
-        this.solicitudesEliminacion.add(solicitud);
-        this.nextId++;
+    public Boolean deleteBySolicitud(SolicitudEliminacion solicitud) {
+        if(solicitud.getId() == null) return false;
+        if(this.solicitudes.get(solicitud.getId()) == null) return false;
+
+        this.solicitudes.remove(solicitud.getId());
+        return true;
     }
 
     @Override
-    public void eliminarSolicitudEliminacion(SolicitudEliminacion solicitud) {
-        this.solicitudesEliminacion.remove(solicitud);
+    public List<SolicitudEliminacion> getAll() {
+        return new ArrayList<>(this.solicitudes.values());
     }
 
     @Override
-    public List<SolicitudEliminacion> obtenerSolicitudEliminacion() {
-        return this.solicitudesEliminacion;
+    public List<SolicitudEliminacion> getAllByPage(PageInputDTO paginacion) {
+        int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
+        int endIndex = Math.min(starIndex + paginacion.getLimit(), this.countAll());
+
+        List<SolicitudEliminacion> solicitudes = new ArrayList<>(this.solicitudes.values());
+        return solicitudes.subList(starIndex, endIndex);
     }
 
     @Override
-    public SolicitudEliminacion obtenerSolicitudEliminacionPorId(Long id) {
-        return this.solicitudesEliminacion.stream()
-                .filter(solicitud -> solicitud.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+    public SolicitudEliminacion getById(Long id) {
+        return this.solicitudes.get(id);
     }
 
     @Override
     public Integer countAll() {
-        return this.solicitudesEliminacion.size();
+        return this.solicitudes.size();
     }
-
-
 }

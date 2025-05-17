@@ -29,8 +29,8 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
 
     @Override
-    public SolicitudOutputDTO crearSolicitudEliminacion(SolicitudInputDTO solicitudInputDTO) {
-        Hecho hecho = this.hechosRepositorio.obtenerHechoPorId(solicitudInputDTO.getIdHecho());
+    public SolicitudOutputDTO create(SolicitudInputDTO solicitudInputDTO) {
+        Hecho hecho = this.hechosRepositorio.getById(solicitudInputDTO.getIdHecho());
         if(hecho == null) {
             return null;
         }
@@ -40,7 +40,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
                 hecho
         ).build();
 
-        this.solicitudesRepositorio.guardarSolicitudEliminacion(solicitud);
+        this.solicitudesRepositorio.save(solicitud);
 
         return toOutputDTOSolicitud(solicitud);
     }
@@ -82,14 +82,17 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
     }
 
     @Override
-    public void eliminarSolicitudEliminacion(Long idSolicitud) {
-        this.solicitudesRepositorio.eliminarSolicitudEliminacion(this.solicitudesRepositorio.obtenerSolicitudEliminacionPorId(idSolicitud));
+    public void deleteById(Long idSolicitud) {
+        this.solicitudesRepositorio.deleteBySolicitud(this.solicitudesRepositorio.getById(idSolicitud));
     }
 
     @Override
-    public PageOutputDTO getAllSolicitudesEliminacion(PageInputDTO paginacion) {
-        List<SolicitudOutputDTO> solicitudes = this.solicitudesRepositorio.obtenerSolicitudEliminacion()
-                .stream().map(this::toOutputDTOSolicitud).toList();
+    public PageOutputDTO getAllSolicitudes(PageInputDTO paginacion) {
+        List<SolicitudOutputDTO> solicitudes = this.solicitudesRepositorio
+                .getAllByPage(paginacion)
+                .stream()
+                .map(this::toOutputDTOSolicitud)
+                .toList();
 
         return new PageOutputDTO(
                 paginacion.getPage(),

@@ -8,8 +8,8 @@ import models.dtos.output.PageOutputDTO;
 
 
 public interface IHechoService {
-    public HechoOutputDTO crear(HechoInputDTO hechoInputDTO);
-    public void eliminarHecho(Long id);
+    public HechoOutputDTO create(HechoInputDTO hechoInputDTO);
+    public void deleteById(Long id);
     public PageOutputDTO getAllHechos(PageInputDTO paginacion, FiltroInputDTO filtro);
     public HechoOutputDTO updateHecho(HechoInputDTO hecho);
 }

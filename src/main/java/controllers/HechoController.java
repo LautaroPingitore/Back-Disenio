@@ -41,7 +41,7 @@ public class HechoController {
 
     @PostMapping("/new")
     public HechoOutputDTO craeteHecho(HechoInputDTO hechoInputDTO) {
-        return this.hechoService.crear(hechoInputDTO);
+        return this.hechoService.create(hechoInputDTO);
     }
 
 

@@ -59,7 +59,7 @@ public class ColeccionController {
 
     @PostMapping("/new")
     public Mono<ColeccionOutputDTO> craeteColeccion(ColeccionInputDTO coleccionInputDTO) {
-        return this.coleccionService.crear(coleccionInputDTO);
+        return this.coleccionService.create(coleccionInputDTO);
     }
 
 }

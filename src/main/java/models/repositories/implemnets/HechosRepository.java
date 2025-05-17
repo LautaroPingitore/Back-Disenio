@@ -7,40 +7,44 @@ import org.springframework.stereotype.Repository;
 import models.repositories.IHechosRepository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class HechosRepository implements IHechosRepository {
-    private List<Hecho> hechos;
-    private Long nextId;
+    private final Map<Long, Hecho> hechos = new HashMap<>();
+    private final Map<String, Long> hechoToId = new HashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
 
-    public HechosRepository() {
-        this.hechos = new ArrayList<>();
-        this.nextId = 0L;
+    @Override
+    public Hecho save(Hecho hecho) {
+        if(hecho.getId() == null) {
+            Long id = idGenerator.getAndIncrement();
+            hecho.setId(id);
+            this.hechos.put(id, hecho);
+            this.hechoToId.put(hecho.getTitulo(), id);
+        } else {
+            this.hechos.put(hecho.getId(), hecho);
+            this.hechoToId.put(hecho.getTitulo(), hecho.getId());
+        }
+        return hecho;
     }
 
     @Override
-    public void guardarHecho(Hecho hecho) {
-        this.hechos.add(hecho);
-        hecho.setId(this.nextId);
-        this.nextId++;
-    }
+    public Boolean deleteById(Long id) {
+        if(this.hechos.get(id) == null) return false;
 
-    @Override
-    public Boolean eliminarHechoPorId(Long id) {
-        Hecho hechoEliminado = this.obtenerHechoPorId(id);
-        if(hechoEliminado == null) return false;
-
-        int index = this.hechos.indexOf(hechoEliminado);
-
-        hechoEliminado.eliminarHecho();
-        this.updateHecho((long) index, hechoEliminado);
+        this.hechoToId.remove(this.hechos.get(id).getTitulo());
+        this.hechos.remove(id);
         return true;
     }
 
     @Override
-    public List<Hecho> obtenerHechos(PageInputDTO paginacion, FiltroHecho filtro) {
-        List<Hecho> hechosFiltrados = this.hechos.stream().filter(filtro::cumpleConFiltros).toList();
+    public List<Hecho> getAllByPage(PageInputDTO paginacion, FiltroHecho filtro) {
+        List<Hecho> hechos = new ArrayList<>(this.hechos.values());
+        List<Hecho> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
 
         int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
         int endIndex = Math.min(starIndex + paginacion.getLimit(), hechosFiltrados.size());
@@ -50,32 +54,19 @@ public class HechosRepository implements IHechosRepository {
 
     @Override
     public List<Hecho> getAllHechos() {
-        return this.hechos;
+        return new ArrayList<>(this.hechos.values());
     }
 
     @Override
-    public Hecho obtenerHechoPorNombre(String titulo) {
-        return this.hechos.stream()
-                .filter(hecho -> hecho.getTitulo().equalsIgnoreCase(titulo))
-                .findFirst()
-                .orElse(null);
+    public Hecho getByTitulo(String titulo) {
+        Long id = this.hechoToId.get(titulo);
+        return this.hechos.get(id);
     }
 
     @Override
-    public Hecho obtenerHechoPorId(Long id) {
-        return this.hechos.stream()
-                .filter(hecho -> hecho.getId() == id)
-                .findFirst()
-                .orElse(null);
+    public Hecho getById(Long id) {
+        return this.hechos.get(id);
     }
-
-    @Override
-    public Hecho updateHecho(Long index, Hecho hechoNuevo) {
-        this.hechos.set(Math.toIntExact(index), hechoNuevo);
-        return hechoNuevo;
-    }
-
-
 
     @Override
     public Integer coutAll() {
