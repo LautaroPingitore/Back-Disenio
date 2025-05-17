@@ -8,30 +8,41 @@ import models.entities.Utils.ParseFecha;
 import models.repositories.ICategoriaRepository;
 import models.repositories.IHechosRepository;
 import models.repositories.IPaisRepository;
+import models.repositories.IUsuarioRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import services.IDinamicaHechoService;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 @Service
-public class DinamicaHechoService {
+public class DinamicaHechoService implements IDinamicaHechoService {
     private static final Logger logger = LoggerFactory.getLogger(DinamicaHechoService.class);
     private IHechosRepository hechosRepository;
     private ICategoriaRepository categoriaRepository;
     private IPaisRepository paisRepository;
+    private IUsuarioRepository usuarioRepository;
 
-    public DinamicaHechoService(IHechosRepository hechosRepository, ICategoriaRepository coleccionRepository, IPaisRepository paisRepository) {
+    public DinamicaHechoService(IHechosRepository hechosRepository,
+                                ICategoriaRepository coleccionRepository,
+                                IPaisRepository paisRepository,
+                                IUsuarioRepository usuarioRepository) {
+
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = coleccionRepository;
         this.paisRepository = paisRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
-    public HechoOutputDTO create(HechoInputDTO hechoInputDTO, Long idUsuario) {
-        // TODO: Se obtiene el usuario en base a su id
+    @Override
+    public Mono<HechoOutputDTO> create(HechoInputDTO hechoInputDTO, Long idUsuario) {
+        Usuario usuario = this.usuarioRepository.getById(idUsuario);
+        if(usuario == null) return null;
+
         Categoria categoria = this.categoriaRepository.getById(hechoInputDTO.getIdCategoria());
         Pais pais = this.paisRepository.getById(hechoInputDTO.getLugar().getIdPais());
         Lugar lugar = new Lugar(
@@ -47,16 +58,16 @@ public class DinamicaHechoService {
                 lugar,
                 ParseFecha.parseFecha(hechoInputDTO.getFechaAcontecimiento()),
                 CargaOrigen.CARGA_CONTRIBUYENTE
-        ).usuario(new Usuario("AA")).build();
+        ).usuario(usuario).build();
         
         this.hechosRepository.save(hecho);
 
-        return this.toOutputDTO((hecho));
+        return Mono.just(HechoOutputDTO.toOutputDTO((hecho)));
     }
 
-    public HechoOutputDTO update(Long idHecho, HechoInputDTO hechoInputDTO, Long idUsuario) {
-        // TODO: Obtener el usuario
-        Usuario usuario = new Usuario("AA");
+    @Override
+    public Mono<HechoOutputDTO> update(Long idHecho, HechoInputDTO hechoInputDTO, Long idUsuario) {
+        Usuario usuario = this.usuarioRepository.getById(idUsuario);
         if(usuario == null || usuario.getRol() != Rol.CONTRIBUYENTE) {
             return null;
         }
@@ -84,12 +95,12 @@ public class DinamicaHechoService {
 
         this.hechosRepository.save(hecho);
 
-        return this.toOutputDTO((hecho));
+        return Mono.just(HechoOutputDTO.toOutputDTO((hecho)));
     }
 
+    @Override
     // TODO agregar fecha de verificacion en un properties, no harcodeado
     public Mono<Void> verificacionDiariaHechos() {
-        // TODO: Hacer un repositorio aparte para las fuentes dinamicas
         return Flux.fromIterable(this.hechosRepository.getAllHechos())
                 .flatMap(h -> {
                     if(ChronoUnit.DAYS.between(h.getFechaCarga(), LocalDate.now()) >= 7) {
@@ -103,31 +114,5 @@ public class DinamicaHechoService {
                     return Mono.empty();
                 })
                 .then();
-    }
-
-    public HechoOutputDTO toOutputDTO(Hecho hecho) {
-        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getId());
-        hechoOutputDTO.setTitulo(hecho.getTitulo());
-        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setIdCategoria(hecho.getCategoria().getId());
-        hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
-        hechoOutputDTO.setCargaOrigen(hecho.getCargaOrigen().toString());
-        hechoOutputDTO.setIdEtiquetas(hecho.getEtiquetas()
-                .stream()
-                .map(Etiqueta::getId)
-                .toList());
-        hechoOutputDTO.setArchivosMultimedia(hecho.getMultimedia());
-
-
-        LugarDTO lugar = new LugarDTO();
-        lugar.setLatitud(hecho.getLugar().getLatitud());
-        lugar.setLongitud(hecho.getLugar().getLongitud());
-        lugar.setIdPais(hecho.getLugar().getPais().getId());
-
-        hechoOutputDTO.setLugar(lugar);
-
-        hechoOutputDTO.setIdUsuario(hecho.getUsuario().getId());
-        return hechoOutputDTO;
     }
 }

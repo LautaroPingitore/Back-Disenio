@@ -75,7 +75,7 @@ public class HechoService implements IHechoService {
 
         this.hechosRepository.save(hecho);
 
-        return this.toOutputDTO(hecho);
+        return HechoOutputDTO.toOutputDTO(hecho);
     }
 
     @Override
@@ -99,7 +99,7 @@ public class HechoService implements IHechoService {
         List<HechoOutputDTO> hechosOutputDTO = this.hechosRepository
                 .getAllByPage(paginacion, filtro)
                 .stream()
-                .map(this::toOutputDTO)
+                .map(HechoOutputDTO::toOutputDTO)
                 .toList();
 
         return new PageOutputDTO(
@@ -123,30 +123,7 @@ public class HechoService implements IHechoService {
         hechoExistente.setFechaAcontecimiento(LocalDate.parse(hecho.getFechaAcontecimiento()));
         //hechoExistente.setEtiquetas();
 
-        return this.toOutputDTO(hechoExistente);
+        return HechoOutputDTO.toOutputDTO(hechoExistente);
     }
 
-    private HechoOutputDTO toOutputDTO(Hecho hecho) {
-        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getId());
-        hechoOutputDTO.setTitulo(hecho.getTitulo());
-        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setIdCategoria(hecho.getCategoria().getId());
-        hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
-        hechoOutputDTO.setCargaOrigen(hecho.getCargaOrigen().toString());
-        hechoOutputDTO.setIdEtiquetas(hecho.getEtiquetas()
-                .stream()
-                .map(Etiqueta::getId)
-                .toList());
-        hechoOutputDTO.setArchivosMultimedia(hecho.getMultimedia());
-
-
-        LugarDTO lugar = new LugarDTO();
-        lugar.setLatitud(hecho.getLugar().getLatitud());
-        lugar.setLongitud(hecho.getLugar().getLongitud());
-        lugar.setIdPais(hecho.getLugar().getPais().getId());
-
-        hechoOutputDTO.setLugar(lugar);
-        return hechoOutputDTO;
-    }
 }

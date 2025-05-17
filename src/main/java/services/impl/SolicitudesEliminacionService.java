@@ -42,43 +42,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
         this.solicitudesRepositorio.save(solicitud);
 
-        return toOutputDTOSolicitud(solicitud);
-    }
-
-    private SolicitudOutputDTO toOutputDTOSolicitud(SolicitudEliminacion solicitud) {
-        SolicitudOutputDTO solicitudOutputDTO = new SolicitudOutputDTO();
-        solicitudOutputDTO.setId(solicitud.getId());
-        solicitudOutputDTO.setJustificacion(solicitud.getJustificacion());
-        solicitudOutputDTO.setEstado(solicitud.getEstado());
-
-        HechoOutputDTO hechoOutputDTO = toOutputDTO(solicitud.getHecho());
-        solicitudOutputDTO.setHecho(hechoOutputDTO);
-        return solicitudOutputDTO;
-
-    }
-
-    private HechoOutputDTO toOutputDTO(Hecho hecho) {
-        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getId());
-        hechoOutputDTO.setTitulo(hecho.getTitulo());
-        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setIdCategoria(hecho.getCategoria().getId());
-        hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
-        hechoOutputDTO.setCargaOrigen(hecho.getCargaOrigen().toString());
-        hechoOutputDTO.setIdEtiquetas(hecho.getEtiquetas()
-                .stream()
-                .map(Etiqueta::getId)
-                .toList());
-        hechoOutputDTO.setArchivosMultimedia(hecho.getMultimedia());
-
-
-        LugarDTO lugar = new LugarDTO();
-        lugar.setLatitud(hecho.getLugar().getLatitud());
-        lugar.setLongitud(hecho.getLugar().getLongitud());
-        lugar.setIdPais(hecho.getLugar().getPais().getId());
-
-        hechoOutputDTO.setLugar(lugar);
-        return hechoOutputDTO;
+        return SolicitudOutputDTO.toOutputDTOSolicitud(solicitud);
     }
 
     @Override
@@ -91,7 +55,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
         List<SolicitudOutputDTO> solicitudes = this.solicitudesRepositorio
                 .getAllByPage(paginacion)
                 .stream()
-                .map(this::toOutputDTOSolicitud)
+                .map(SolicitudOutputDTO::toOutputDTOSolicitud)
                 .toList();
 
         return new PageOutputDTO(

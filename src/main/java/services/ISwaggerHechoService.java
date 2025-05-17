@@ -1,0 +1,11 @@
+package services;
+
+import models.dtos.input.PageInputDTO;
+import models.dtos.output.PageOutputDTO;
+import models.dtos.output.SwaggerHechoOutputDTO;
+import reactor.core.publisher.Mono;
+
+public interface ISwaggerHechoService {
+    public Mono<PageOutputDTO> getAllHechos(PageInputDTO p);
+    public Mono<SwaggerHechoOutputDTO> getHechoById(Long id);
+}

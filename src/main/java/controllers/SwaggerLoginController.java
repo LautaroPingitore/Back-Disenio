@@ -6,14 +6,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
-import services.impl.SwaggerLoginService;
+import services.ISwaggerLoginService;
 
 @RestController
 @RequestMapping("/api/login")
 public class SwaggerLoginController {
-    private SwaggerLoginService swaggerLoginService;
+    private ISwaggerLoginService swaggerLoginService;
 
-    public SwaggerLoginController(SwaggerLoginService swaggerLoginService) {
+    public SwaggerLoginController(ISwaggerLoginService swaggerLoginService) {
         this.swaggerLoginService = swaggerLoginService;
     }
 

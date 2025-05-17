@@ -1,6 +1,5 @@
 package services.impl;
 
-import models.dtos.LugarDTO;
 import models.dtos.input.ColeccionInputDTO;
 import models.dtos.input.CriterioPertenenciaInputDTO;
 import models.dtos.input.FiltroInputDTO;
@@ -58,7 +57,7 @@ public class ColeccionService implements IColeccionService {
         List<ColeccionOutputDTO> colecciones = this.coleccionRepository
                 .getAllByPage(paginacion)
                 .stream()
-                .map(this::toOutputDTOColeccion)
+                .map(ColeccionOutputDTO::toOutputDTO)
                 .toList();
 
         return Mono.just(new PageOutputDTO(
@@ -91,7 +90,7 @@ public class ColeccionService implements IColeccionService {
 
         this.coleccionRepository.save(coleccion);
 
-        return Mono.just(toOutputDTOColeccion(coleccion));
+        return Mono.just(ColeccionOutputDTO.toOutputDTO(coleccion));
     }
 
     @Override
@@ -116,7 +115,7 @@ public class ColeccionService implements IColeccionService {
             this.asignarCriteriosPertenenciaDTO(coleccionExistente, coleccion.getCriterios());
         }
 
-        return Mono.just(this.toOutputDTOColeccion(coleccionExistente));
+        return Mono.just(ColeccionOutputDTO.toOutputDTO(coleccionExistente));
     }
 
     @Override
@@ -136,7 +135,7 @@ public class ColeccionService implements IColeccionService {
 
         List<Hecho> hechosFiltrados = getHechosFiltered(paginacion, coleccion.getHechos(), filtro);
         List<HechoOutputDTO> hechosOutputDTO = hechosFiltrados.stream()
-                .map(this::toOutputDTOHecho)
+                .map(HechoOutputDTO::toOutputDTO)
                 .toList();
 
         return Mono.just(new PageOutputDTO(
@@ -199,46 +198,5 @@ public class ColeccionService implements IColeccionService {
             CriterioSegunFecha criterio = new CriterioSegunFecha(fechaInicio, fechaFin);
             coleccion.agregarCriterio(criterio);
         }
-    }
-
-    private ColeccionOutputDTO toOutputDTOColeccion(Coleccion coleccion) {
-        ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
-
-        coleccionOutputDTO.setIdColeccion(coleccion.getId());
-        coleccionOutputDTO.setTitulo(coleccion.getTitulo());
-        coleccionOutputDTO.setDescripcion(coleccion.getDescripcion());
-
-        coleccionOutputDTO.setHechos(new ArrayList<>());
-        coleccion.getHechos().forEach(hecho -> {
-            var hechoOutputDTO = this.toOutputDTOHecho(hecho);
-            coleccionOutputDTO.getHechos().add(hechoOutputDTO);
-        });
-
-        return coleccionOutputDTO;
-
-    }
-
-    private HechoOutputDTO toOutputDTOHecho(Hecho hecho) {
-        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getId());
-        hechoOutputDTO.setTitulo(hecho.getTitulo());
-        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setIdCategoria(hecho.getCategoria().getId());
-        hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
-        hechoOutputDTO.setCargaOrigen(hecho.getCargaOrigen().toString());
-        hechoOutputDTO.setIdEtiquetas(hecho.getEtiquetas()
-                .stream()
-                .map(Etiqueta::getId)
-                .toList());
-        hechoOutputDTO.setArchivosMultimedia(hecho.getMultimedia());
-
-
-        LugarDTO lugar = new LugarDTO();
-        lugar.setLatitud(hecho.getLugar().getLatitud());
-        lugar.setLongitud(hecho.getLugar().getLongitud());
-        lugar.setIdPais(hecho.getLugar().getPais().getId());
-
-        hechoOutputDTO.setLugar(lugar);
-        return hechoOutputDTO;
     }
 }

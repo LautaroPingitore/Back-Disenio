@@ -5,14 +5,14 @@ import models.dtos.output.PageOutputDTO;
 import models.dtos.output.SwaggerHechoOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
-import services.impl.SwaggerHechoService;
+import services.ISwaggerHechoService;
 
 @RestController
 @RequestMapping("/api/desastres")
 public class SwaggerHechoController {
-    private final SwaggerHechoService swaggerHechoService;
+    private final ISwaggerHechoService swaggerHechoService;
 
-    public SwaggerHechoController(SwaggerHechoService swaggerHechoService) {
+    public SwaggerHechoController(ISwaggerHechoService swaggerHechoService) {
         this.swaggerHechoService = swaggerHechoService;
     }
 

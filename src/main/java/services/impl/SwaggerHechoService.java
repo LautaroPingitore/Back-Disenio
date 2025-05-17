@@ -7,17 +7,19 @@ import models.dtos.response.SwaggerHechoResponseDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import services.ISwaggerHechoService;
 
 import java.util.ArrayList;
 
 @Service
-public class SwaggerHechoService {
+public class SwaggerHechoService implements ISwaggerHechoService {
     private WebClient webClient;
 
     public SwaggerHechoService(WebClient.Builder webClientBuilder) {
         this.webClient = webClientBuilder.baseUrl("https://api-ddsi.disilab.ar/public").build();
     }
 
+    @Override
     public Mono<PageOutputDTO> getAllHechos(PageInputDTO paginacion) {
         String uri = "?page=" + paginacion.getPage() + "&per_page=" + paginacion.getLimit();
 
@@ -38,6 +40,7 @@ public class SwaggerHechoService {
         return Mono.just(data);
     }
 
+    @Override
     public Mono<SwaggerHechoOutputDTO> getHechoById(Long id) {
         return webClient
                 .get()

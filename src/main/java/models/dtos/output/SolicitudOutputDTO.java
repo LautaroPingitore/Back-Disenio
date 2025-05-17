@@ -3,7 +3,7 @@ package models.dtos.output;
 import models.entities.EstadoSolicitud;
 
 import lombok.Data;
-
+import models.entities.SolicitudEliminacion;
 
 
 @Data
@@ -16,5 +16,15 @@ public class SolicitudOutputDTO {
     //private String fechaResolucion;
 
 
-    // Getters and Setters
+    public static SolicitudOutputDTO toOutputDTOSolicitud(SolicitudEliminacion solicitud) {
+        SolicitudOutputDTO solicitudOutputDTO = new SolicitudOutputDTO();
+        solicitudOutputDTO.setId(solicitud.getId());
+        solicitudOutputDTO.setJustificacion(solicitud.getJustificacion());
+        solicitudOutputDTO.setEstado(solicitud.getEstado());
+
+        HechoOutputDTO hechoOutputDTO = HechoOutputDTO.toOutputDTO(solicitud.getHecho());
+        solicitudOutputDTO.setHecho(hechoOutputDTO);
+        return solicitudOutputDTO;
+
+    }
 }
