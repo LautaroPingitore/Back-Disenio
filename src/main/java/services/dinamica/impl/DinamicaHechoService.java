@@ -1,6 +1,5 @@
-package services.impl;
+package services.dinamica.impl;
 
-import models.dtos.LugarDTO;
 import models.dtos.input.HechoInputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.entities.*;
@@ -14,7 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import services.IDinamicaHechoService;
+import services.dinamica.IDinamicaHechoService;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;

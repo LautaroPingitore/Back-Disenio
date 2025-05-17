@@ -1,4 +1,4 @@
-package services;
+package services.proxy;
 
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;

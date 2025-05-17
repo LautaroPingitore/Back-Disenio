@@ -1,4 +1,4 @@
-package controllers;
+package controllers.estatica;
 
 import models.dtos.input.ColeccionInputDTO;
 import models.dtos.output.ColeccionOutputDTO;
@@ -9,18 +9,18 @@ import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
-import services.IHechoService;
-import services.impl.ColeccionService;
+import services.estatica.IColeccionService;
+import services.estatica.IHechoService;
 
 
 @RestController
-@RequestMapping("/colecciones")
+@RequestMapping("/esta/colecciones")
 public class ColeccionController {
 
-    private ColeccionService coleccionService;
+    private IColeccionService coleccionService;
     private IHechoService hechoService;
 
-    public ColeccionController(ColeccionService coleccionService) {
+    public ColeccionController(IColeccionService coleccionService, IHechoService hechoService) {
         this.coleccionService = coleccionService;
         this.hechoService = hechoService;
     }
@@ -58,7 +58,9 @@ public class ColeccionController {
     }
 
     @PostMapping("/new")
-    public Mono<ColeccionOutputDTO> craeteColeccion(ColeccionInputDTO coleccionInputDTO) {
+    public Mono<ColeccionOutputDTO> craeteColeccion(
+            @RequestBody ColeccionInputDTO coleccionInputDTO
+    ) {
         return this.coleccionService.create(coleccionInputDTO);
     }
 

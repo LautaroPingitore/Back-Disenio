@@ -1,4 +1,4 @@
-package services;
+package services.dinamica;
 
 import models.dtos.input.HechoInputDTO;
 import models.dtos.output.HechoOutputDTO;

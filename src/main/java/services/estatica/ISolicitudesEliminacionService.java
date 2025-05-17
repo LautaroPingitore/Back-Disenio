@@ -1,4 +1,4 @@
-package services;
+package services.estatica;
 
 import models.dtos.input.PageInputDTO;
 

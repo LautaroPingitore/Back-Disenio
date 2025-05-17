@@ -1,0 +1,39 @@
+package controllers.dinamica;
+
+import models.dtos.input.HechoInputDTO;
+import models.dtos.output.HechoOutputDTO;
+import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
+import services.dinamica.IDinamicaHechoService;
+
+@RestController
+@RequestMapping("/din/hechos")
+public class DinamicaHechoController {
+    private IDinamicaHechoService hechoService;
+
+    public DinamicaHechoController(IDinamicaHechoService hechoService) {
+        this.hechoService = hechoService;
+    }
+
+    @GetMapping("/health")
+    public String health() {
+        return "Coleccion Controller is up and running!";
+    }
+
+    @PostMapping("/{id}/new")
+    public Mono<HechoOutputDTO> createHecho(
+            @PathVariable Long id,
+            @RequestBody HechoInputDTO hechoInputDTO
+    ) {
+        return this.hechoService.create(hechoInputDTO, id);
+    }
+
+    @PutMapping("/{id}/{idHecho}")
+    public Mono<HechoOutputDTO> updateHecho(
+            @PathVariable Long id,
+            @PathVariable Long idHecho,
+            @RequestBody HechoInputDTO hechoInputDTO
+    ) {
+        return this.hechoService.update(idHecho, hechoInputDTO, id);
+    }
+}

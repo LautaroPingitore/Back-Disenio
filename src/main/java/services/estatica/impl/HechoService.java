@@ -1,4 +1,4 @@
-package services.impl;
+package services.estatica.impl;
 
 import models.dtos.input.FiltroInputDTO;
 import models.dtos.input.PageInputDTO;
@@ -6,17 +6,14 @@ import models.dtos.output.PageOutputDTO;
 import models.entities.Utils.ParseFecha;
 import models.entities.Utils.StringToCargaOrigen;
 import models.repositories.*;
-import services.IHechoService;
-import models.dtos.LugarDTO;
+import services.estatica.IHechoService;
 import models.dtos.input.HechoInputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.entities.*;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 

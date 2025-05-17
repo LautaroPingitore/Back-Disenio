@@ -1,4 +1,4 @@
-package services.impl;
+package services.estatica.impl;
 
 import models.dtos.input.ColeccionInputDTO;
 import models.dtos.input.CriterioPertenenciaInputDTO;
@@ -18,7 +18,7 @@ import models.repositories.implemnets.ColeccionRepository;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import services.IColeccionService;
+import services.estatica.IColeccionService;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

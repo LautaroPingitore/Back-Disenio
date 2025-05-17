@@ -1,4 +1,4 @@
-package services.impl;
+package services.proxy.impl;
 
 import models.dtos.input.SwaggerUserInputDTO;
 import models.dtos.response.SwaggerLoginResponse;
@@ -6,7 +6,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
-import services.ISwaggerLoginService;
+import services.proxy.ISwaggerLoginService;
 
 @Service
 public class SwaggerLoginService implements ISwaggerLoginService {

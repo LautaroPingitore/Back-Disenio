@@ -1,4 +1,4 @@
-package controllers;
+package controllers.proxy;
 
 import models.dtos.input.SwaggerUserInputDTO;
 import models.dtos.response.SwaggerLoginResponse;
@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
-import services.ISwaggerLoginService;
+import services.proxy.ISwaggerLoginService;
 
 @RestController
 @RequestMapping("/api/login")

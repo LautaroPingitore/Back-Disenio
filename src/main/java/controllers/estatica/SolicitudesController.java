@@ -1,4 +1,4 @@
-package controllers;
+package controllers.estatica;
 
 
 import models.dtos.input.PageInputDTO;
@@ -6,8 +6,8 @@ import models.dtos.input.SolicitudInputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.SolicitudOutputDTO;
 import org.springframework.web.bind.annotation.*;
-import services.ISolicitudesEliminacionService;
-import services.impl.SolicitudesEliminacionService;
+import services.estatica.ISolicitudesEliminacionService;
+import services.estatica.impl.SolicitudesEliminacionService;
 
 
 @RestController

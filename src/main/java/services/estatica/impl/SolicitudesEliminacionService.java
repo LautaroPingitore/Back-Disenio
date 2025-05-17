@@ -1,16 +1,14 @@
-package services.impl;
+package services.estatica.impl;
 
-import models.dtos.LugarDTO;
 import models.dtos.input.PageInputDTO;
 import models.dtos.input.SolicitudInputDTO;
-import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.SolicitudOutputDTO;
 import models.entities.*;
 import models.repositories.IHechosRepository;
 import models.repositories.ISolicitudEliminacioRepository;
 import org.springframework.stereotype.Service;
-import services.ISolicitudesEliminacionService;
+import services.estatica.ISolicitudesEliminacionService;
 
 import java.util.ArrayList;
 import java.util.List;

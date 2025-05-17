@@ -1,4 +1,4 @@
-package services.impl;
+package services.proxy.impl;
 
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
@@ -7,7 +7,7 @@ import models.dtos.response.SwaggerHechoResponseDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
-import services.ISwaggerHechoService;
+import services.proxy.ISwaggerHechoService;
 
 import java.util.ArrayList;
 
