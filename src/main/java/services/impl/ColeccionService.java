@@ -49,7 +49,7 @@ public class ColeccionService implements IColeccionService {
     public void deleteById(Long id) {
         Coleccion coleccion = this.coleccionRepository.getById(id);
         if (coleccion != null) {
-            this.coleccionRepository.deleteByColeccion(coleccion);
+            this.coleccionRepository.deleteById(coleccion.getId());
         }
     }
 

@@ -82,7 +82,7 @@ public class DinamicaHechoService {
 
         hecho.setFechaAcontecimiento(ParseFecha.parseFecha(hechoInputDTO.getFechaAcontecimiento()));
 
-        this.hechosRepository.updateHecho(idHecho, hecho);
+        this.hechosRepository.save(hecho);
 
         return this.toOutputDTO((hecho));
     }
