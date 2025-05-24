@@ -20,9 +20,9 @@ public class DinamicaHechoController {
         return "Coleccion Controller is up and running!";
     }
 
-    @PostMapping("/{id}/new")
+    @PostMapping("/new/{id}")
     public Mono<HechoOutputDTO> createHecho(
-            @PathVariable Long id,
+            @PathVariable(required = false) Long id,
             @RequestBody HechoInputDTO hechoInputDTO
     ) {
         return this.hechoService.create(hechoInputDTO, id);

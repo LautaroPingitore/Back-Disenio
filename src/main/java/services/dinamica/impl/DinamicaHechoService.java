@@ -39,8 +39,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
     @Override
     public Mono<HechoOutputDTO> create(HechoInputDTO hechoInputDTO, Long idUsuario) {
-        Usuario usuario = this.usuarioRepository.getById(idUsuario);
-        if(usuario == null) return null;
 
         Categoria categoria = this.categoriaRepository.getById(hechoInputDTO.getIdCategoria());
         Pais pais = this.paisRepository.getById(hechoInputDTO.getLugar().getIdPais());
@@ -57,7 +55,13 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                 lugar,
                 ParseFecha.parseFecha(hechoInputDTO.getFechaAcontecimiento()),
                 CargaOrigen.CARGA_CONTRIBUYENTE
-        ).usuario(usuario).build();
+        ).build();
+
+        if(idUsuario != null) {
+            Usuario usuario = this.usuarioRepository.getById(idUsuario);
+            if(usuario == null) return null;
+            hecho.setUsuario(usuario);
+        }
         
         this.hechosRepository.save(hecho);
 

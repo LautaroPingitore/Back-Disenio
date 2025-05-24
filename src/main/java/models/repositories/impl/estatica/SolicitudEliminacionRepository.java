@@ -1,4 +1,4 @@
-package models.repositories.implemnets;
+package models.repositories.impl.estatica;
 
 import models.dtos.input.PageInputDTO;
 import org.springframework.stereotype.Repository;
