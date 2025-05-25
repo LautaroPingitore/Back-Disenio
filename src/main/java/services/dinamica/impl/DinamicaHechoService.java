@@ -1,13 +1,12 @@
 package services.dinamica.impl;
 
 import models.dtos.input.HechoInputDTO;
+import models.dtos.input.SolicitudCambioInputDTO;
 import models.dtos.output.HechoOutputDTO;
+import models.dtos.output.SolicitudCambioOutputDTO;
 import models.entities.*;
 import models.entities.Utils.ParseFecha;
-import models.repositories.ICategoriaRepository;
-import models.repositories.IHechosRepository;
-import models.repositories.IPaisRepository;
-import models.repositories.IUsuarioRepository;
+import models.repositories.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -17,6 +16,7 @@ import services.dinamica.IDinamicaHechoService;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 @Service
 public class DinamicaHechoService implements IDinamicaHechoService {
@@ -25,16 +25,19 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     private ICategoriaRepository categoriaRepository;
     private IPaisRepository paisRepository;
     private IUsuarioRepository usuarioRepository;
+    private ISolicitudCambioRepository solicitudCambioRepository;
 
     public DinamicaHechoService(IHechosRepository hechosRepository,
                                 ICategoriaRepository coleccionRepository,
                                 IPaisRepository paisRepository,
-                                IUsuarioRepository usuarioRepository) {
+                                IUsuarioRepository usuarioRepository,
+                                ISolicitudCambioRepository solicitudCambioRepository) {
 
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = coleccionRepository;
         this.paisRepository = paisRepository;
         this.usuarioRepository = usuarioRepository;
+        this.solicitudCambioRepository = solicitudCambioRepository;
     }
 
     @Override
@@ -69,9 +72,13 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     @Override
-    public Mono<HechoOutputDTO> update(Long idHecho, HechoInputDTO hechoInputDTO, Long idUsuario) {
+    public Mono<SolicitudCambioOutputDTO> update(Long idHecho, SolicitudCambioInputDTO solicitudInput, Long idUsuario) {
         Usuario usuario = this.usuarioRepository.getById(idUsuario);
         if(usuario == null || usuario.getRol() != Rol.CONTRIBUYENTE) {
+            return null;
+        }
+
+        if(!solicitudInput.tieneAlMenosUnAtributo()) {
             return null;
         }
         
@@ -79,26 +86,69 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         if(hecho == null) {
             return null;
         }
-        
-        hecho.setTitulo(hechoInputDTO.getTitulo());
-        hecho.setDescripcion(hechoInputDTO.getDescripcion());
 
-        Categoria categoria = this.categoriaRepository.getById(hechoInputDTO.getIdCategoria());
-        hecho.setCategoria(categoria);
+        String nuevoTitulo = null;
+        if(solicitudInput.getTitulo().isPresent()){
+            nuevoTitulo = solicitudInput.getTitulo().get();
+        }
 
-        Pais pais = this.paisRepository.getById(hechoInputDTO.getLugar().getIdPais());
-        Lugar lugar = new Lugar(
-                hechoInputDTO.getLugar().getLatitud(),
-                hechoInputDTO.getLugar().getLongitud(),
-                pais
-        );
-        hecho.setLugar(lugar);
+        String descripcion = null;
+        if (solicitudInput.getDescripcion().isPresent()) {
+            descripcion = solicitudInput.getDescripcion().get();
+        }
 
-        hecho.setFechaAcontecimiento(ParseFecha.parseFecha(hechoInputDTO.getFechaAcontecimiento()));
+        Long idCategoria = null;
+        if(solicitudInput.getIdCategoria().isPresent()) {
+            idCategoria = solicitudInput.getIdCategoria().get();
+        }
 
-        this.hechosRepository.save(hecho);
+        Lugar nuevoLugar = null;
+        if(solicitudInput.getLugar().isPresent()) {
+            Pais pais = this.paisRepository.getById(solicitudInput.getLugar().get().getIdPais());
+            Lugar lugar = new Lugar(
+                    solicitudInput.getLugar().get().getLatitud(),
+                    solicitudInput.getLugar().get().getLongitud(),
+                    pais
+            );
+            nuevoLugar = lugar;
+        }
 
-        return Mono.just(HechoOutputDTO.toOutputDTO((hecho)));
+        String nuevaFecha = null;
+        if(solicitudInput.getFechaAcontecimiento().isPresent()) {
+            nuevaFecha = solicitudInput.getFechaAcontecimiento().get();
+        }
+
+        List<Long> idEtiqutas = null;
+        if(solicitudInput.getIdEtiquetas().isPresent()) {
+            idEtiqutas = solicitudInput.getIdEtiquetas().get();
+        }
+
+        List<String> multimedia = null;
+        if(solicitudInput.getArchivosMultimedia().isPresent()) {
+            multimedia = solicitudInput.getArchivosMultimedia().get();
+        }
+
+        SolicitudCambio solicitud = new SolicitudCambio(hecho.getId(), nuevoTitulo, descripcion, idCategoria, nuevoLugar, nuevaFecha, idEtiqutas, multimedia);
+        this.solicitudCambioRepository.save(solicitud);
+
+        return Mono.just(SolicitudCambioOutputDTO.toOutputDTO((solicitud)));
+    }
+
+    @Override
+    public Mono<Boolean> manejarSolicitudCambio(Long idSolicitud, boolean aceptado) {
+        SolicitudCambio solicitud = this.solicitudCambioRepository.getById(idSolicitud);
+        if(solicitud == null) return Mono.just(true);
+
+        if(aceptado) {
+            this.solicitudCambioRepository.deleteById(solicitud.getIdHecho());
+            Hecho hecho = this.hechosRepository.getById(solicitud.getIdHecho());
+            // TODO: Actualizar Hecho, funcion de la clase hecho
+            Mono.just(true);
+        } else {
+            this.solicitudCambioRepository.deleteById(idSolicitud);
+            return Mono.just(true);
+        }
+        return Mono.just(false);
     }
 
     @Override

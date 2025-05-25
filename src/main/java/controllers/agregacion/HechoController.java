@@ -1,4 +1,4 @@
-package controllers.estatica;
+package controllers.agregacion;
 
 import models.dtos.input.FiltroInputDTO;
 import models.dtos.input.HechoInputDTO;
@@ -6,7 +6,7 @@ import models.dtos.input.PageInputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;
-import services.estatica.IHechoService;
+import services.agregacion.IHechoService;
 
 
 @RestController

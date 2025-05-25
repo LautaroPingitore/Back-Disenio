@@ -1,4 +1,4 @@
-package models.repositories.impl.estatica;
+package models.repositories.impl.agregacion;
 
 import models.dtos.input.PageInputDTO;
 import org.springframework.stereotype.Repository;

@@ -2,7 +2,7 @@ package schedulers;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import services.estatica.IColeccionService;
+import services.agregacion.IColeccionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

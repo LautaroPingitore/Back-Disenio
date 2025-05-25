@@ -1,4 +1,4 @@
-package services.estatica.impl;
+package services.agregacion.impl;
 
 import models.dtos.input.FiltroInputDTO;
 import models.dtos.input.PageInputDTO;
@@ -6,7 +6,7 @@ import models.dtos.output.PageOutputDTO;
 import models.entities.Utils.ParseFecha;
 import models.entities.Utils.StringToCargaOrigen;
 import models.repositories.*;
-import services.estatica.IHechoService;
+import services.agregacion.IHechoService;
 import models.dtos.input.HechoInputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.entities.*;
@@ -24,19 +24,16 @@ public class HechoService implements IHechoService {
     private ICategoriaRepository categoriaRepository;
     private IEtiquetaRepository etiquetaRepository;
     private IPaisRepository paisRepository;
-    private IUsuarioRepository usuarioRepository;
 
     public HechoService(IHechosRepository hechosRepository,
             ICategoriaRepository categoriaRepository,
             IEtiquetaRepository etiquetaRepository,
-            IPaisRepository paisRepository, IUsuarioRepository usuarioRepository) {
+            IPaisRepository paisRepository) {
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = categoriaRepository;
         this.etiquetaRepository = etiquetaRepository;
         this.paisRepository = paisRepository;
-        this.usuarioRepository = usuarioRepository;
     }
-
 
     @Override
     public HechoOutputDTO create(HechoInputDTO hechoInputDTO) {
@@ -48,11 +45,6 @@ public class HechoService implements IHechoService {
                 pais
         );
 
-        Usuario usuario = null;
-        if(hechoInputDTO.getIdUsuario() != null) {
-            usuario = this.usuarioRepository.getById(hechoInputDTO.getIdUsuario());
-        }
-
         Hecho hecho = new Hecho.Builder(
                 hechoInputDTO.getTitulo(),
                 hechoInputDTO.getDescripcion(),
@@ -62,7 +54,6 @@ public class HechoService implements IHechoService {
                 CargaOrigen.CARGA_CONTRIBUYENTE
                 )
                 .multimedia(hechoInputDTO.getArchivosMultimedia())
-                .usuario(usuario)
                 .build();
 
         hechoInputDTO.getIdEtiquetas().forEach(id -> {
@@ -79,7 +70,7 @@ public class HechoService implements IHechoService {
     public void deleteById(Long id) {
         var rta = this.hechosRepository.deleteById(id);
         if(!rta) {
-            // manejo error
+            // TODO: manejo error
         }
     }
 

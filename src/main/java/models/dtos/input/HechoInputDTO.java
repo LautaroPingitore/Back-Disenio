@@ -14,7 +14,8 @@ public class HechoInputDTO {
     private LugarDTO lugar;
     private String fechaAcontecimiento;
     private List<Long> idEtiquetas;
-
     private List<String> archivosMultimedia;
-    private Long idUsuario;
+
+
 }
+

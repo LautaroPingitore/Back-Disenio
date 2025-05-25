@@ -1,4 +1,4 @@
-package models.repositories.implemnets;
+package models.repositories.impl.dinamica;
 
 import models.dtos.input.PageInputDTO;
 import models.entities.FiltroHecho;

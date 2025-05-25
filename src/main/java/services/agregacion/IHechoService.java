@@ -1,4 +1,4 @@
-package services.estatica;
+package services.agregacion;
 
 import models.dtos.input.FiltroInputDTO;
 import models.dtos.input.HechoInputDTO;

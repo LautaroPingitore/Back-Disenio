@@ -1,4 +1,4 @@
-package models.repositories.implemnets;
+package models.repositories.impl.agregacion;
 
 import models.dtos.input.PageInputDTO;
 import models.entities.Coleccion;

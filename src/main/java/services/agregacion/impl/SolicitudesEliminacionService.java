@@ -1,4 +1,4 @@
-package services.estatica.impl;
+package services.agregacion.impl;
 
 import models.dtos.input.PageInputDTO;
 import models.dtos.input.SolicitudInputDTO;
@@ -8,7 +8,7 @@ import models.entities.*;
 import models.repositories.IHechosRepository;
 import models.repositories.ISolicitudEliminacioRepository;
 import org.springframework.stereotype.Service;
-import services.estatica.ISolicitudesEliminacionService;
+import services.agregacion.ISolicitudesEliminacionService;
 
 import java.util.ArrayList;
 import java.util.List;
