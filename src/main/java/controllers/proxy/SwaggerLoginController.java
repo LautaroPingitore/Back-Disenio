@@ -1,7 +1,7 @@
 package controllers.proxy;
 
 import models.dtos.input.SwaggerUserInputDTO;
-import models.dtos.response.SwaggerLoginResponse;
+import models.dtos.response.SwaggerResponse;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,7 +17,7 @@ public class SwaggerLoginController {
         this.swaggerLoginService = swaggerLoginService;
     }
 
-    public Mono<SwaggerLoginResponse> login(
+    public Mono<SwaggerResponse> login(
             @RequestParam String username,
             @RequestParam String password
     ) {

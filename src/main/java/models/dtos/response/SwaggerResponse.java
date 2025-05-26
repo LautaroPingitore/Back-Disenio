@@ -2,9 +2,11 @@ package models.dtos.response;
 
 import lombok.Data;
 
+import java.util.Optional;
+
 @Data
-public class SwaggerLoginResponse {
+public class SwaggerResponse {
     private Boolean error;
     private String message;
-    private SwaggerLoginDataDTO data;
+    private Optional<SwaggerLoginDataDTO> data;
 }

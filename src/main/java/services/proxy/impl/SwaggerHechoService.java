@@ -4,6 +4,8 @@ import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.SwaggerHechoOutputDTO;
 import models.dtos.response.SwaggerHechoResponseDTO;
+import models.dtos.response.SwaggerResponse;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -29,6 +31,11 @@ public class SwaggerHechoService implements ISwaggerHechoService {
                         .queryParam("per_page", paginacion.getLimit())
                         .build())
                 .retrieve()
+                .onStatus(HttpStatusCode::isError, response ->
+                        response.bodyToMono(SwaggerResponse.class).flatMap(errorBody ->
+                                Mono.error(new RuntimeException(errorBody.getMessage()))
+                        )
+                )
                 .bodyToMono(SwaggerHechoResponseDTO.class)
                 .map(respuesta -> new PageOutputDTO(
                         paginacion.getPage(),
@@ -39,12 +46,18 @@ public class SwaggerHechoService implements ISwaggerHechoService {
     }
 
 
+
     @Override
     public Mono<SwaggerHechoOutputDTO> getHechoById(Long id) {
         return webClient
                 .get()
                 .uri("/api/desastres/{id}", id)
                 .retrieve()
+                .onStatus(HttpStatusCode::isError, response ->
+                        response.bodyToMono(SwaggerResponse.class).flatMap(errorBody ->
+                                Mono.error(new RuntimeException(errorBody.getMessage()))
+                        )
+                )
                 .bodyToMono(SwaggerHechoOutputDTO.class);
     }
 }

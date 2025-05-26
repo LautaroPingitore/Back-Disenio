@@ -1,5 +1,5 @@
 package models.entities.Utils;
 
 public interface DetectorDeSpam {
-    public Boolean esEspam(String texto);
+    public Boolean esSpam(String texto);
 }

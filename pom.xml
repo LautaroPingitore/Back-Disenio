@@ -163,9 +163,6 @@
                   </limits>
                 </rule>
               </rules>
-              <excludes>
-                <exclude>Main.class</exclude>
-              </excludes>
             </configuration>
           </execution>
         </executions>
@@ -186,9 +183,6 @@
         <version>3.3.0</version>
         <configuration>
           <archive>
-            <manifest>
-              <mainClass>Main</mainClass>
-            </manifest>
           </archive>
         </configuration>
       </plugin>

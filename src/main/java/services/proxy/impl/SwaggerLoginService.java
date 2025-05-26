@@ -1,8 +1,7 @@
 package services.proxy.impl;
 
 import models.dtos.input.SwaggerUserInputDTO;
-import models.dtos.response.SwaggerLoginResponse;
-import org.springframework.http.MediaType;
+import models.dtos.response.SwaggerResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -17,12 +16,15 @@ public class SwaggerLoginService implements ISwaggerLoginService {
     }
 
     @Override
-    public Mono<SwaggerLoginResponse> login(SwaggerUserInputDTO loginInputDTO) {
-        return this.webClient.post()
-                .uri("/api/login")
-                .contentType(MediaType.APPLICATION_JSON)
+    public Mono<SwaggerResponse> login(SwaggerUserInputDTO loginInputDTO) {
+        return this.webClient
+                .post()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/login")
+                        .build()
+                )
                 .bodyValue(loginInputDTO)
                 .retrieve()
-                .bodyToMono(SwaggerLoginResponse.class);
+                .bodyToMono(SwaggerResponse.class);
     }
 }

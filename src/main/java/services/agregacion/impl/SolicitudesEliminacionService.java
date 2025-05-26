@@ -5,6 +5,7 @@ import models.dtos.input.SolicitudInputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.SolicitudOutputDTO;
 import models.entities.*;
+import models.entities.Utils.DetectorSpamTFIDF;
 import models.repositories.IHechosRepository;
 import models.repositories.ISolicitudEliminacioRepository;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,11 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
     public SolicitudOutputDTO create(SolicitudInputDTO solicitudInputDTO) {
         Hecho hecho = this.hechosRepositorio.getById(solicitudInputDTO.getIdHecho());
         if(hecho == null) {
+            return null;
+        }
+
+        var detectorSpam = new DetectorSpamTFIDF();
+        if(detectorSpam.esSpam(solicitudInputDTO.getJustificacion())) {
             return null;
         }
 
