@@ -21,30 +21,29 @@ public class SwaggerHechoService implements ISwaggerHechoService {
 
     @Override
     public Mono<PageOutputDTO> getAllHechos(PageInputDTO paginacion) {
-        String uri = "?page=" + paginacion.getPage() + "&per_page=" + paginacion.getLimit();
-
-        Mono<SwaggerHechoResponseDTO> respuesta =
-                webClient
+        return webClient
                 .get()
-                .uri(uri)
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/desastres")
+                        .queryParam("page", paginacion.getPage())
+                        .queryParam("per_page", paginacion.getLimit())
+                        .build())
                 .retrieve()
-                .bodyToMono(SwaggerHechoResponseDTO.class);
-
-        PageOutputDTO data = new PageOutputDTO(
-                paginacion.getPage(),
-                respuesta.block().getPer_page(),
-                respuesta.block().getTotal(),
-                new ArrayList<>(respuesta.block().getData())
-        );
-
-        return Mono.just(data);
+                .bodyToMono(SwaggerHechoResponseDTO.class)
+                .map(respuesta -> new PageOutputDTO(
+                        paginacion.getPage(),
+                        respuesta.getPer_page(),
+                        respuesta.getTotal(),
+                        new ArrayList<>(respuesta.getData())
+                ));
     }
+
 
     @Override
     public Mono<SwaggerHechoOutputDTO> getHechoById(Long id) {
         return webClient
                 .get()
-                .uri("api/desastres/{id}", id)
+                .uri("/api/desastres/{id}", id)
                 .retrieve()
                 .bodyToMono(SwaggerHechoOutputDTO.class);
     }

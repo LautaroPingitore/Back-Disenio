@@ -18,11 +18,10 @@ public class SwaggerHechoController {
 
     @GetMapping
     public Mono<PageOutputDTO> getAllHechos(
-            @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer limit)
-    {
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer limit) {
         PageInputDTO paginacion = new PageInputDTO(page, limit);
-        return this.swaggerHechoService.getAllHechos(paginacion);
+        return swaggerHechoService.getAllHechos(paginacion);
     }
 
     @GetMapping("/{id}")

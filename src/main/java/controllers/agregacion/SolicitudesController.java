@@ -15,7 +15,7 @@ import services.agregacion.impl.SolicitudesEliminacionService;
 public class SolicitudesController {
     private ISolicitudesEliminacionService solicitudesEliminacionService;
 
-    public SolicitudesController(SolicitudesEliminacionService solicitudesEliminacionService) {
+    public SolicitudesController(ISolicitudesEliminacionService solicitudesEliminacionService) {
         this.solicitudesEliminacionService = solicitudesEliminacionService;
     }
 

@@ -3,6 +3,7 @@ package controllers.dinamica;
 import models.dtos.input.HechoInputDTO;
 import models.dtos.input.SolicitudCambioInputDTO;
 import models.dtos.output.HechoOutputDTO;
+import models.dtos.output.SolicitudCambioOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.dinamica.IDinamicaHechoService;
@@ -30,7 +31,7 @@ public class DinamicaHechoController {
     }
 
     @PutMapping("/{id}/{idHecho}")
-    public Mono<HechoOutputDTO> updateHecho(
+    public Mono<SolicitudCambioOutputDTO> updateHecho(
             @PathVariable Long id,
             @PathVariable Long idHecho,
             @RequestBody SolicitudCambioInputDTO solicitudCambioInputDTO

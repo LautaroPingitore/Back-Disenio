@@ -19,7 +19,7 @@ public class SwaggerLoginService implements ISwaggerLoginService {
     @Override
     public Mono<SwaggerLoginResponse> login(SwaggerUserInputDTO loginInputDTO) {
         return this.webClient.post()
-                .uri("api/login")
+                .uri("/api/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(loginInputDTO)
                 .retrieve()
