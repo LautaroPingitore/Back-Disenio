@@ -14,7 +14,7 @@ import models.entities.Criterios.CriterioSegunLugar;
 import models.entities.Utils.ParseFecha;
 import models.entities.Utils.StringToCargaOrigen;
 import models.repositories.*;
-import models.repositories.implemnets.ColeccionRepository;
+import models.repositories.IColeccionRepository;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -36,8 +36,8 @@ public class ColeccionService implements IColeccionService {
     private IPaisRepository paisRepository;
 
 
-    public ColeccionService(ColeccionRepository coleccionRepository, IHechosRepository hechosRepository,
-            ICategoriaRepository categoriaRepository,       IPaisRepository paisRepository) {
+    public ColeccionService(IColeccionRepository coleccionRepository, IHechosRepository hechosRepository,
+            ICategoriaRepository categoriaRepository,IPaisRepository paisRepository) {
         this.coleccionRepository = coleccionRepository;
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = categoriaRepository;
@@ -74,13 +74,6 @@ public class ColeccionService implements IColeccionService {
                 coleccionInputDTO.getTitulo(),
                 coleccionInputDTO.getDescripcion()
         ).build();
-
-        coleccionInputDTO.getIdHechos().forEach(id -> {
-            var hecho = this.hechosRepository.getById(id);
-            if (hecho != null) {
-                coleccion.agregarHecho(hecho);
-            }
-        });
 
         this.asignarCriteriosPertenenciaDTO(coleccion, coleccionInputDTO.getCriterios());
 
@@ -163,6 +156,16 @@ public class ColeccionService implements IColeccionService {
         return Flux.fromIterable(this.coleccionRepository.getAll())
                 .flatMap(c -> {
                     c.refactorizarHechosQueCumplenCriterios();
+                    this.hechosRepository.getHechosSinColeccion()
+                            .forEach(h -> {
+                                if (c.cumpleTodosLosCriterios(h)) {
+                                    c.agregarHecho(h);
+                                    if(!h.getEstaEnColeccion()) {
+                                        h.setEstaEnColeccion(true);
+                                        this.hechosRepository.save(h);
+                                    }
+                                }
+                            });
                     this.coleccionRepository.save(c);
                     return Mono.empty();
                 })

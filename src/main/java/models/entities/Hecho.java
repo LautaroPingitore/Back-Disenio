@@ -22,6 +22,7 @@ public class Hecho {
     private LocalDate fechaCarga;
     private List<SolicitudEliminacion> solicitudesEliminacion;
     private Boolean estaDisponible;
+    private Boolean estaEnColeccion;
 
     // Se van cargando manualmente
     private List<Etiqueta> etiquetas;
@@ -47,6 +48,7 @@ public class Hecho {
         this.fechaCarga = LocalDate.now();
         this.solicitudesEliminacion = new ArrayList<>();
         this.estaDisponible = true;
+        this.estaEnColeccion = false;
         this.etiquetas = new ArrayList<>();
 
         this.sePuedeEditar = true;

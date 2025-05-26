@@ -5,6 +5,7 @@ import models.entities.FiltroHecho;
 import models.entities.Hecho;
 import models.entities.Usuario;
 import models.repositories.IHechosRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Repository
 public class DinamicaHechoRepository implements IHechosRepository {
     private final Map<Long, Hecho> hechos = new HashMap<>();
     private final Map<String, Long> hechoToId = new HashMap<>();
@@ -58,6 +60,14 @@ public class DinamicaHechoRepository implements IHechosRepository {
     }
 
     @Override
+    public List<Hecho> getHechosSinColeccion() {
+        return this.hechos.values()
+                .stream()
+                .filter(hecho -> !hecho.getEstaEnColeccion())
+                .toList();
+    }
+
+    @Override
     public Hecho getByTitulo(String titulo) {
         Long id = this.hechoToId.get(titulo);
         return this.hechos.get(id);
@@ -72,5 +82,4 @@ public class DinamicaHechoRepository implements IHechosRepository {
     public Integer coutAll() {
         return this.hechos.size();
     }
-
 }

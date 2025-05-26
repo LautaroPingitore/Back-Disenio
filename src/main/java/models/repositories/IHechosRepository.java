@@ -14,5 +14,6 @@ public interface IHechosRepository {
     public Hecho getById(Long id);
     public List<Hecho> getAllHechos();
 
+    public List<Hecho> getHechosSinColeccion();
     public Integer coutAll();
 }

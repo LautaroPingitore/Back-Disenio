@@ -9,6 +9,7 @@ import models.entities.Utils.ParseFecha;
 import models.repositories.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -21,18 +22,21 @@ import java.util.List;
 @Service
 public class DinamicaHechoService implements IDinamicaHechoService {
     private static final Logger logger = LoggerFactory.getLogger(DinamicaHechoService.class);
+    private IHechosRepository agregacionHechosRepository;
     private IHechosRepository hechosRepository;
     private ICategoriaRepository categoriaRepository;
     private IPaisRepository paisRepository;
     private IUsuarioRepository usuarioRepository;
     private ISolicitudCambioRepository solicitudCambioRepository;
 
-    public DinamicaHechoService(IHechosRepository hechosRepository,
+    public DinamicaHechoService(@Qualifier("hechosRepository") IHechosRepository agregacionHechosRepository,
+                                @Qualifier("dinamicaHechoRepository") IHechosRepository hechosRepository,
                                 ICategoriaRepository coleccionRepository,
                                 IPaisRepository paisRepository,
                                 IUsuarioRepository usuarioRepository,
                                 ISolicitudCambioRepository solicitudCambioRepository) {
 
+        this.agregacionHechosRepository = agregacionHechosRepository;
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = coleccionRepository;
         this.paisRepository = paisRepository;
@@ -67,6 +71,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         }
         
         this.hechosRepository.save(hecho);
+        this.agregacionHechosRepository.save(hecho);
 
         return Mono.just(HechoOutputDTO.toOutputDTO((hecho)));
     }

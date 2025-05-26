@@ -1,4 +1,4 @@
-package models.repositories.implemnets;
+package models.repositories.impl.agregacion;
 
 import models.dtos.input.PageInputDTO;
 import models.entities.FiltroHecho;
@@ -55,6 +55,14 @@ public class HechosRepository implements IHechosRepository {
     @Override
     public List<Hecho> getAllHechos() {
         return new ArrayList<>(this.hechos.values());
+    }
+
+    @Override
+    public List<Hecho> getHechosSinColeccion() {
+        return this.hechos.values()
+                .stream()
+                .filter(hecho -> !hecho.getEstaEnColeccion())
+                .toList();
     }
 
     @Override

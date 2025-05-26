@@ -10,7 +10,6 @@ import models.dtos.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.agregacion.IColeccionService;
-import services.agregacion.IHechoService;
 
 
 @RestController
@@ -18,11 +17,9 @@ import services.agregacion.IHechoService;
 public class ColeccionController {
 
     private IColeccionService coleccionService;
-    private IHechoService hechoService;
 
-    public ColeccionController(IColeccionService coleccionService, IHechoService hechoService) {
+    public ColeccionController(IColeccionService coleccionService) {
         this.coleccionService = coleccionService;
-        this.hechoService = hechoService;
     }
 
     @GetMapping("/health")
