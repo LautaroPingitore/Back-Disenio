@@ -8,6 +8,7 @@ import models.entities.*;
 import models.entities.Utils.DetectorSpamTFIDF;
 import models.repositories.IHechosRepository;
 import models.repositories.ISolicitudEliminacioRepository;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import services.agregacion.ISolicitudesEliminacionService;
 
@@ -20,7 +21,8 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
     private ISolicitudEliminacioRepository solicitudesRepositorio;
     private IHechosRepository hechosRepositorio;
 
-    public SolicitudesEliminacionService(ISolicitudEliminacioRepository solicitudesRepositorio, IHechosRepository hechosRepositorio) {
+    public SolicitudesEliminacionService(ISolicitudEliminacioRepository solicitudesRepositorio,
+                                         @Qualifier("hechosRepository") IHechosRepository hechosRepositorio) {
         this.solicitudesRepositorio = solicitudesRepositorio;
         this.hechosRepositorio = hechosRepositorio;
     }

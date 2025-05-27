@@ -2,6 +2,7 @@ package controllers.proxy;
 
 import models.dtos.input.SwaggerUserInputDTO;
 import models.dtos.response.SwaggerResponse;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,6 +16,11 @@ public class SwaggerLoginController {
 
     public SwaggerLoginController(ISwaggerLoginService swaggerLoginService) {
         this.swaggerLoginService = swaggerLoginService;
+    }
+
+    @GetMapping("/health")
+    public String health() {
+        return "Coleccion Controller is up and running!";
     }
 
     public Mono<SwaggerResponse> login(

@@ -1,4 +1,4 @@
-package models.repositories.implemnets;
+package models.repositories.impl.general;
 
 import models.entities.TipoHecho;
 import org.springframework.stereotype.Repository;

@@ -42,7 +42,7 @@ public class SolicitudCambioOutputDTO {
         LugarDTO lugar = new LugarDTO();
         lugar.setLatitud(solicitud.getLugar().get().getLatitud());
         lugar.setLongitud(solicitud.getLugar().get().getLongitud());
-        lugar.setIdPais(solicitud.getLugar().get().getPais().getId());
+        lugar.setPais(solicitud.getLugar().get().getPais().getNombre());
 
         solicitudCambioOutputDTO.setLugar(Optional.of(lugar));
         return solicitudCambioOutputDTO;

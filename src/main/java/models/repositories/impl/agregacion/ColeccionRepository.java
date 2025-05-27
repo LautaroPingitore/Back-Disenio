@@ -9,18 +9,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.UUID;
 
 @Repository
 public class ColeccionRepository implements IColeccionRepository {
-    private final Map<Long, Coleccion> colecciones = new HashMap<>();
-    private final Map<String, Long> coleccionToId = new HashMap<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
+    private final Map<String, Coleccion> colecciones = new HashMap<>();
+    private final Map<String, String> coleccionToId = new HashMap<>();
 
     @Override
     public Coleccion save(Coleccion coleccion) {
         if(coleccion.getId() == null) {
-            Long id = idGenerator.getAndIncrement();
+            String id = UUID.randomUUID().toString();
             coleccion.setId(id);
             this.colecciones.put(id, coleccion);
             this.coleccionToId.put(coleccion.getTitulo(), id);
@@ -32,7 +31,7 @@ public class ColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Boolean deleteById(Long id) {
+    public Boolean deleteById(String id) {
         if(this.colecciones.get(id) == null) return false;
 
         this.colecciones.remove(id);
@@ -40,7 +39,7 @@ public class ColeccionRepository implements IColeccionRepository {
     }
 
     public Coleccion getByTitulo(String titulo) {
-        Long id = this.coleccionToId.get(titulo);
+        String id = this.coleccionToId.get(titulo);
         return this.colecciones.get(id);
     }
 
@@ -59,7 +58,7 @@ public class ColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Coleccion getById(Long id) {
+    public Coleccion getById(String id) {
         return this.colecciones.get(id);
     }
 

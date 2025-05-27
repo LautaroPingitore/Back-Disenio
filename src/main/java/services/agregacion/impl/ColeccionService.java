@@ -45,7 +45,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(String id) {
         Coleccion coleccion = this.coleccionRepository.getById(id);
         if (coleccion != null) {
             this.coleccionRepository.deleteById(coleccion.getId());
@@ -112,7 +112,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public Mono<PageOutputDTO> getAllHechosColeccion(Long id, PageInputDTO paginacion, FiltroInputDTO filtroDTO) {
+    public Mono<PageOutputDTO> getAllHechosColeccion(String id, PageInputDTO paginacion, FiltroInputDTO filtroDTO) {
         Coleccion coleccion = this.coleccionRepository.getById(id);
         Categoria categoria = this.categoriaRepository.getById(filtroDTO.getIdCategoria().orElse(null));
         LocalDate fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));

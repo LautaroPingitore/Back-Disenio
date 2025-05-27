@@ -7,10 +7,10 @@ import java.util.List;
 
 public interface IColeccionRepository {
     public Coleccion save(Coleccion coleccion);
-    public Boolean deleteById(Long id);
+    public Boolean deleteById(String id);
     public Coleccion getByTitulo(String titulo);
     public List<Coleccion> getAll();
     public List<Coleccion> getAllByPage(PageInputDTO paginacion);
-    public Coleccion getById(Long id);
+    public Coleccion getById(String id);
     public Integer countAll();
 }

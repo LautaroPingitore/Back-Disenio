@@ -16,6 +16,11 @@ public class SwaggerHechoController {
         this.swaggerHechoService = swaggerHechoService;
     }
 
+    @GetMapping("/health")
+    public String health() {
+        return "Coleccion Controller is up and running!";
+    }
+
     @GetMapping
     public Mono<PageOutputDTO> getAllHechos(
             @RequestParam(defaultValue = "1") Integer page,

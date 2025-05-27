@@ -8,7 +8,7 @@ import java.util.List;
 
 @Data
 public class Coleccion {
-    private Long id;
+    private String id;
     private List<Hecho> hechos;
     private String titulo;
     private String descripcion;

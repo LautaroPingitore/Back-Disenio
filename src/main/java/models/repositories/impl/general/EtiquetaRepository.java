@@ -1,4 +1,4 @@
-package models.repositories.implemnets;
+package models.repositories.impl.general;
 
 import models.entities.Etiqueta;
 import org.springframework.stereotype.Repository;

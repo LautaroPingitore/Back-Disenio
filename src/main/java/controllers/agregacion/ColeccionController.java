@@ -13,7 +13,7 @@ import services.agregacion.IColeccionService;
 
 
 @RestController
-@RequestMapping("/esta/colecciones")
+@RequestMapping("/agre/colecciones")
 public class ColeccionController {
 
     private IColeccionService coleccionService;
@@ -39,7 +39,7 @@ public class ColeccionController {
 
     @GetMapping("/{idColeccion}/hechos")
     public Mono<PageOutputDTO> getHechosColeccion(
-            @PathVariable Long idColeccion,
+            @PathVariable String idColeccion,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) Long idCategoria,

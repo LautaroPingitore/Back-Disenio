@@ -1,5 +1,6 @@
 package controllers.dinamica;
 
+import jakarta.validation.Valid;
 import models.dtos.input.HechoInputDTO;
 import models.dtos.input.SolicitudCambioInputDTO;
 import models.dtos.output.HechoOutputDTO;
@@ -25,7 +26,7 @@ public class DinamicaHechoController {
     @PostMapping("/new/{id}")
     public Mono<HechoOutputDTO> createHecho(
             @PathVariable(required = false) Long id,
-            @RequestBody HechoInputDTO hechoInputDTO
+            @Valid @RequestBody HechoInputDTO hechoInputDTO
     ) {
         return this.hechoService.create(hechoInputDTO, id);
     }

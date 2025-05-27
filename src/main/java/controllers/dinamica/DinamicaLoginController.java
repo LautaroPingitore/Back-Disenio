@@ -1,12 +1,10 @@
 package controllers.dinamica;
 
+import jakarta.validation.Valid;
 import models.dtos.input.UsuarioInputDTO;
 import models.dtos.output.UsuarioOutputDTO;
 import models.repositories.IUsuarioRepository;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.dinamica.IDinamicaUsuarioService;
 
@@ -19,13 +17,14 @@ public class DinamicaLoginController {
         this.usuarioService = usuarioService;
     }
 
-    @PutMapping
-    public Mono<UsuarioOutputDTO> login(
-            @RequestParam String nombre,
-            @RequestParam(required = false) String apellido,
-            @RequestParam(required = false) String email,
-            @RequestParam(required = false) Integer edad
+    @GetMapping("/health")
+    public String health() {
+        return "Coleccion Controller is up and running!";
+    }
+
+    @PostMapping
+    public Mono<UsuarioOutputDTO> login(@Valid @RequestBody UsuarioInputDTO usuarioInputDTO
     ) {
-        return this.usuarioService.login(new UsuarioInputDTO(nombre, apellido, email, edad));
+        return this.usuarioService.login(usuarioInputDTO);
     }
 }

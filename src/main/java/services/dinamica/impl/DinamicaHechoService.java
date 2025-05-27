@@ -18,6 +18,7 @@ import services.dinamica.IDinamicaHechoService;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class DinamicaHechoService implements IDinamicaHechoService {
@@ -47,8 +48,16 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     @Override
     public Mono<HechoOutputDTO> create(HechoInputDTO hechoInputDTO, Long idUsuario) {
 
-        Categoria categoria = this.categoriaRepository.getById(hechoInputDTO.getIdCategoria());
-        Pais pais = this.paisRepository.getById(hechoInputDTO.getLugar().getIdPais());
+        var categoria = this.categoriaRepository.getByName(hechoInputDTO.getNombreCategoria().toLowerCase());
+        if (categoria == null) {
+            categoria = this.categoriaRepository.save(new Categoria(hechoInputDTO.getNombreCategoria()));
+        }
+
+        var pais = this.paisRepository.getByName(hechoInputDTO.getLugar().getPais().toLowerCase());
+        if(pais == null) {
+            pais = this.paisRepository.save(new Pais(hechoInputDTO.getLugar().getPais()));
+        }
+
         Lugar lugar = new Lugar(
                 hechoInputDTO.getLugar().getLatitud(),
                 hechoInputDTO.getLugar().getLongitud(),
@@ -69,7 +78,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             if(usuario == null) return null;
             hecho.setUsuario(usuario);
         }
-        
+
         this.hechosRepository.save(hecho);
         this.agregacionHechosRepository.save(hecho);
 
@@ -109,7 +118,11 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
         Lugar nuevoLugar = null;
         if(solicitudInput.getLugar().isPresent()) {
-            Pais pais = this.paisRepository.getById(solicitudInput.getLugar().get().getIdPais());
+            var pais = this.paisRepository.getByName(solicitudInput.getLugar().get().getPais());
+            if(pais == null) {
+
+                pais = this.paisRepository.save(new Pais(solicitudInput.getLugar().get().getPais()));
+            }
             Lugar lugar = new Lugar(
                     solicitudInput.getLugar().get().getLatitud(),
                     solicitudInput.getLugar().get().getLongitud(),

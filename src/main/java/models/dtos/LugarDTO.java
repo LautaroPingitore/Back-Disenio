@@ -1,10 +1,16 @@
 package models.dtos;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
 public class LugarDTO {
+    @NotNull
     private double latitud;
+
+    @NotNull
     private double longitud;
-    private Long idPais;
+
+    @NotNull
+    private String pais;
 }

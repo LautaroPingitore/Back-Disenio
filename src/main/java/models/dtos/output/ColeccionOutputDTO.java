@@ -10,7 +10,7 @@ import java.util.List;
 public class ColeccionOutputDTO {
     private String titulo;
     private String descripcion;
-    private Long idColeccion;
+    private String idColeccion;
     private List<HechoOutputDTO> hechos;
 
     public static ColeccionOutputDTO toOutputDTO(Coleccion coleccion) {

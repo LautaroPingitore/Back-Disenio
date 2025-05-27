@@ -1,5 +1,4 @@
-package models.repositories.implemnets;
-
+package models.repositories.impl.general;
 import models.entities.Categoria;
 import org.springframework.stereotype.Repository;
 import models.repositories.ICategoriaRepository;

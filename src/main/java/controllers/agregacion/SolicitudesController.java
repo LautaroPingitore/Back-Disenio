@@ -11,12 +11,17 @@ import services.agregacion.impl.SolicitudesEliminacionService;
 
 
 @RestController
-@RequestMapping("/solicitudes")
+@RequestMapping("/agre/solicitudes")
 public class SolicitudesController {
     private ISolicitudesEliminacionService solicitudesEliminacionService;
 
     public SolicitudesController(ISolicitudesEliminacionService solicitudesEliminacionService) {
         this.solicitudesEliminacionService = solicitudesEliminacionService;
+    }
+
+    @GetMapping("/health")
+    public String health() {
+        return "Coleccion Controller is up and running!";
     }
 
     @PostMapping

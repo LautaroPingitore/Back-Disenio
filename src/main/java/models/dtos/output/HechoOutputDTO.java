@@ -17,7 +17,7 @@ public class HechoOutputDTO {
     private LugarDTO lugar;
     private String fechaAcontecimiento;
     private String cargaOrigen;
-    private List<Long> idEtiquetas;
+//    private List<Long> idEtiquetas;
 
     private List<String> archivosMultimedia;
     private Long idUsuario;
@@ -30,17 +30,17 @@ public class HechoOutputDTO {
         hechoOutputDTO.setIdCategoria(hecho.getCategoria().getId());
         hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
         hechoOutputDTO.setCargaOrigen(hecho.getCargaOrigen().toString());
-        hechoOutputDTO.setIdEtiquetas(hecho.getEtiquetas()
-                .stream()
-                .map(Etiqueta::getId)
-                .toList());
+//        hechoOutputDTO.setIdEtiquetas(hecho.getEtiquetas()
+//                .stream()
+//                .map(Etiqueta::getId)
+//                .toList());
         hechoOutputDTO.setArchivosMultimedia(hecho.getMultimedia());
 
 
         LugarDTO lugar = new LugarDTO();
         lugar.setLatitud(hecho.getLugar().getLatitud());
         lugar.setLongitud(hecho.getLugar().getLongitud());
-        lugar.setIdPais(hecho.getLugar().getPais().getId());
+        lugar.setPais(hecho.getLugar().getPais().getNombre());
 
         hechoOutputDTO.setLugar(lugar);
         return hechoOutputDTO;

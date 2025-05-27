@@ -13,10 +13,10 @@ import java.util.List;
 
 public interface IColeccionService {
     public Mono<ColeccionOutputDTO> create(ColeccionInputDTO coleccionInputDTO);
-    public void deleteById(Long id);
+    public void deleteById(String id);
     public Mono<PageOutputDTO> getAllColecciones(PageInputDTO paginacion);
     public Mono<ColeccionOutputDTO> updateColeccion(ColeccionInputDTO coleccion);
-    public Mono<PageOutputDTO> getAllHechosColeccion(Long id, PageInputDTO paginacion, FiltroInputDTO filtro);
+    public Mono<PageOutputDTO> getAllHechosColeccion(String id, PageInputDTO paginacion, FiltroInputDTO filtro);
     public List<Hecho> getHechosFiltered(PageInputDTO page, List<Hecho> hechos, FiltroHecho filtro);
 
     public Mono<Void> refactorizarHechosColeccion();

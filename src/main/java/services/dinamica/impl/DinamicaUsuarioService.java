@@ -24,9 +24,9 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
         }
 
         var nuevoUsuario = new Usuario(usuarioInputDTO.getNombre(),
-                usuarioInputDTO.getApellido().orElse(null),
-                usuarioInputDTO.getEmail().orElse(null),
-                usuarioInputDTO.getEdad().orElse(null)
+                usuarioInputDTO.getApellido(),
+                usuarioInputDTO.getEmail(),
+                usuarioInputDTO.getEdad()
         );
         nuevoUsuario = this.usuarioRepository.save(nuevoUsuario);
 
