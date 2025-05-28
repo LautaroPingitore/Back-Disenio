@@ -91,62 +91,36 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         if(usuario == null || usuario.getRol() != Rol.CONTRIBUYENTE) {
             return null;
         }
-
-        if(!solicitudInput.tieneAlMenosUnAtributo()) {
-            return null;
-        }
         
         Hecho hecho = this.hechosRepository.getById(idHecho);
         if(hecho == null) {
             return null;
         }
 
-        String nuevoTitulo = null;
-        if(solicitudInput.getTitulo().isPresent()){
-            nuevoTitulo = solicitudInput.getTitulo().get();
-        }
+        Long idCategoria = solicitudInput.getIdCategoria();
 
-        String descripcion = null;
-        if (solicitudInput.getDescripcion().isPresent()) {
-            descripcion = solicitudInput.getDescripcion().get();
-        }
-
-        Long idCategoria = null;
-        if(solicitudInput.getIdCategoria().isPresent()) {
-            idCategoria = solicitudInput.getIdCategoria().get();
-        }
-
-        Lugar nuevoLugar = null;
-        if(solicitudInput.getLugar().isPresent()) {
-            var pais = this.paisRepository.getByName(solicitudInput.getLugar().get().getPais());
-            if(pais == null) {
-
-                pais = this.paisRepository.save(new Pais(solicitudInput.getLugar().get().getPais()));
+        var pais = this.paisRepository.getByName(solicitudInput.getLugar().getPais());
+        if(pais == null) {
+            pais = this.paisRepository.save(new Pais(solicitudInput.getLugar().getPais()));
             }
-            Lugar lugar = new Lugar(
-                    solicitudInput.getLugar().get().getLatitud(),
-                    solicitudInput.getLugar().get().getLongitud(),
-                    pais
+
+        Lugar lugar = new Lugar(
+                solicitudInput.getLugar().getLatitud(),
+                solicitudInput.getLugar().getLongitud(),
+                pais
             );
-            nuevoLugar = lugar;
-        }
 
-        String nuevaFecha = null;
-        if(solicitudInput.getFechaAcontecimiento().isPresent()) {
-            nuevaFecha = solicitudInput.getFechaAcontecimiento().get();
-        }
+        SolicitudCambio solicitud = new SolicitudCambio.Builder(
+                hecho.getId(),
+                solicitudInput.getTitulo(),
+                solicitudInput.getDescripcion(),
+                idCategoria,
+                lugar,
+                solicitudInput.getFechaAcontecimiento(),
+                solicitudInput.getIdEtiquetas(),
+                solicitudInput.getArchivosMultimedia()
+        ).build();
 
-        List<Long> idEtiqutas = null;
-        if(solicitudInput.getIdEtiquetas().isPresent()) {
-            idEtiqutas = solicitudInput.getIdEtiquetas().get();
-        }
-
-        List<String> multimedia = null;
-        if(solicitudInput.getArchivosMultimedia().isPresent()) {
-            multimedia = solicitudInput.getArchivosMultimedia().get();
-        }
-
-        SolicitudCambio solicitud = new SolicitudCambio(hecho.getId(), nuevoTitulo, descripcion, idCategoria, nuevoLugar, nuevaFecha, idEtiqutas, multimedia);
         this.solicitudCambioRepository.save(solicitud);
 
         return Mono.just(SolicitudCambioOutputDTO.toOutputDTO((solicitud)));

@@ -27,22 +27,22 @@ public class SolicitudCambioOutputDTO {
         SolicitudCambioOutputDTO solicitudCambioOutputDTO = new SolicitudCambioOutputDTO();
         solicitudCambioOutputDTO.setIdHecho(solicitud.getIdHecho());
         solicitudCambioOutputDTO.setIdSolicitud(solicitud.getId());
-        solicitudCambioOutputDTO.setDescripcion(solicitud.getDescripcion());
+        solicitudCambioOutputDTO.setDescripcion(solicitud.getDescripcion().describeConstable());
 
 
 
-        solicitudCambioOutputDTO.setTitulo(solicitud.getTitulo());
-        solicitudCambioOutputDTO.setDescripcion(solicitud.getDescripcion());
-        solicitudCambioOutputDTO.setIdCategoria(solicitud.getIdCategoria());
-        solicitudCambioOutputDTO.setFechaAcontecimiento(solicitud.getFechaAcontecimiento());
-        solicitudCambioOutputDTO.setIdEtiquetas(solicitud.getIdEtiquetas());
-        solicitudCambioOutputDTO.setArchivosMultimedia(solicitud.getMultimedia());
+        solicitudCambioOutputDTO.setTitulo(solicitud.getTitulo().describeConstable());
+        solicitudCambioOutputDTO.setDescripcion(solicitud.getDescripcion().describeConstable());
+        solicitudCambioOutputDTO.setIdCategoria(solicitud.getIdCategoria().describeConstable());
+        solicitudCambioOutputDTO.setFechaAcontecimiento(solicitud.getFechaAcontecimiento().describeConstable());
+        solicitudCambioOutputDTO.setIdEtiquetas(Optional.ofNullable(solicitud.getIdEtiquetas()));
+        solicitudCambioOutputDTO.setArchivosMultimedia(Optional.ofNullable(solicitud.getMultimedia()));
 
 
         LugarDTO lugar = new LugarDTO();
-        lugar.setLatitud(solicitud.getLugar().get().getLatitud());
-        lugar.setLongitud(solicitud.getLugar().get().getLongitud());
-        lugar.setPais(solicitud.getLugar().get().getPais().getNombre());
+        lugar.setLatitud(solicitud.getLugar().getLatitud());
+        lugar.setLongitud(solicitud.getLugar().getLongitud());
+        lugar.setPais(solicitud.getLugar().getPais().getNombre());
 
         solicitudCambioOutputDTO.setLugar(Optional.of(lugar));
         return solicitudCambioOutputDTO;
