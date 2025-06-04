@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ImportadorDeHechosCSV implements AdapterImportadorDeHechos {
+public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
     @Override
     public List<Hecho> importarHechos(String path) {
         List<Hecho> hechosCsv = new ArrayList<>();

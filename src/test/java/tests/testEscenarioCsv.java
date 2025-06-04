@@ -2,7 +2,7 @@ package tests;
 
 import models.entities.Categoria;
 import models.entities.Hecho;
-import models.entities.ImportadorDeHechos.ImportadorDeHechosCSV;
+import models.entities.ImportadorDeHechos.ImportadorHechosCSV;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class testEscenarioCsv {
     String pathCsv = "desastres_tecnologicos_argentina.csv";
-    ImportadorDeHechosCSV importadorDeHechosCSV = new ImportadorDeHechosCSV();
-    List<Hecho> listaHechos = new ArrayList<Hecho>(importadorDeHechosCSV.importarHechos(pathCsv));
+    ImportadorHechosCSV importadorHechosCSV = new ImportadorHechosCSV();
+    List<Hecho> listaHechos = new ArrayList<Hecho>(importadorHechosCSV.importarHechos(pathCsv));
 
     @Test
     @DisplayName("El hecho se importa correctamente")

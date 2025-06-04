@@ -4,7 +4,7 @@ import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.entities.Hecho;
 import models.entities.ImportadorDeHechos.AdapterImportadorDeHechos;
-import models.entities.ImportadorDeHechos.ImportadorDeHechosCSV;
+import models.entities.ImportadorDeHechos.ImportadorHechosCSV;
 import models.repositories.IHechosRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -12,7 +12,6 @@ import reactor.core.publisher.Mono;
 import services.estatica.IEstaticaHechoService;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -23,7 +22,7 @@ public class EstaticaHechoService implements IEstaticaHechoService {
 
     public EstaticaHechoService(@Qualifier("estaticaHechoRepository") IHechosRepository hechoRepository) {
         this.hechoRepository = hechoRepository;
-        this.importador = new ImportadorDeHechosCSV();
+        this.importador = new ImportadorHechosCSV();
     }
 
     @Override

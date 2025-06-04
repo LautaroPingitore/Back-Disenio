@@ -1,33 +1,210 @@
 @startuml
 'https://plantuml.com/class-diagram
 
-abstract class AbstractList
-abstract AbstractCollection
-interface List
-interface Collection
+' Diagrama de clases para la aplicación Dinámica '
+package "Fuente Dinamica" {
+    class UsuarioDinamica {
+        - Long id
+        - String nombre
+        - String email
+        - Integer edad
+        - TipoUsuario tipoUsuario
+    }
 
-class Usuario {
-    String nombre
-    String email
-    Integer edad
+    enum TipoUsuario {
+        ADMINISTRADOR
+        VISUALIZADOR
+        CONTRIBUYENTE
+    }
+
+    class HechoDinamica {
+        - Long id
+        - TituloHecho titulo
+        - String descripcion
+        - Categoria categoria
+        - Lugar lugar
+        - Date fechaAcontecimiento
+        - Date fechaCarga
+        - TipoHecho tipoHecho
+        - List<Etiqueta> etiquetas
+        - UsuarioDinamica usuarioCreador
+        - List<String> multimedia
+
+        + void agregarEtiqueta(Etiqueta etiqueta)
+        + void eliminarEtiqueta(Etiqueta etiqueta)
+    }
+
+    class TipoHecho {
+        - Long id
+        - String nombre
+    }
+
+    class Categoria {
+        - Long id
+        - String nombre
+    }
+
+    class Lugar {
+        - Long id
+        - Ciudad ciudad
+    }
+
+    class Pais {
+        - Long id
+        - String nombre
+    }
+
+    class Ciudad {
+        - Long id
+        - Pais paisOrigen
+        - String nombre
+    }
+
+    class Etiqueta {
+        - String nombre
+    }
+
+    class SolicitudCambio {
+        - Long id
+        - Long idHecho
+        - String titulo
+        - String descripcion
+        - Categoria categoria
+        - Lugar lugar
+        - Date fechaAcontecimiento
+        - List<Etiqueta> etiquetas
+        - List<String> multimedia
+    }
+
+    UsuarioDinamica --> TipoUsuario
+
+    HechoDinamica --> UsuarioDinamica
+    HechoDinamica --> TipoHecho
+    HechoDinamica --> Categoria
+    HechoDinamica --> Lugar
+    HechoDinamica --> Etiqueta
+
+    Lugar --> Ciudad
+    Ciudad --> Pais
+
+    SolicitudCambio --> HechoDinamica
+    SolicitudCambio --> Categoria
+    SolicitudCambio --> Lugar
+    SolicitudCambio --> Etiqueta
 }
 
-List <|-- AbstractList
-Collection <|-- AbstractCollection
+package "Fuente Estatica" {
+    class HechoEstatica {
+        - Long id
+        - TituloHecho titulo
+        - String descripcion
+        - Categoria categoria
+        - Coordenadas coordenadas
+        - Date fechaAcontecimiento
+        - Date fechaCarga
+        - TipoHecho tipoHecho
+    }
 
-Collection <|- List
-AbstractCollection <|- AbstractList
-AbstractList <|-- ArrayList
+    class TituloHecho {
+        - Long id
+        - String titulo
+    }
 
-class ArrayList {
-Object[] elementData
-size()
+    class Coordenadas {
+        - Double latitud
+        - Double longitud
+    }
+
+    class Categoria {
+        - Long id
+        - String nombre
+    }
+
+    class TipoHecho {
+        - Long id
+        - String nombre
+    }
+
+    interface AdapterImportadorDeHechos {
+        + List<HechoEstatica> importarHechos(String fuente)
+    }
+
+    class ImportadorHecho {
+        - AdapterImportadorDeHechos importador
+
+        + List<HechoEstatica> importar(String fuente)
+    }
+
+    class ImportadorHechoCsv implements AdapterImportadorDeHechos {
+        + List<HechoEstatica> importarHechos(String fuente)
+    }
+
+    HechoEstatica --> TituloHecho
+    HechoEstatica --> Categoria
+    HechoEstatica --> Coordenadas
+    HechoEstatica --> TipoHecho
+
+    ImportadorHecho ..> HechoEstatica
+    ImportadorHecho --> AdapterImportadorDeHechos
 }
 
-enum TimeUnit {
-DAYS
-HOURS
-MINUTES
+package "Fuente Proxy" {
+    class HechoProxy {
+        - Long id
+        - TituloHecho titulo
+        - String descripcion
+        - Categoria categoria
+        - Coordenadas coordenadas
+        - Date fechaHecho
+        - Date fechaCarga
+        - Date fechaModificacion
+        - TipoHecho tipoHecho
+    }
+
+    class TituloHecho {
+        - Long id
+        - String titulo
+    }
+
+    class Categoria {
+        - Long id
+        - String nombre
+    }
+
+    class Coordenadas {
+        - Double latitud
+        - Double longitud
+    }
+
+    class TipoHecho {
+        - Long id
+        - String nombre
+    }
+
+    class UsuarioProxy {
+        - Long id
+        - String nombre
+        - String email
+        - Token token
+    }
+
+    class Token {
+        - String tokenAccesso
+        - TipoToken tipoToken
+    }
+
+    enum TipoToken {
+        BEARER
+        JWT
+    }
+
+    HechoProxy --> TituloHecho
+    HechoProxy --> Categoria
+    HechoProxy --> Coordenadas
+    HechoProxy --> TipoHecho
+
+    UsuarioProxy --> Token
+    Token --> TipoToken
 }
 
 @enduml
