@@ -2,7 +2,7 @@ package services.dinamica.impl;
 
 import models.dtos.input.UsuarioInputDTO;
 import models.dtos.output.UsuarioOutputDTO;
-import models.entities.Usuario;
+import models.entities.Dinamica.Usuario;
 import models.repositories.IUsuarioRepository;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;

@@ -1,6 +1,6 @@
 package models.repositories;
 
-import models.entities.TipoHecho;
+import models.entities.Commons.TipoHecho;
 
 import java.util.List;
 

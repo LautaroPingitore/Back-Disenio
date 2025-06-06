@@ -1,10 +1,10 @@
-package models.entities.ImportadorDeHechos;
+package models.entities.Estatica.ImportadorDeHechos;
 
 import com.opencsv.CSVReader;
-import models.entities.CargaOrigen;
+import models.entities.Commons.CargaOrigen;
 import models.entities.Hecho;
-import models.entities.Lugar;
-import models.entities.Utils.ParseFecha;
+import models.entities.Commons.Lugar;
+import models.entities.Commons.Utils.ParseFecha;
 
 import java.io.FileReader;
 import java.time.LocalDate;

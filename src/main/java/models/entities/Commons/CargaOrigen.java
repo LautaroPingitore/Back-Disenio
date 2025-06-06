@@ -1,4 +1,4 @@
-package models.entities;
+package models.entities.Commons;
 
 public enum CargaOrigen {
     CARGA_MANUAL,

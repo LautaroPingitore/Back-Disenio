@@ -1,6 +1,6 @@
 package models.repositories;
 
-import models.entities.Usuario;
+import models.entities.Dinamica.Usuario;
 import java.util.List;
 
 public interface IUsuarioRepository {

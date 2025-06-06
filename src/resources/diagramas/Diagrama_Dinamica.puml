@@ -28,7 +28,8 @@ package "Fuente Dinamica" {
         - TipoHecho tipoHecho
         - List<Etiqueta> etiquetas
         - UsuarioDinamica usuarioCreador
-        - List<String> multimedia
+        - List<Multimedia> multimedia
+        - CargaOrigen cargaOrigen
 
         + void agregarEtiqueta(Etiqueta etiqueta)
         + void eliminarEtiqueta(Etiqueta etiqueta)
@@ -64,6 +65,17 @@ package "Fuente Dinamica" {
         - String nombre
     }
 
+    class Multimedia {
+        - String url
+        - String nombre
+    }
+
+    enum CargaOrigen {
+        DINAMICA
+        ESTATICA
+        PROXY
+    }
+
     class SolicitudCambio {
         - Long id
         - Long idHecho
@@ -73,7 +85,7 @@ package "Fuente Dinamica" {
         - Lugar lugar
         - Date fechaAcontecimiento
         - List<Etiqueta> etiquetas
-        - List<String> multimedia
+        - List<Multimedia> multimedia
     }
 
     UsuarioDinamica --> TipoUsuario
@@ -83,6 +95,8 @@ package "Fuente Dinamica" {
     HechoDinamica --> Categoria
     HechoDinamica --> Lugar
     HechoDinamica --> Etiqueta
+    HechoDinamica --> Multimedia
+    HechoDinamica --> CargaOrigen
 
     Lugar --> Ciudad
     Ciudad --> Pais
@@ -102,6 +116,7 @@ package "Fuente Estatica" {
         - Coordenadas coordenadas
         - Date fechaAcontecimiento
         - Date fechaCarga
+        - CargaOrigen cargaOrigen
         - TipoHecho tipoHecho
     }
 
@@ -123,6 +138,12 @@ package "Fuente Estatica" {
     class TipoHecho {
         - Long id
         - String nombre
+    }
+
+    enum CargaOrigen {
+        DINAMICA
+        ESTATICA
+        PROXY
     }
 
     interface AdapterImportadorDeHechos {
@@ -143,6 +164,7 @@ package "Fuente Estatica" {
     HechoEstatica --> Categoria
     HechoEstatica --> Coordenadas
     HechoEstatica --> TipoHecho
+    HechoEstatica --> CargaOrigen
 
     ImportadorHecho ..> HechoEstatica
     ImportadorHecho --> AdapterImportadorDeHechos
@@ -158,6 +180,7 @@ package "Fuente Proxy" {
         - Date fechaHecho
         - Date fechaCarga
         - Date fechaModificacion
+        - CargaOrigen cargaOrigen
         - TipoHecho tipoHecho
     }
 
@@ -179,6 +202,12 @@ package "Fuente Proxy" {
     class TipoHecho {
         - Long id
         - String nombre
+    }
+
+    enum CargaOrigen {
+        DINAMICA
+        ESTATICA
+        PROXY
     }
 
     class UsuarioProxy {
@@ -202,9 +231,173 @@ package "Fuente Proxy" {
     HechoProxy --> Categoria
     HechoProxy --> Coordenadas
     HechoProxy --> TipoHecho
+    HechoProxy --> CargaOrigen
 
     UsuarioProxy --> Token
     Token --> TipoToken
+}
+
+package "Servicio de Agregacion" {
+    class HechoAgregacion {
+        - Long id
+        - TituloHecho titulo
+        - String descripcion
+        - Categoria categoria
+        - Coordenadas coordenadas
+        - Lugar lugar
+        - Date fechaAcontecimiento
+        - Date fechaCarga
+        - TipoHecho tipoHecho
+        - List<Etiqueta> etiquetas
+        - List<Multimedia> multimedia
+        - CargaOrigen cargaOrigen
+        - Boolean estaDisponible
+
+        + HechoAgregacion fromDinamica(HechoDinamica)
+        + HechoAgregacion fromEstatica(HechoEstatica)
+        + HechoAgregacion fromProxy(HechoProxy)
+    }
+
+    class TituloHecho {
+        - Long id
+        - String titulo
+    }
+
+    class Categoria {
+        - Long id
+        - String nombre
+    }
+
+    class Coordenadas {
+        - Double latitud
+        - Double longitud
+    }
+
+    class Lugar {
+        - Long id
+        - Ciudad ciudad
+    }
+
+    class Ciudad {
+        - Long id
+        - Pais paisOrigen
+        - String nombre
+    }
+
+    class Pais {
+        - Long id
+        - String nombre
+    }
+
+    class TipoHecho {
+        - Long id
+        - String nombre
+    }
+
+    class Etiqueta {
+        - Long id
+        - String nombre
+    }
+
+    class Multimedia {
+        - String url
+        - String nombre
+    }
+
+    enum CargaOrigen {
+        DINAMICA
+        ESTATICA
+        PROXY
+    }
+
+    class SolicitudEliminacion {
+        - Long id
+        - String justificacion
+        - EstadoSolicitud estado
+        - HechoAgregacion hecho
+
+        + void cambiarEstado(EstadoSolicitud)
+        + SolicitudEliminacion crearSolicitud(HechoAgregacion, String)
+        + manejarSolicitud(Boolean)
+    }
+
+    enum EstadoSolicitud {
+        PENDIENTE
+        ACEPTADA
+        RECHAZADA
+    }
+
+    class Coleccion {
+        - Long id
+        - String nombre
+        - String descripcion
+        - List<HechoAgregacion> hechos
+        - List<CriterioPertenencia> criteriosPertinencia
+
+        + List<HechoAgregacion> getHechosDisponibles()
+        + Boolean cumpleCriterios(HechoAgregacion)
+        + void agregarCriterio(CriteriosPertenencia)
+        + void eliminarCriterio(CriteriosPertenencia)
+        + void agregarHecho(HechoAgregacion hecho)
+        + void eliminarHecho(HechoAgregacion hecho)
+        + List<HechoAgregacion> filtrarHechos(FiltroHecho)
+        + Boolean cumpleTodosLosFiltros(HechoAgregacion)
+        + void refactorizarHechos()
+    }
+
+    class FiltroHecho {
+        - Date fechaInicio
+        - Date fechaFin
+        - Lugar lugar
+        - Categoria categoria
+
+        + Boolean cumple(HechoAgregacion)
+    }
+
+    interface CriterioPertenencia {
+        + Boolean cumple(HechoAgregacion)
+    }
+
+    class CriterioSegunFecha implements CriterioPertenencia {
+        - Date fechaInicio
+        - Date fechaFin
+
+        + Boolean cumple(HechoAgregacion)
+    }
+
+    class CriterioSegunLugar implements CriterioPertenencia {
+        - Lugar lugar
+
+        + Boolean cumple(HechoAgregacion)
+    }
+
+    class CriterioSegunCategoria implements CriterioPertenencia {
+        - Categoria categoria
+
+        + Boolean cumple(HechoAgregacion)
+    }
+
+    HechoAgregacion --> TituloHecho
+    HechoAgregacion --> Categoria
+    HechoAgregacion --> Coordenadas
+    HechoAgregacion --> Lugar
+    HechoAgregacion --> Ciudad
+    Ciudad --> Pais
+    HechoAgregacion --> TipoHecho
+    HechoAgregacion --> Etiqueta
+    HechoAgregacion --> Multimedia
+    HechoAgregacion --> CargaOrigen
+
+    SolicitudEliminacion --> HechoAgregacion
+    SolicitudEliminacion --> EstadoSolicitud
+
+    Coleccion --> HechoAgregacion
+    Coleccion --> CriterioPertenencia
+    Coleccion ..> FiltroHecho
+
+    CriterioSegunCategoria --> Categoria
+    CriterioSegunLugar --> Lugar
+
 }
 
 @enduml

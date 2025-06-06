@@ -1,6 +1,7 @@
-package models.entities;
+package models.entities.Dinamica;
 
 import lombok.*;
+import models.entities.Commons.Lugar;
 
 import java.util.List;
 import java.util.Optional;

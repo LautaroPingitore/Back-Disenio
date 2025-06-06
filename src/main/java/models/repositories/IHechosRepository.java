@@ -1,7 +1,7 @@
 package models.repositories;
 
 import models.dtos.input.PageInputDTO;
-import models.entities.FiltroHecho;
+import models.entities.Agregacion.FiltroHecho;
 import models.entities.Hecho;
 
 import java.util.List;

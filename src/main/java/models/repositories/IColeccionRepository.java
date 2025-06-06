@@ -1,7 +1,7 @@
 package models.repositories;
 
 import models.dtos.input.PageInputDTO;
-import models.entities.Coleccion;
+import models.entities.Agregacion.Coleccion;
 
 import java.util.List;
 

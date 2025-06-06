@@ -1,5 +1,5 @@
-package models.entities.Criterios;
-import models.entities.Categoria;
+package models.entities.Agregacion.Criterios;
+import models.entities.Commons.Categoria;
 import models.entities.Hecho;
 
 public class CriterioSegunCategoria implements CriterioDePertenencia {

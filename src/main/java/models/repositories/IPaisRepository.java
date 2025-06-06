@@ -1,6 +1,6 @@
 package models.repositories;
 
-import models.entities.Pais;
+import models.entities.Commons.Pais;
 
 import java.util.List;
 

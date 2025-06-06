@@ -1,7 +1,7 @@
 package models.dtos.output;
 
 import lombok.Data;
-import models.entities.Coleccion;
+import models.entities.Agregacion.Coleccion;
 
 import java.util.ArrayList;
 import java.util.List;

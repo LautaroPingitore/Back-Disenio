@@ -1,4 +1,4 @@
-package models.entities.Criterios;
+package models.entities.Agregacion.Criterios;
 
 import models.entities.Hecho;
 

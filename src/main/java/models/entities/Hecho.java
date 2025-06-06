@@ -1,11 +1,16 @@
 package models.entities;
 
 import lombok.*;
+import models.entities.Agregacion.SolicitudEliminacion;
+import models.entities.Commons.CargaOrigen;
+import models.entities.Commons.Categoria;
+import models.entities.Commons.Etiqueta;
+import models.entities.Commons.Lugar;
+import models.entities.Dinamica.Usuario;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Data
 public class Hecho {

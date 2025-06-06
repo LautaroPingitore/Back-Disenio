@@ -1,7 +1,7 @@
 package models.repositories.impl.agregacion;
 
 import models.dtos.input.PageInputDTO;
-import models.entities.FiltroHecho;
+import models.entities.Agregacion.FiltroHecho;
 import models.entities.Hecho;
 import org.springframework.stereotype.Repository;
 import models.repositories.IHechosRepository;

@@ -1,4 +1,4 @@
-package models.entities.Utils;
+package models.entities.Commons.Utils;
 
 import java.time.LocalDate;
 

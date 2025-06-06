@@ -1,6 +1,6 @@
 package models.repositories.impl.dinamica;
 
-import models.entities.Usuario;
+import models.entities.Dinamica.Usuario;
 import models.repositories.IUsuarioRepository;
 import org.springframework.stereotype.Repository;
 

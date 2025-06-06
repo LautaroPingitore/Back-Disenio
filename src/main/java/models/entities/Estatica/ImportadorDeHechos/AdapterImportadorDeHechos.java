@@ -1,4 +1,4 @@
-package models.entities.ImportadorDeHechos;
+package models.entities.Estatica.ImportadorDeHechos;
 
 import models.entities.Hecho;
 

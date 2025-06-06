@@ -1,6 +1,6 @@
 package models.repositories.impl.general;
 
-import models.entities.Pais;
+import models.entities.Commons.Pais;
 import org.springframework.stereotype.Repository;
 import models.repositories.IPaisRepository;
 

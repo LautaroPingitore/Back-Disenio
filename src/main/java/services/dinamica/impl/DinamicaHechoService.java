@@ -5,7 +5,14 @@ import models.dtos.input.SolicitudCambioInputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.SolicitudCambioOutputDTO;
 import models.entities.*;
-import models.entities.Utils.ParseFecha;
+import models.entities.Commons.CargaOrigen;
+import models.entities.Commons.Categoria;
+import models.entities.Commons.Lugar;
+import models.entities.Commons.Pais;
+import models.entities.Dinamica.Rol;
+import models.entities.Dinamica.SolicitudCambio;
+import models.entities.Dinamica.Usuario;
+import models.entities.Commons.Utils.ParseFecha;
 import models.repositories.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,8 +24,6 @@ import services.dinamica.IDinamicaHechoService;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.Locale;
 
 @Service
 public class DinamicaHechoService implements IDinamicaHechoService {

@@ -1,6 +1,7 @@
-package models.entities;
+package models.entities.Agregacion;
 
 import lombok.Data;
+import models.entities.Hecho;
 
 @Data
 public class SolicitudEliminacion {

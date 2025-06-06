@@ -1,6 +1,6 @@
 package models.repositories;
 
-import models.entities.Categoria;
+import models.entities.Commons.Categoria;
 
 import java.util.List;
 

@@ -1,8 +1,7 @@
 package models.dtos.output;
 
 import lombok.Data;
-import models.dtos.output.UsuarioOutputDTO;
-import models.entities.Usuario;
+import models.entities.Dinamica.Usuario;
 
 import java.util.Optional;
 

@@ -1,7 +1,7 @@
 package models.repositories;
 
 import models.dtos.input.PageInputDTO;
-import models.entities.SolicitudEliminacion;
+import models.entities.Agregacion.SolicitudEliminacion;
 
 import java.util.List;
 

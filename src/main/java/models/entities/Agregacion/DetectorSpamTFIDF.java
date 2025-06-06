@@ -1,4 +1,4 @@
-package models.entities.Utils;
+package models.entities.Agregacion;
 
 import java.util.*;
 import java.util.stream.Collectors;

@@ -1,12 +1,19 @@
 package tests;
 
-import models.entities.Criterios.CriterioDePertenencia;
-import models.entities.Criterios.CriterioSegunCategoria;
-import models.entities.Criterios.CriterioSegunFecha;
+import models.entities.Agregacion.Coleccion;
+import models.entities.Agregacion.Criterios.CriterioDePertenencia;
+import models.entities.Agregacion.Criterios.CriterioSegunCategoria;
+import models.entities.Agregacion.Criterios.CriterioSegunFecha;
+import models.entities.Agregacion.EstadoSolicitud;
+import models.entities.Agregacion.SolicitudEliminacion;
+import models.entities.Commons.CargaOrigen;
+import models.entities.Commons.Categoria;
+import models.entities.Commons.Etiqueta;
+import models.entities.Commons.Lugar;
 import models.entities.Filtros.FiltroHecho;
 import models.entities.Filtros.FiltroPorCategoria;
 import models.entities.Filtros.FiltroPorTitulo;
-import models.entities.Utils.ParseFecha;
+import models.entities.Commons.Utils.ParseFecha;
 import models.entities.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

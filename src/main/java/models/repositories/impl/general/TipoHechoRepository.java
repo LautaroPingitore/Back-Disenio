@@ -1,6 +1,6 @@
 package models.repositories.impl.general;
 
-import models.entities.TipoHecho;
+import models.entities.Commons.TipoHecho;
 import org.springframework.stereotype.Repository;
 import models.repositories.ITipoHechoRepository;
 

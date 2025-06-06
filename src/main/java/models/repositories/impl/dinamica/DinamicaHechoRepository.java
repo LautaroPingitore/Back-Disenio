@@ -1,9 +1,8 @@
 package models.repositories.impl.dinamica;
 
 import models.dtos.input.PageInputDTO;
-import models.entities.FiltroHecho;
+import models.entities.Agregacion.FiltroHecho;
 import models.entities.Hecho;
-import models.entities.Usuario;
 import models.repositories.IHechosRepository;
 import org.springframework.stereotype.Repository;
 

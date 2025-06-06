@@ -1,6 +1,6 @@
 package models.repositories;
 
-import models.entities.SolicitudCambio;
+import models.entities.Dinamica.SolicitudCambio;
 
 public interface ISolicitudCambioRepository {
     public SolicitudCambio save(SolicitudCambio solicitudCambio);

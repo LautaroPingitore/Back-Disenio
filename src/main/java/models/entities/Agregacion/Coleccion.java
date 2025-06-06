@@ -1,7 +1,8 @@
-package models.entities;
+package models.entities.Agregacion;
 
 import lombok.Data;
-import models.entities.Criterios.CriterioDePertenencia;
+import models.entities.Agregacion.Criterios.CriterioDePertenencia;
+import models.entities.Hecho;
 
 import java.util.ArrayList;
 import java.util.List;

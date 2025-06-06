@@ -1,6 +1,6 @@
 package models.repositories.impl.dinamica;
 
-import models.entities.SolicitudCambio;
+import models.entities.Dinamica.SolicitudCambio;
 import models.repositories.ISolicitudCambioRepository;
 import org.springframework.stereotype.Repository;
 

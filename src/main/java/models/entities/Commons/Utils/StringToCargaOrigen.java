@@ -1,5 +1,5 @@
-package models.entities.Utils;
-import models.entities.CargaOrigen;
+package models.entities.Commons.Utils;
+import models.entities.Commons.CargaOrigen;
 
 public interface StringToCargaOrigen {
 

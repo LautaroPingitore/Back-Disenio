@@ -1,7 +1,7 @@
-package models.entities.Criterios;
+package models.entities.Agregacion.Criterios;
 
 import models.entities.Hecho;
-import models.entities.Pais;
+import models.entities.Commons.Pais;
 
 public class CriterioSegunLugar implements CriterioDePertenencia {
     private Pais pais;

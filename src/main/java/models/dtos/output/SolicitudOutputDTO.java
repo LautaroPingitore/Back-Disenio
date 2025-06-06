@@ -1,9 +1,9 @@
 package models.dtos.output;
 
-import models.entities.EstadoSolicitud;
+import models.entities.Agregacion.EstadoSolicitud;
 
 import lombok.Data;
-import models.entities.SolicitudEliminacion;
+import models.entities.Agregacion.SolicitudEliminacion;
 
 
 @Data

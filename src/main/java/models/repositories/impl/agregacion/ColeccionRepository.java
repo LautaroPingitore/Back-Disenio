@@ -1,7 +1,7 @@
 package models.repositories.impl.agregacion;
 
 import models.dtos.input.PageInputDTO;
-import models.entities.Coleccion;
+import models.entities.Agregacion.Coleccion;
 import org.springframework.stereotype.Repository;
 import models.repositories.IColeccionRepository;
 

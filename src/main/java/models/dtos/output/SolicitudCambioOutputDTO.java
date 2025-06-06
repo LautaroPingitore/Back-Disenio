@@ -2,9 +2,7 @@ package models.dtos.output;
 
 import lombok.Data;
 import models.dtos.LugarDTO;
-import models.entities.Etiqueta;
-import models.entities.Hecho;
-import models.entities.SolicitudCambio;
+import models.entities.Dinamica.SolicitudCambio;
 
 import java.util.List;
 import java.util.Optional;

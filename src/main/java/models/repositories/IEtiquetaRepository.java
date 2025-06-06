@@ -1,6 +1,6 @@
 package models.repositories;
 
-import models.entities.Etiqueta;
+import models.entities.Commons.Etiqueta;
 import java.util.List;
 
 public interface IEtiquetaRepository {
