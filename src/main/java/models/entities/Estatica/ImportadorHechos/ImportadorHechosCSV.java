@@ -1,4 +1,4 @@
-package models.entities.Estatica.ImportadorDeHechos;
+package models.entities.Estatica.ImportadorHechos;
 
 import com.opencsv.CSVReader;
 import models.entities.Commons.CargaOrigen;

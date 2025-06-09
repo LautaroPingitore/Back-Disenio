@@ -1,6 +1,6 @@
 package models.entities.Agregacion.Criterios;
+import models.entities.Agregacion.HechoAgregacion;
 import models.entities.Commons.Categoria;
-import models.entities.Hecho;
 
 public class CriterioSegunCategoria implements CriterioDePertenencia {
 
@@ -11,7 +11,7 @@ public class CriterioSegunCategoria implements CriterioDePertenencia {
     }
 
     @Override
-    public boolean cumpleConElCriterio(Hecho hecho) {
+    public boolean cumpleConElCriterio(HechoAgregacion hecho) {
         return hecho.getCategoria().getNombre().equals(this.categoria.getNombre());
     }
 }

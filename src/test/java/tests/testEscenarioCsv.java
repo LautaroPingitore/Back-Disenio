@@ -2,7 +2,7 @@ package tests;
 
 import models.entities.Commons.Categoria;
 import models.entities.Hecho;
-import models.entities.Estatica.ImportadorDeHechos.ImportadorHechosCSV;
+import models.entities.Estatica.ImportadorHechos.ImportadorHechosCSV;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

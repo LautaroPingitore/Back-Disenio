@@ -19,7 +19,7 @@ package "Fuente Dinamica" {
 
     class HechoDinamica {
         - Long id
-        - TituloHecho titulo
+        - String titulo
         - String descripcion
         - Categoria categoria
         - Lugar lugar
@@ -110,7 +110,7 @@ package "Fuente Dinamica" {
 package "Fuente Estatica" {
     class HechoEstatica {
         - Long id
-        - TituloHecho titulo
+        - String titulo
         - String descripcion
         - Categoria categoria
         - Coordenadas coordenadas
@@ -118,11 +118,6 @@ package "Fuente Estatica" {
         - Date fechaCarga
         - CargaOrigen cargaOrigen
         - TipoHecho tipoHecho
-    }
-
-    class TituloHecho {
-        - Long id
-        - String titulo
     }
 
     class Coordenadas {
@@ -160,7 +155,6 @@ package "Fuente Estatica" {
         + List<HechoEstatica> importarHechos(String fuente)
     }
 
-    HechoEstatica --> TituloHecho
     HechoEstatica --> Categoria
     HechoEstatica --> Coordenadas
     HechoEstatica --> TipoHecho
@@ -173,7 +167,7 @@ package "Fuente Estatica" {
 package "Fuente Proxy" {
     class HechoProxy {
         - Long id
-        - TituloHecho titulo
+        - String titulo
         - String descripcion
         - Categoria categoria
         - Coordenadas coordenadas
@@ -182,11 +176,6 @@ package "Fuente Proxy" {
         - Date fechaModificacion
         - CargaOrigen cargaOrigen
         - TipoHecho tipoHecho
-    }
-
-    class TituloHecho {
-        - Long id
-        - String titulo
     }
 
     class Categoria {
@@ -227,7 +216,6 @@ package "Fuente Proxy" {
         JWT
     }
 
-    HechoProxy --> TituloHecho
     HechoProxy --> Categoria
     HechoProxy --> Coordenadas
     HechoProxy --> TipoHecho
@@ -240,11 +228,11 @@ package "Fuente Proxy" {
 package "Servicio de Agregacion" {
     class HechoAgregacion {
         - Long id
-        - TituloHecho titulo
+        - String titulo
         - String descripcion
         - Categoria categoria
         - Coordenadas coordenadas
-        - Lugar lugar
+        - Ciudad ciudad
         - Date fechaAcontecimiento
         - Date fechaCarga
         - TipoHecho tipoHecho
@@ -252,15 +240,12 @@ package "Servicio de Agregacion" {
         - List<Multimedia> multimedia
         - CargaOrigen cargaOrigen
         - Boolean estaDisponible
+        - Boolean estaEnColeccion
 
+        + void eliminarHecho()
         + HechoAgregacion fromDinamica(HechoDinamica)
         + HechoAgregacion fromEstatica(HechoEstatica)
         + HechoAgregacion fromProxy(HechoProxy)
-    }
-
-    class TituloHecho {
-        - Long id
-        - String titulo
     }
 
     class Categoria {
@@ -329,11 +314,12 @@ package "Servicio de Agregacion" {
 
     class Coleccion {
         - Long id
-        - String nombre
+        - String titulo
         - String descripcion
         - List<HechoAgregacion> hechos
         - List<CriterioPertenencia> criteriosPertinencia
 
+        + Boolean estaEnColeccion(Long)
         + List<HechoAgregacion> getHechosDisponibles()
         + Boolean cumpleCriterios(HechoAgregacion)
         + void agregarCriterio(CriteriosPertenencia)
@@ -377,7 +363,6 @@ package "Servicio de Agregacion" {
         + Boolean cumple(HechoAgregacion)
     }
 
-    HechoAgregacion --> TituloHecho
     HechoAgregacion --> Categoria
     HechoAgregacion --> Coordenadas
     HechoAgregacion --> Lugar

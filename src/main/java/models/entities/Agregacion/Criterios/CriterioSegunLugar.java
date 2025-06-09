@@ -1,5 +1,6 @@
 package models.entities.Agregacion.Criterios;
 
+import models.entities.Agregacion.HechoAgregacion;
 import models.entities.Hecho;
 import models.entities.Commons.Pais;
 
@@ -10,7 +11,9 @@ public class CriterioSegunLugar implements CriterioDePertenencia {
         this.pais = pais;
     }
     @Override
-    public boolean cumpleConElCriterio(Hecho hecho) {
-        return hecho.getLugar().getPais().equals(pais);
+    public boolean cumpleConElCriterio(HechoAgregacion hecho) {
+        return hecho.getCiudad()
+                .getPaisOrigen()
+                .equals(pais);
     }
 }

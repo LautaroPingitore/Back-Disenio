@@ -7,7 +7,7 @@ import models.entities.Hecho;
 public class SolicitudEliminacion {
     private Long id;
 
-    private Hecho hecho;
+    private HechoAgregacion hecho;
     private String justificacion;
     private EstadoSolicitud estado;
 
@@ -18,27 +18,21 @@ public class SolicitudEliminacion {
 
     }
 
-    static public void crearSolicitud(Hecho hecho, String justificacion) {
-        SolicitudEliminacion solicitud = new SolicitudEliminacion.Builder(justificacion, hecho).build();
-        hecho.agregarSolicitudEliminacion(solicitud);
-    }
-
     public void manejarSolicitud(Boolean seElimina) {
         if (seElimina) {
             this.setEstado(EstadoSolicitud.APROBADA);
             hecho.eliminarHecho();
         } else {
-            this.setEstado(EstadoSolicitud.APROBADA);
-            hecho.eliminarSolicitudEliminacion(this);
+            this.setEstado(EstadoSolicitud.RECHAZADA);
         }
     }
 
     public static class Builder {
 
         private final String justificacion;
-        private final Hecho hecho;
+        private final HechoAgregacion hecho;
 
-        public Builder(String justificacion, Hecho hecho) {
+        public Builder(String justificacion, HechoAgregacion hecho) {
             this.justificacion = justificacion;
             this.hecho = hecho;
         }
