@@ -199,11 +199,22 @@ package "Fuente Proxy" {
         PROXY
     }
 
+    interface AdapterProxy {
+        + HechoProxy obtenerHecho(Long id)
+        + List<HechoProxy> obtenerHechos()
+    }
+
+    class SwaggerAdapter implements AdapterProxy {
+        + HechoProxy obtenerHecho(Long id)
+        + List<HechoProxy> obtenerHechos()
+    }
+
     class UsuarioProxy {
         - Long id
         - String nombre
         - String email
         - Token token
+        - AdapterProxy adapterProxy
     }
 
     class Token {
@@ -216,6 +227,8 @@ package "Fuente Proxy" {
         JWT
     }
 
+    AdapterProxy ..> HechoProxy
+
     HechoProxy --> Categoria
     HechoProxy --> Coordenadas
     HechoProxy --> TipoHecho
@@ -223,6 +236,7 @@ package "Fuente Proxy" {
 
     UsuarioProxy --> Token
     Token --> TipoToken
+    UsuarioProxy --> AdapterProxy
 }
 
 package "Servicio de Agregacion" {
