@@ -1,4 +1,4 @@
-package models.dtos.output;
+package models.dtos.output.proxy;
 
 import lombok.Data;
 

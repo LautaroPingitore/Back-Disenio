@@ -2,7 +2,7 @@ package services.proxy.impl;
 
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
-import models.dtos.output.SwaggerHechoOutputDTO;
+import models.dtos.output.proxy.SwaggerHechoOutputDTO;
 import models.dtos.response.SwaggerHechoResponseDTO;
 import models.dtos.response.SwaggerResponse;
 import org.springframework.http.HttpStatusCode;

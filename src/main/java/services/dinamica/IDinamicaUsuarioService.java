@@ -1,7 +1,7 @@
 package services.dinamica;
 
-import models.dtos.input.UsuarioInputDTO;
-import models.dtos.output.UsuarioOutputDTO;
+import models.dtos.input.dinamica.UsuarioInputDTO;
+import models.dtos.output.proxy.UsuarioOutputDTO;
 import reactor.core.publisher.Mono;
 
 public interface IDinamicaUsuarioService {

@@ -1,10 +1,10 @@
 package controllers.agregacion;
 
-import models.dtos.input.ColeccionInputDTO;
-import models.dtos.output.ColeccionOutputDTO;
+import models.dtos.input.agregacion.ColeccionInputDTO;
+import models.dtos.output.agregacion.ColeccionOutputDTO;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import models.dtos.input.FiltroInputDTO;
+import models.dtos.input.agregacion.FiltroInputDTO;
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;
@@ -27,6 +27,22 @@ public class ColeccionController {
         return "Coleccion Controller is up and running!";
     }
 
+    // Operaciones CRUD de Colecciones
+
+    @PostMapping("/new")
+    public Mono<ColeccionOutputDTO> craeteColeccion(
+            @RequestBody ColeccionInputDTO coleccionInputDTO
+    ) {
+        return this.coleccionService.create(coleccionInputDTO);
+    }
+
+    @GetMapping("/{idColeccion}")
+    public Mono<ColeccionOutputDTO> getColeccionById(
+            @PathVariable String idColeccion
+    ) {
+        return this.coleccionService.getColeccionById(idColeccion);
+    }
+
     @GetMapping
     public Mono<PageOutputDTO> getAllColecciones(
             @RequestParam(required = false) Integer page,
@@ -35,6 +51,21 @@ public class ColeccionController {
     ) {
         PageInputDTO paginacion = new PageInputDTO(page, limit);
         return this.coleccionService.getAllColecciones(paginacion);
+    }
+
+    @PutMapping("/{idColeccion}")
+    public Mono<ColeccionOutputDTO> updateColeccion(
+            @PathVariable String idColeccion,
+            @RequestBody ColeccionInputDTO coleccionInputDTO
+    ) {
+        return this.coleccionService.update(idColeccion, coleccionInputDTO);
+    }
+
+    @DeleteMapping("/{idColeccion}")
+    public Mono<Void> deleteColeccion(
+            @PathVariable String idColeccion
+    ) {
+        return this.coleccionService.deleteById(idColeccion);
     }
 
     @GetMapping("/{idColeccion}/hechos")
@@ -52,13 +83,6 @@ public class ColeccionController {
         FiltroInputDTO filtro = new FiltroInputDTO(idCategoria, fechaInicio, fechaFin, idPais, cargaOrigen);
 
         return this.coleccionService.getAllHechosColeccion(idColeccion, paginacion, filtro);
-    }
-
-    @PostMapping("/new")
-    public Mono<ColeccionOutputDTO> craeteColeccion(
-            @RequestBody ColeccionInputDTO coleccionInputDTO
-    ) {
-        return this.coleccionService.create(coleccionInputDTO);
     }
 
 }

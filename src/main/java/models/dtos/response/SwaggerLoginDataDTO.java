@@ -1,7 +1,7 @@
 package models.dtos.response;
 
 import lombok.Data;
-import models.dtos.output.SwaggerUserOutputDTO;
+import models.dtos.output.proxy.SwaggerUserOutputDTO;
 
 
 @Data

@@ -2,7 +2,7 @@ package controllers.proxy;
 
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
-import models.dtos.output.SwaggerHechoOutputDTO;
+import models.dtos.output.proxy.SwaggerHechoOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.proxy.ISwaggerHechoService;

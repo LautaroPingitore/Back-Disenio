@@ -1,6 +1,6 @@
 package controllers.proxy;
 
-import models.dtos.input.SwaggerUserInputDTO;
+import models.dtos.input.proxy.SwaggerUserInputDTO;
 import models.dtos.response.SwaggerResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

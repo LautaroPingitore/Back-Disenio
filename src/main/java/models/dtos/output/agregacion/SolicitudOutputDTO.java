@@ -1,5 +1,6 @@
-package models.dtos.output;
+package models.dtos.output.agregacion;
 
+import models.dtos.output.HechoOutputDTO;
 import models.entities.Agregacion.EstadoSolicitud;
 
 import lombok.Data;

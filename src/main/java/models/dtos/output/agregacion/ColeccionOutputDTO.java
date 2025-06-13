@@ -1,6 +1,7 @@
-package models.dtos.output;
+package models.dtos.output.agregacion;
 
 import lombok.Data;
+import models.dtos.output.HechoOutputDTO;
 import models.entities.Agregacion.Coleccion;
 
 import java.util.ArrayList;
@@ -11,7 +12,7 @@ public class ColeccionOutputDTO {
     private String titulo;
     private String descripcion;
     private String idColeccion;
-    private List<HechoOutputDTO> hechos;
+    private List<HechoAgregacionOutputDTO> hechos;
 
     public static ColeccionOutputDTO toOutputDTO(Coleccion coleccion) {
         ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
@@ -22,7 +23,7 @@ public class ColeccionOutputDTO {
 
         coleccionOutputDTO.setHechos(new ArrayList<>());
         coleccion.getHechos().forEach(hecho -> {
-            var hechoOutputDTO = HechoOutputDTO.toOutputDTO(hecho);
+            var hechoOutputDTO = HechoAgregacionOutputDTO.toOutputDTO(hecho);
             coleccionOutputDTO.getHechos().add(hechoOutputDTO);
         });
 

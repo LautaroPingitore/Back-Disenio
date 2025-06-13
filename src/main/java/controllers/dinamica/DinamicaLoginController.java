@@ -1,9 +1,8 @@
 package controllers.dinamica;
 
 import jakarta.validation.Valid;
-import models.dtos.input.UsuarioInputDTO;
-import models.dtos.output.UsuarioOutputDTO;
-import models.repositories.IUsuarioRepository;
+import models.dtos.input.dinamica.UsuarioInputDTO;
+import models.dtos.output.proxy.UsuarioOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.dinamica.IDinamicaUsuarioService;

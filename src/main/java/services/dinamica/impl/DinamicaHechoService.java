@@ -1,9 +1,9 @@
 package services.dinamica.impl;
 
 import models.dtos.input.HechoInputDTO;
-import models.dtos.input.SolicitudCambioInputDTO;
+import models.dtos.input.dinamica.SolicitudCambioInputDTO;
 import models.dtos.output.HechoOutputDTO;
-import models.dtos.output.SolicitudCambioOutputDTO;
+import models.dtos.output.dinamica.SolicitudCambioOutputDTO;
 import models.entities.*;
 import models.entities.Commons.CargaOrigen;
 import models.entities.Commons.Categoria;
@@ -35,7 +35,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     private IUsuarioRepository usuarioRepository;
     private ISolicitudCambioRepository solicitudCambioRepository;
 
-    public DinamicaHechoService(@Qualifier("hechosRepository") IHechosRepository agregacionHechosRepository,
+    public DinamicaHechoService(@Qualifier("agregacionHechosRepository") IHechosRepository agregacionHechosRepository,
                                 @Qualifier("dinamicaHechoRepository") IHechosRepository hechosRepository,
                                 ICategoriaRepository coleccionRepository,
                                 IPaisRepository paisRepository,

@@ -1,4 +1,4 @@
-package models.dtos.input;
+package models.dtos.input.agregacion;
 
 import lombok.Data;
 

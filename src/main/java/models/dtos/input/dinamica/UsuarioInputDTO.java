@@ -1,12 +1,10 @@
-package models.dtos.input;
+package models.dtos.input.dinamica;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
-
-import java.util.Optional;
 
 @Data
 public class UsuarioInputDTO {

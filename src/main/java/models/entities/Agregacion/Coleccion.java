@@ -13,6 +13,7 @@ public class Coleccion {
     private String descripcion;
     private List<HechoAgregacion> hechos;
     private List<CriterioDePertenencia> criterios;
+    private Boolean eliminado;
 
     public Boolean estaEnColeccion(Long id) {
         return this.hechos.stream().anyMatch(h -> h.getId().equals(id));
@@ -63,6 +64,7 @@ public class Coleccion {
         this.descripcion = builder.descripcion;
         this.hechos = builder.hechos != null ? builder.hechos : new ArrayList<>();
         this.criterios = builder.criterios != null ? builder.criterios : new ArrayList<>();
+        this.eliminado = false;
     }
 
     public static class Builder {

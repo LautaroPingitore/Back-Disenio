@@ -34,7 +34,7 @@ public class ColeccionRepository implements IColeccionRepository {
     public Boolean deleteById(String id) {
         if(this.colecciones.get(id) == null) return false;
 
-        this.colecciones.remove(id);
+        this.colecciones.get(id).setEliminado(true);
         return true;
     }
 
@@ -52,14 +52,14 @@ public class ColeccionRepository implements IColeccionRepository {
     public List<Coleccion> getAllByPage(PageInputDTO paginacion) {
         int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
         int endIndex = Math.min(starIndex + paginacion.getLimit(), this.colecciones.size());
-        List<Coleccion> colecciones = new ArrayList<>(this.colecciones.values());
+        List<Coleccion> colecciones = this.colecciones.values().stream().toList().stream().filter(c -> !c.getEliminado()).toList();
 
         return colecciones.subList(starIndex, endIndex);
     }
 
     @Override
     public Coleccion getById(String id) {
-        return this.colecciones.get(id);
+        return this.colecciones.get(id).getEliminado() ? null : this.colecciones.get(id);
     }
 
     @Override

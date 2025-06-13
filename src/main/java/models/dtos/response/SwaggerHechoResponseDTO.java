@@ -1,7 +1,7 @@
 package models.dtos.response;
 
 import lombok.Data;
-import models.dtos.output.SwaggerHechoOutputDTO;
+import models.dtos.output.proxy.SwaggerHechoOutputDTO;
 import java.util.List;
 
 @Data

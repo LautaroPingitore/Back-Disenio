@@ -2,12 +2,11 @@ package controllers.agregacion;
 
 
 import models.dtos.input.PageInputDTO;
-import models.dtos.input.SolicitudInputDTO;
+import models.dtos.input.agregacion.SolicitudInputDTO;
 import models.dtos.output.PageOutputDTO;
-import models.dtos.output.SolicitudOutputDTO;
+import models.dtos.output.agregacion.SolicitudOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import services.agregacion.ISolicitudesEliminacionService;
-import services.agregacion.impl.SolicitudesEliminacionService;
 
 
 @RestController

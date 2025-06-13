@@ -327,11 +327,12 @@ package "Servicio de Agregacion" {
     }
 
     class Coleccion {
-        - Long id
+        - String id
         - String titulo
         - String descripcion
         - List<HechoAgregacion> hechos
         - List<CriterioPertenencia> criteriosPertinencia
+        - Boolean eliminado
 
         + Boolean estaEnColeccion(Long)
         + List<HechoAgregacion> getHechosDisponibles()

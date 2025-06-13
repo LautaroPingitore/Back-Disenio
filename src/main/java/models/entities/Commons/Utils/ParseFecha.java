@@ -1,9 +1,11 @@
 package models.entities.Commons.Utils;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Date;
 
 public interface ParseFecha {
-    static LocalDate parseFecha(String fecha) {
+    static Date parseFecha(String fecha) {
         if(fecha == null || fecha.isEmpty()) {
             return null;
         }
@@ -12,7 +14,7 @@ public interface ParseFecha {
         if(listDate.length != 3) {
             throw new IllegalArgumentException("Formato de fecha inválido. Debe ser dd/MM/yyyy o yyyy/MM/dd");
         }
-        Integer anio, mes, dia;
+        int anio, mes, dia;
 
         if(listDate[0].length() == 4) {
             // yyyy/MM/dd
@@ -30,7 +32,8 @@ public interface ParseFecha {
             throw new IllegalArgumentException("Formato de fecha inválido. Debe ser dd/MM/yyyy o yyyy/MM/dd");
         }
 
+        LocalDate localDate = LocalDate.of(anio, mes, dia);
 
-        return LocalDate.of(anio, mes, dia);
+        return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 }

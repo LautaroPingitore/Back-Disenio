@@ -2,9 +2,9 @@ package controllers.dinamica;
 
 import jakarta.validation.Valid;
 import models.dtos.input.HechoInputDTO;
-import models.dtos.input.SolicitudCambioInputDTO;
+import models.dtos.input.dinamica.SolicitudCambioInputDTO;
 import models.dtos.output.HechoOutputDTO;
-import models.dtos.output.SolicitudCambioOutputDTO;
+import models.dtos.output.dinamica.SolicitudCambioOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.dinamica.IDinamicaHechoService;

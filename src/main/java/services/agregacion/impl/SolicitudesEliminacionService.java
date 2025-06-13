@@ -1,14 +1,16 @@
 package services.agregacion.impl;
 
 import models.dtos.input.PageInputDTO;
-import models.dtos.input.SolicitudInputDTO;
+import models.dtos.input.agregacion.SolicitudInputDTO;
 import models.dtos.output.PageOutputDTO;
-import models.dtos.output.SolicitudOutputDTO;
+import models.dtos.output.agregacion.SolicitudOutputDTO;
 import models.entities.*;
+import models.entities.Agregacion.HechoAgregacion;
 import models.entities.Agregacion.SolicitudEliminacion;
 import models.entities.Agregacion.DetectorSpamTFIDF;
 import models.repositories.IHechosRepository;
 import models.repositories.ISolicitudEliminacioRepository;
+import models.repositories.impl.agregacion.IAgregacionHechoRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import services.agregacion.ISolicitudesEliminacionService;
@@ -20,10 +22,10 @@ import java.util.List;
 public class SolicitudesEliminacionService implements ISolicitudesEliminacionService {
 
     private ISolicitudEliminacioRepository solicitudesRepositorio;
-    private IHechosRepository hechosRepositorio;
+    private IAgregacionHechoRepository hechosRepositorio;
 
     public SolicitudesEliminacionService(ISolicitudEliminacioRepository solicitudesRepositorio,
-                                         @Qualifier("hechosRepository") IHechosRepository hechosRepositorio) {
+                                         IAgregacionHechoRepository hechosRepositorio) {
         this.solicitudesRepositorio = solicitudesRepositorio;
         this.hechosRepositorio = hechosRepositorio;
     }
@@ -32,7 +34,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
     @Override
     public SolicitudOutputDTO create(SolicitudInputDTO solicitudInputDTO) {
-        Hecho hecho = this.hechosRepositorio.getById(solicitudInputDTO.getIdHecho());
+        HechoAgregacion hecho = this.hechosRepositorio.getById(solicitudInputDTO.getIdHecho());
         if(hecho == null) {
             return null;
         }

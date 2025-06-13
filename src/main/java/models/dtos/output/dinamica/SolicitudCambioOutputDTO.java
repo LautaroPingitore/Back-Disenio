@@ -1,4 +1,4 @@
-package models.dtos.output;
+package models.dtos.output.dinamica;
 
 import lombok.Data;
 import models.dtos.LugarDTO;
