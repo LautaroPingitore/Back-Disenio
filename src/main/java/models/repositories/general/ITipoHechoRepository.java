@@ -1,4 +1,4 @@
-package models.repositories;
+package models.repositories.general;
 
 import models.entities.Commons.TipoHecho;
 

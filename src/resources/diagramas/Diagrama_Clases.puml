@@ -12,6 +12,7 @@ package "Fuente Dinamica" {
     }
 
     enum TipoUsuario {
+        ANONIMO
         ADMINISTRADOR
         VISUALIZADOR
         CONTRIBUYENTE
@@ -22,7 +23,7 @@ package "Fuente Dinamica" {
         - String titulo
         - String descripcion
         - Categoria categoria
-        - Lugar lugar
+        - Ciudad ciudad
         - Date fechaAcontecimiento
         - Date fechaCarga
         - TipoHecho tipoHecho
@@ -30,6 +31,7 @@ package "Fuente Dinamica" {
         - UsuarioDinamica usuarioCreador
         - List<Multimedia> multimedia
         - CargaOrigen cargaOrigen
+        - Boolean sePuedeModificar
 
         + void agregarEtiqueta(Etiqueta etiqueta)
         + void eliminarEtiqueta(Etiqueta etiqueta)
@@ -43,11 +45,6 @@ package "Fuente Dinamica" {
     class Categoria {
         - Long id
         - String nombre
-    }
-
-    class Lugar {
-        - Long id
-        - Ciudad ciudad
     }
 
     class Pais {
@@ -86,6 +83,7 @@ package "Fuente Dinamica" {
         - Date fechaAcontecimiento
         - List<Etiqueta> etiquetas
         - List<Multimedia> multimedia
+        - Boolean resuelta
     }
 
     UsuarioDinamica --> TipoUsuario
@@ -93,12 +91,11 @@ package "Fuente Dinamica" {
     HechoDinamica --> UsuarioDinamica
     HechoDinamica --> TipoHecho
     HechoDinamica --> Categoria
-    HechoDinamica --> Lugar
+    HechoDinamica --> Ciudad
     HechoDinamica --> Etiqueta
     HechoDinamica --> Multimedia
     HechoDinamica --> CargaOrigen
 
-    Lugar --> Ciudad
     Ciudad --> Pais
 
     SolicitudCambio --> HechoDinamica

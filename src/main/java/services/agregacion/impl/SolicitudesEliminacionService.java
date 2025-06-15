@@ -4,14 +4,11 @@ import models.dtos.input.PageInputDTO;
 import models.dtos.input.agregacion.SolicitudInputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.agregacion.SolicitudOutputDTO;
-import models.entities.*;
 import models.entities.Agregacion.HechoAgregacion;
 import models.entities.Agregacion.SolicitudEliminacion;
 import models.entities.Agregacion.DetectorSpamTFIDF;
-import models.repositories.IHechosRepository;
-import models.repositories.ISolicitudEliminacioRepository;
-import models.repositories.impl.agregacion.IAgregacionHechoRepository;
-import org.springframework.beans.factory.annotation.Qualifier;
+import models.repositories.agregacion.ISolicitudEliminacioRepository;
+import models.repositories.agregacion.IAgregacionHechoRepository;
 import org.springframework.stereotype.Service;
 import services.agregacion.ISolicitudesEliminacionService;
 

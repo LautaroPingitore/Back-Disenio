@@ -1,7 +1,7 @@
-package models.repositories.impl.general;
+package models.repositories.general.impl;
 import models.entities.Commons.Categoria;
 import org.springframework.stereotype.Repository;
-import models.repositories.ICategoriaRepository;
+import models.repositories.general.ICategoriaRepository;
 
 import java.util.ArrayList;
 import java.util.HashMap;

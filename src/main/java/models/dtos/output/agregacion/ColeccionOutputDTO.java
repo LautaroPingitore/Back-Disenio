@@ -1,5 +1,6 @@
 package models.dtos.output.agregacion;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import models.dtos.output.HechoOutputDTO;
 import models.entities.Agregacion.Coleccion;
@@ -8,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Data
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class ColeccionOutputDTO {
     private String titulo;
     private String descripcion;

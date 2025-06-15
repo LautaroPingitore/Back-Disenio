@@ -7,8 +7,6 @@ import models.dtos.output.agregacion.ColeccionOutputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.entities.Agregacion.FiltroHecho;
 import models.entities.Agregacion.HechoAgregacion;
-import models.entities.Hecho;
-import models.repositories.impl.agregacion.IAgregacionHechoRepository;
 import reactor.core.publisher.Mono;
 
 import java.util.List;

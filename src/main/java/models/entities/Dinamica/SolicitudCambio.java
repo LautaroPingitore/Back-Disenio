@@ -2,6 +2,7 @@ package models.entities.Dinamica;
 
 import lombok.*;
 import models.entities.Commons.Lugar;
+import models.entities.Commons.Multimedia;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,18 +17,21 @@ public class SolicitudCambio {
     private Lugar lugar;
     private String fechaAcontecimiento;
     private List<Long> idEtiquetas;
-    private List<String> multimedia;
+    private List<Multimedia> multimedia;
 
+    private Boolean resuelta;
 
-    public SolicitudCambio(Builder builder) {
+    private SolicitudCambio(Builder builder) {
         this.idHecho = builder.idHecho;
         this.titulo = builder.titulo;
         this.descripcion = builder.descripcion;
         this.idCategoria = builder.idCategoria;
         this.lugar = builder.lugar;
         this.fechaAcontecimiento = builder.fechaAcontecimiento;
-        this.idEtiquetas = Optional.ofNullable(builder.idEtiquetas).orElse(List.of());
-        this.multimedia = Optional.ofNullable(builder.multimedia).orElse(List.of());
+        this.idEtiquetas = builder.idEtiquetas;
+        this.multimedia = builder.multimedia;
+
+        this.resuelta = false;
     }
 
     public static class Builder {
@@ -38,21 +42,10 @@ public class SolicitudCambio {
         private Lugar lugar;
         private String fechaAcontecimiento;
         private List<Long> idEtiquetas;
-        private List<String> multimedia;
+        private List<Multimedia> multimedia;
 
         public Builder(Long idHecho) {
             this.idHecho = idHecho;
-        }
-
-        public Builder(Long id, String titulo, String descripcion, Long idCategoria, Lugar lugar, String fechaAcontecimiento, List<Long> idEtiquetas, List<String> archivosMultimedia) {
-            this.idHecho = id;
-            this.titulo = titulo;
-            this.descripcion = descripcion;
-            this.idCategoria = idCategoria;
-            this.lugar = lugar;
-            this.fechaAcontecimiento = fechaAcontecimiento;
-            this.idEtiquetas = idEtiquetas;
-            this.multimedia = archivosMultimedia;
         }
 
         public Builder titulo(String titulo) {
@@ -85,7 +78,7 @@ public class SolicitudCambio {
             return this;
         }
 
-        public Builder multimedia(List<String> multimedia) {
+        public Builder multimedia(List<Multimedia> multimedia) {
             this.multimedia = multimedia;
             return this;
         }

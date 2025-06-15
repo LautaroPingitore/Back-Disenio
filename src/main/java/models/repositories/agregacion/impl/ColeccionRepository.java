@@ -1,9 +1,9 @@
-package models.repositories.impl.agregacion;
+package models.repositories.agregacion.impl;
 
 import models.dtos.input.PageInputDTO;
 import models.entities.Agregacion.Coleccion;
+import models.repositories.agregacion.IColeccionRepository;
 import org.springframework.stereotype.Repository;
-import models.repositories.IColeccionRepository;
 
 import java.util.HashMap;
 import java.util.List;

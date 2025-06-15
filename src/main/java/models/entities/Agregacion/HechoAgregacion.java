@@ -85,11 +85,11 @@ public class HechoAgregacion {
         this.tipoHecho = builder.tipoHecho;
         this.cargaOrigen = builder.cargaOrigen;
 
-        this.coordenadas = builder.coordenadas != null ? builder.coordenadas : null;
-        this.ciudad = builder.ciudad != null ? builder.ciudad : null;
+        this.coordenadas = builder.coordenadas;
+        this.ciudad = builder.ciudad;
 
-        this.etiquetas = builder.etiquetas != null ? builder.etiquetas : List.of();
-        this.multimedia = builder.multimedia != null ? builder.multimedia : List.of();
+        this.etiquetas = builder.etiquetas;
+        this.multimedia = builder.multimedia;
     }
 
     private static class Builder {

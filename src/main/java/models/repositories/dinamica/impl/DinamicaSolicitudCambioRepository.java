@@ -1,11 +1,13 @@
-package models.repositories.impl.dinamica;
+package models.repositories.dinamica.impl;
 
 import models.entities.Dinamica.SolicitudCambio;
-import models.repositories.ISolicitudCambioRepository;
+import models.repositories.dinamica.ISolicitudCambioRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
@@ -25,15 +27,22 @@ public class DinamicaSolicitudCambioRepository implements ISolicitudCambioReposi
 
     @Override
     public SolicitudCambio getById(Long id) {
-        return this.solicitudes.get(id);
+        return this.solicitudes.get(id).getResuelta() ? null : this.solicitudes.get(id);
     }
 
     @Override
-    public void deleteById(Long id) {
-        if(this.solicitudes.get(id) == null) return;
+    public List<SolicitudCambio> getAllByHecho(Long idHecho) {
+        return this.solicitudes.values().stream()
+                .filter(s -> !s.getResuelta() && Objects.equals(s.getIdHecho(), idHecho))
+                .toList();
+    }
 
-        this.solicitudToHecho.remove(this.solicitudes.get(id).getIdHecho());
-        this.solicitudes.remove(id);
+    @Override
+    public Boolean deleteById(Long id) {
+        if(this.solicitudes.get(id) == null) return false;
+
+        this.solicitudes.get(id).setResuelta(true);
+        return true;
     }
 
 }

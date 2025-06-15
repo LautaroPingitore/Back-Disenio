@@ -1,8 +1,9 @@
-package models.repositories.impl.agregacion;
+package models.repositories.estatica;
 
 import models.dtos.input.PageInputDTO;
 import models.entities.Agregacion.FiltroHecho;
-import models.entities.Agregacion.HechoAgregacion;
+import models.entities.Hecho;
+import models.repositories.IHechosRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -12,13 +13,14 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
-public class AgregacionHechosRepository implements IAgregacionHechoRepository {
-    private final Map<Long, HechoAgregacion> hechos = new HashMap<>();
+public class EstaticaHechoRepository implements IHechosRepository {
+    private final Map<Long, Hecho> hechos = new HashMap<>();
     private final Map<String, Long> hechoToId = new HashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);
 
+
     @Override
-    public HechoAgregacion save(HechoAgregacion hecho) {
+    public Hecho save(Hecho hecho) {
         if(hecho.getId() == null) {
             Long id = idGenerator.getAndIncrement();
             hecho.setId(id);
@@ -41,9 +43,9 @@ public class AgregacionHechosRepository implements IAgregacionHechoRepository {
     }
 
     @Override
-    public List<HechoAgregacion> getAllByPage(PageInputDTO paginacion, FiltroHecho filtro) {
-        List<HechoAgregacion> hechos = new ArrayList<>(this.hechos.values());
-        List<HechoAgregacion> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
+    public List<Hecho> getAllByPage(PageInputDTO paginacion, FiltroHecho filtro) {
+        List<Hecho> hechos = new ArrayList<>(this.hechos.values());
+        List<Hecho> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
 
         int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
         int endIndex = Math.min(starIndex + paginacion.getLimit(), hechosFiltrados.size());
@@ -52,12 +54,12 @@ public class AgregacionHechosRepository implements IAgregacionHechoRepository {
     }
 
     @Override
-    public List<HechoAgregacion> getAllHechos() {
+    public List<Hecho> getAllHechos() {
         return new ArrayList<>(this.hechos.values());
     }
 
     @Override
-    public List<HechoAgregacion> getHechosSinColeccion() {
+    public List<Hecho> getHechosSinColeccion() {
         return this.hechos.values()
                 .stream()
                 .filter(hecho -> !hecho.getEstaEnColeccion())
@@ -65,13 +67,13 @@ public class AgregacionHechosRepository implements IAgregacionHechoRepository {
     }
 
     @Override
-    public HechoAgregacion getByTitulo(String titulo) {
+    public Hecho getByTitulo(String titulo) {
         Long id = this.hechoToId.get(titulo);
         return this.hechos.get(id);
     }
 
     @Override
-    public HechoAgregacion getById(Long id) {
+    public Hecho getById(Long id) {
         return this.hechos.get(id);
     }
 

@@ -1,5 +1,6 @@
 package models.dtos.output.agregacion;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import models.dtos.output.HechoOutputDTO;
 import models.entities.Agregacion.EstadoSolicitud;
 
@@ -8,6 +9,7 @@ import models.entities.Agregacion.SolicitudEliminacion;
 
 
 @Data
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class SolicitudOutputDTO {
     private Long id;
     private String justificacion;

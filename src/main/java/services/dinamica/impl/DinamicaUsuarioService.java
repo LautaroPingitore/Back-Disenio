@@ -1,9 +1,9 @@
 package services.dinamica.impl;
 
 import models.dtos.input.dinamica.UsuarioInputDTO;
-import models.dtos.output.proxy.UsuarioOutputDTO;
+import models.dtos.output.dinamica.UsuarioOutputDTO;
 import models.entities.Dinamica.Usuario;
-import models.repositories.IUsuarioRepository;
+import models.repositories.dinamica.IUsuarioRepository;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import services.dinamica.IDinamicaUsuarioService;
@@ -23,11 +23,12 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
             return null;
         }
 
-        var nuevoUsuario = new Usuario(usuarioInputDTO.getNombre(),
-                usuarioInputDTO.getApellido(),
-                usuarioInputDTO.getEmail(),
-                usuarioInputDTO.getEdad()
-        );
+        var nuevoUsuario = new Usuario.Builder(usuarioInputDTO.getNombre())
+                .email(usuarioInputDTO.getEmail())
+                .edad(usuarioInputDTO.getEdad())
+                .admin(usuarioInputDTO.getAdmin())
+                .build();
+
         nuevoUsuario = this.usuarioRepository.save(nuevoUsuario);
 
         return Mono.just(UsuarioOutputDTO.toOutputDTO(nuevoUsuario));

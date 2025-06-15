@@ -1,7 +1,8 @@
-package models.repositories.impl.dinamica;
+package models.repositories.dinamica.impl;
 
+import models.dtos.input.PageInputDTO;
 import models.entities.Dinamica.Usuario;
-import models.repositories.IUsuarioRepository;
+import models.repositories.dinamica.IUsuarioRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -29,20 +30,6 @@ public class DinamicaUsuarioRepository implements IUsuarioRepository {
         }
         return usuario;
     }
-    @Override
-    public Boolean deleteByUsuario(Usuario usuario) {
-        if(usuario.getId() == null) return false;
-        if(this.usuarios.get(usuario.getId()) == null) return false;
-
-        this.usuarios.remove(usuario.getId());
-        this.usuarioToId.remove(usuario.getNombre());
-        return true;
-    }
-
-    @Override
-    public List<Usuario> getAll() {
-        return new ArrayList<>(this.usuarios.values());
-    }
 
     @Override
     public Usuario getByName(String nombreUsuario) {
@@ -53,5 +40,21 @@ public class DinamicaUsuarioRepository implements IUsuarioRepository {
     @Override
     public Usuario getById(Long id) {
         return this.usuarios.get(id);
+    }
+
+
+    @Override
+    public List<Usuario> getAllByPage(PageInputDTO paginacion) {
+        List<Usuario> usuarios = new ArrayList<>(this.usuarios.values());
+
+        int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
+        int endIndex = Math.min(starIndex + paginacion.getLimit(), usuarios.size());
+
+        return usuarios.subList(starIndex, endIndex);
+    }
+
+    @Override
+    public Integer countAll() {
+        return this.usuarios.size();
     }
 }

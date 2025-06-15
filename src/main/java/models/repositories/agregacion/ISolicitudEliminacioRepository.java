@@ -1,4 +1,4 @@
-package models.repositories;
+package models.repositories.agregacion;
 
 import models.dtos.input.PageInputDTO;
 import models.entities.Agregacion.SolicitudEliminacion;

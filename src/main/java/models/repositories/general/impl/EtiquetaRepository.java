@@ -1,8 +1,8 @@
-package models.repositories.impl.general;
+package models.repositories.general.impl;
 
 import models.entities.Commons.Etiqueta;
 import org.springframework.stereotype.Repository;
-import models.repositories.IEtiquetaRepository;
+import models.repositories.general.IEtiquetaRepository;
 
 import java.util.HashMap;
 import java.util.List;
@@ -41,8 +41,8 @@ public class EtiquetaRepository implements IEtiquetaRepository {
     }
 
     @Override
-    public Etiqueta getByEtiqueta(Etiqueta etiqueta) {
-        Long id = this.etiquetaToId.get(etiqueta.getNombre());
+    public Etiqueta getByName(String name) {
+        Long id = this.etiquetaToId.get(name);
         return this.etiquetas.get(id);
     }
 

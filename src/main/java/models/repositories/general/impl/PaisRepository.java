@@ -1,8 +1,8 @@
-package models.repositories.impl.general;
+package models.repositories.general.impl;
 
 import models.entities.Commons.Pais;
+import models.repositories.general.IPaisRepository;
 import org.springframework.stereotype.Repository;
-import models.repositories.IPaisRepository;
 
 import java.util.ArrayList;
 import java.util.HashMap;

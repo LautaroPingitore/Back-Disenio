@@ -1,8 +1,8 @@
-package models.repositories.impl.agregacion;
+package models.repositories.agregacion.impl;
 
 import models.dtos.input.PageInputDTO;
+import models.repositories.agregacion.ISolicitudEliminacioRepository;
 import org.springframework.stereotype.Repository;
-import models.repositories.ISolicitudEliminacioRepository;
 import models.entities.Agregacion.SolicitudEliminacion;
 
 import java.util.HashMap;
