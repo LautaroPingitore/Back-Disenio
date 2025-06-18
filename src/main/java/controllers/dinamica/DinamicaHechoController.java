@@ -2,8 +2,10 @@ package controllers.dinamica;
 
 import jakarta.validation.Valid;
 import models.dtos.input.HechoInputDTO;
+import models.dtos.input.dinamica.DinamicaHechoInputDTO;
 import models.dtos.input.dinamica.SolicitudCambioInputDTO;
 import models.dtos.output.HechoOutputDTO;
+import models.dtos.output.dinamica.DinamicaHechoOutputDTO;
 import models.dtos.output.dinamica.SolicitudCambioOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
@@ -24,9 +26,9 @@ public class DinamicaHechoController {
     }
 
     @PostMapping("/new/{id}")
-    public Mono<HechoOutputDTO> createHecho(
+    public Mono<DinamicaHechoOutputDTO> createHecho(
             @PathVariable(required = false) Long id,
-            @Valid @RequestBody HechoInputDTO hechoInputDTO
+            @Valid @RequestBody DinamicaHechoInputDTO hechoInputDTO
     ) {
         return this.hechoService.create(hechoInputDTO, id);
     }

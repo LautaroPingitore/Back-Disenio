@@ -20,7 +20,7 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
     public Mono<UsuarioOutputDTO> login(UsuarioInputDTO usuarioInputDTO) {
         Usuario usuarioExistete = this.usuarioRepository.getByName(usuarioInputDTO.getNombre());
         if(usuarioExistete != null) {
-            return null;
+            return Mono.error(new IllegalArgumentException("Usuario ya existe"));
         }
 
         var nuevoUsuario = new Usuario.Builder(usuarioInputDTO.getNombre())

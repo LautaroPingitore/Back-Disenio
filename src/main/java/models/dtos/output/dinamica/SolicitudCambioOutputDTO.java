@@ -1,48 +1,47 @@
 package models.dtos.output.dinamica;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
-import models.dtos.LugarDTO;
+import models.dtos.MultimediaDTO;
+import models.dtos.output.CiudadOutputDTO;
+import models.entities.Commons.Etiqueta;
 import models.entities.Dinamica.SolicitudCambio;
 
+import java.util.Date;
 import java.util.List;
-import java.util.Optional;
-
+import java.util.stream.Collectors;
 
 @Data
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class SolicitudCambioOutputDTO {
+    private Long id;
     private Long idHecho;
-    private Long idSolicitud;
-    private Optional<String> titulo;
-    private Optional<String> descripcion;
-    private Optional<Long> idCategoria;
-    private Optional<LugarDTO> lugar;
-    private Optional<String> fechaAcontecimiento;
-    private Optional<List<Long>> idEtiquetas;
-    private Optional<List<String>> archivosMultimedia;
-
+    private String titulo;
+    private String descripcion;
+    private String categoria;
+    private CiudadOutputDTO ciudad;
+    private Date fechaAcontecimiento;
+    private List<String> etiquetas;
+    private List<MultimediaDTO> multimedia;
+    private Boolean resuelta;
 
     public static SolicitudCambioOutputDTO toOutputDTO(SolicitudCambio solicitud) {
-        SolicitudCambioOutputDTO solicitudCambioOutputDTO = new SolicitudCambioOutputDTO();
-        solicitudCambioOutputDTO.setIdHecho(solicitud.getIdHecho());
-        solicitudCambioOutputDTO.setIdSolicitud(solicitud.getId());
-        solicitudCambioOutputDTO.setDescripcion(solicitud.getDescripcion().describeConstable());
+        SolicitudCambioOutputDTO dto = new SolicitudCambioOutputDTO();
+        dto.setId(solicitud.getId());
+        dto.setIdHecho(solicitud.getIdHecho());
+        dto.setTitulo(solicitud.getTitulo());
+        dto.setDescripcion(solicitud.getDescripcion());
+        dto.setCategoria(solicitud.getCategoria().getNombre());
+        dto.setCiudad(CiudadOutputDTO.toOutputDTO(solicitud.getCiudad()));
+        dto.setFechaAcontecimiento(solicitud.getFechaAcontecimiento());
+        dto.setEtiquetas(solicitud.getEtiquetas().stream()
+                .map(Etiqueta::getNombre)
+                .collect(Collectors.toList()));
+        dto.setMultimedia(solicitud.getMultimedia().stream()
+                .map(MultimediaDTO::toOutputDTO)
+                .collect(Collectors.toList()));
 
-
-
-        solicitudCambioOutputDTO.setTitulo(solicitud.getTitulo().describeConstable());
-        solicitudCambioOutputDTO.setDescripcion(solicitud.getDescripcion().describeConstable());
-        solicitudCambioOutputDTO.setIdCategoria(solicitud.getIdCategoria().describeConstable());
-        solicitudCambioOutputDTO.setFechaAcontecimiento(solicitud.getFechaAcontecimiento().describeConstable());
-        solicitudCambioOutputDTO.setIdEtiquetas(Optional.ofNullable(solicitud.getIdEtiquetas()));
-        solicitudCambioOutputDTO.setArchivosMultimedia(Optional.ofNullable(solicitud.getMultimedia()));
-
-
-        LugarDTO lugar = new LugarDTO();
-        lugar.setLatitud(solicitud.getLugar().getLatitud());
-        lugar.setLongitud(solicitud.getLugar().getLongitud());
-        lugar.setPais(solicitud.getLugar().getPais().getNombre());
-
-        solicitudCambioOutputDTO.setLugar(Optional.of(lugar));
-        return solicitudCambioOutputDTO;
+        dto.setResuelta(solicitud.getResuelta());
+        return dto;
     }
 }

@@ -6,6 +6,7 @@ import models.dtos.input.dinamica.SolicitudCambioInputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.dinamica.DinamicaHechoOutputDTO;
 import models.dtos.output.dinamica.SolicitudCambioOutputDTO;
+import models.dtos.validadores.FormatoFecha;
 import models.entities.*;
 import models.entities.Agregacion.HechoAgregacion;
 import models.entities.Commons.*;
@@ -77,14 +78,14 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             categoria = this.categoriaRepository.save(new Categoria(hechoInputDTO.getCategoria()));
         }
 
-        var ciudad = this.ciudadRepository.getByNombre(hechoInputDTO.getCiudad().getNombre());
-        if(ciudad == null) {
-            var pais = this.paisRepository.getByName(hechoInputDTO.getCiudad().getPaisOrigen());
-            if(pais == null) {
-                pais = this.paisRepository.save(new Pais(hechoInputDTO.getCiudad().getPaisOrigen()));
-            }
-            ciudad = this.ciudadRepository.save(new Ciudad(hechoInputDTO.getCiudad().getPaisOrigen(), pais));
+        var pais = this.paisRepository.getByName(hechoInputDTO.getCiudad().getPaisOrigen());
+        if(pais == null) {
+            pais = this.paisRepository.save(new Pais(hechoInputDTO.getCiudad().getPaisOrigen()));
+        }
 
+        var ciudad = this.ciudadRepository.getByNombreAndPaisId(hechoInputDTO.getCiudad().getNombre(), pais.getId());
+        if(ciudad == null) {
+            ciudad = this.ciudadRepository.save(new Ciudad(hechoInputDTO.getCiudad().getNombre(), pais));
         }
 
         var tipoHecho = this.tipoHechoRepository.getByTipo(hechoInputDTO.getTipoHecho());
@@ -97,8 +98,8 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                 hechoInputDTO.getDescripcion(),
                 categoria,
                 ciudad,
-                Date.from(Instant.from(LocalDate.now())),
                 ParseFecha.parseFecha(hechoInputDTO.getFecha()),
+                new Date(),
                 tipoHecho
         ).build();
 
@@ -139,7 +140,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         return Mono.just(DinamicaHechoOutputDTO.toOutputDTO((hecho)));
     }
 
-    // TODO: ACTUALIZAR EL UPDATE
     @Override
     public Mono<SolicitudCambioOutputDTO> update(Long idHecho, SolicitudCambioInputDTO solicitudInput, Long idUsuario) {
         Usuario usuario = this.usuarioRepository.getById(idUsuario);
@@ -152,20 +152,58 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             throw new IllegalArgumentException("Hecho no encontrado");
         }
 
-        Long idCategoria = solicitudInput.getIdCategoria();
-
-        var ciudad = this.ciudadRepository.getByNombre(hecho.getCiudad().getNombre());
-        if(ciudad == null) {
-            var pais = this.paisRepository.getByName(hecho.getCiudad().getPaisOrigen().getNombre());
-            if(pais == null) {
-                pais = this.paisRepository.save(new Pais(hecho.getCiudad().getPaisOrigen().getNombre()));
-            }
-            ciudad = this.ciudadRepository.save(new Ciudad(hecho.getCiudad().getNombre(), pais));
-        }
-
         SolicitudCambio solicitud = new SolicitudCambio.Builder(
                 hecho.getId()
         ).build();
+
+        if(solicitudInput.getTitulo() != null) solicitud.setTitulo(solicitudInput.getTitulo());
+        if(solicitudInput.getDescripcion() != null) solicitud.setDescripcion(solicitudInput.getDescripcion());
+
+        if(solicitudInput.getCategoria() != null) {
+            var categoria = this.categoriaRepository.getByName(solicitudInput.getCategoria());
+            if(categoria == null) {
+                categoria = new Categoria(solicitudInput.getCategoria());
+                this.categoriaRepository.save(categoria);
+            }
+            solicitud.setCategoria(categoria);
+        }
+
+        if(solicitudInput.getCiudad() != null) {
+            var pais = this.paisRepository.getByName(solicitudInput.getCiudad().getPaisOrigen());
+            if(pais == null) {
+                pais = this.paisRepository.save(new Pais(solicitudInput.getCiudad().getPaisOrigen()));
+            }
+
+            var ciudad = this.ciudadRepository.getByNombreAndPaisId(solicitudInput.getCiudad().getNombre(), pais.getId());
+            if(ciudad == null) {
+                ciudad = this.ciudadRepository.save(new Ciudad(solicitudInput.getCiudad().getNombre(), pais));
+            }
+
+            solicitud.setCiudad(ciudad);
+        }
+
+        if(solicitudInput.getFechaAcontecimiento() != null) {
+            solicitud.setFechaAcontecimiento(ParseFecha.parseFecha(solicitudInput.getFechaAcontecimiento()));
+        }
+
+        if(solicitudInput.getEtiquetas() != null && !solicitudInput.getEtiquetas().isEmpty()) {
+            var etiquetas = solicitudInput.getEtiquetas().stream();
+            etiquetas.forEach(e -> {
+               var eti = this.etiquetaRepository.getByName(e);
+               if(eti == null) {
+                   eti = this.etiquetaRepository.save(new Etiqueta(e));
+               }
+               solicitud.getEtiquetas().add(eti);
+            });
+        }
+
+        if(solicitudInput.getArchivosMultimedia() != null && !solicitudInput.getArchivosMultimedia().isEmpty()) {
+            var archivos = solicitudInput.getArchivosMultimedia().stream();
+            archivos.forEach(a -> {
+               var archivo = new Multimedia(a.getDescripcion(), a.getUrl());
+               solicitud.getMultimedia().add(archivo);
+            });
+        }
 
         this.solicitudCambioRepository.save(solicitud);
 
@@ -175,18 +213,21 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     @Override
     public Mono<Boolean> manejarSolicitudCambio(Long idSolicitud, boolean aceptado) {
         SolicitudCambio solicitud = this.solicitudCambioRepository.getById(idSolicitud);
-        if(solicitud == null) return Mono.just(true);
+        if(solicitud == null) throw new IllegalArgumentException("Solicitud no encontrada");
 
         if(aceptado) {
-            this.solicitudCambioRepository.deleteById(solicitud.getIdHecho());
-            Hecho hecho = this.hechosRepository.getById(solicitud.getIdHecho());
-            // TODO: Actualizar Hecho, funcion de la clase hecho
-            Mono.just(true);
+            this.solicitudCambioRepository.deleteById(idSolicitud);
+            HechoDinamica hecho = this.hechosRepository.getById(solicitud.getIdHecho());
+
+            hecho.actualizarHecho(solicitud);
+            this.hechosRepository.save(hecho);
+            this.agregacionHechosRepository.save(HechoAgregacion.fromDinamica(hecho));
+
+            return Mono.just(true);
         } else {
             this.solicitudCambioRepository.deleteById(idSolicitud);
             return Mono.just(true);
         }
-        return Mono.just(false);
     }
 
     @Override
@@ -195,7 +236,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         return Flux.fromIterable(this.hechosRepository.getAll())
                 .flatMap(h -> {
                     if(ChronoUnit.DAYS.between((Temporal) h.getFechaCarga(), LocalDate.now()) >= 7) {
-                        h.getSePuedeModificar(false);
+                        h.setSePuedeModificar(false);
                         this.hechosRepository.save(h);
                     }
                     return Mono.empty();

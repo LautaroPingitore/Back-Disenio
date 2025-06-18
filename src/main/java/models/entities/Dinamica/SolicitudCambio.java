@@ -1,11 +1,10 @@
 package models.entities.Dinamica;
 
 import lombok.*;
-import models.entities.Commons.Lugar;
-import models.entities.Commons.Multimedia;
+import models.entities.Commons.*;
 
+import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 @Data
 public class SolicitudCambio {
@@ -13,10 +12,10 @@ public class SolicitudCambio {
     private Long idHecho;
     private String titulo;
     private String descripcion;
-    private Long idCategoria;
-    private Lugar lugar;
-    private String fechaAcontecimiento;
-    private List<Long> idEtiquetas;
+    private Categoria categoria;
+    private Ciudad ciudad;
+    private Date fechaAcontecimiento;
+    private List<Etiqueta> etiquetas;
     private List<Multimedia> multimedia;
 
     private Boolean resuelta;
@@ -25,10 +24,10 @@ public class SolicitudCambio {
         this.idHecho = builder.idHecho;
         this.titulo = builder.titulo;
         this.descripcion = builder.descripcion;
-        this.idCategoria = builder.idCategoria;
-        this.lugar = builder.lugar;
+        this.categoria = builder.categoria;
+        this.ciudad = builder.ciudad;
         this.fechaAcontecimiento = builder.fechaAcontecimiento;
-        this.idEtiquetas = builder.idEtiquetas;
+        this.etiquetas = builder.etiquetas;
         this.multimedia = builder.multimedia;
 
         this.resuelta = false;
@@ -38,10 +37,10 @@ public class SolicitudCambio {
         private Long idHecho;
         private String titulo;
         private String descripcion;
-        private Long idCategoria;
-        private Lugar lugar;
-        private String fechaAcontecimiento;
-        private List<Long> idEtiquetas;
+        private Categoria categoria;
+        private Ciudad ciudad;
+        private Date fechaAcontecimiento;
+        private List<Etiqueta> etiquetas;
         private List<Multimedia> multimedia;
 
         public Builder(Long idHecho) {
@@ -58,23 +57,23 @@ public class SolicitudCambio {
             return this;
         }
 
-        public Builder idCategoria(Long idCategoria) {
-            this.idCategoria = idCategoria;
+        public Builder categoria(Categoria categoria) {
+            this.categoria = categoria;
             return this;
         }
 
-        public Builder lugar(Lugar lugar) {
-            this.lugar = lugar;
+        public Builder ciudad(Ciudad ciudad) {
+            this.ciudad = ciudad;
             return this;
         }
 
-        public Builder fechaAcontecimiento(String fechaAcontecimiento) {
+        public Builder fechaAcontecimiento(Date fechaAcontecimiento) {
             this.fechaAcontecimiento = fechaAcontecimiento;
             return this;
         }
 
-        public Builder idEtiquetas(List<Long> idEtiquetas) {
-            this.idEtiquetas = idEtiquetas;
+        public Builder etiquetas(List<Etiqueta> etiquetas) {
+            this.etiquetas = etiquetas;
             return this;
         }
 

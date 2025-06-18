@@ -37,6 +37,18 @@ public class HechoDinamica {
         }
     }
 
+    public HechoDinamica actualizarHecho(SolicitudCambio solicitudCambio) {
+        if(solicitudCambio.getTitulo() != null) this.setTitulo(solicitudCambio.getTitulo());
+        if(solicitudCambio.getDescripcion() != null) this.setDescripcion(solicitudCambio.getDescripcion());
+        if(solicitudCambio.getCategoria() != null) this.setCategoria(solicitudCambio.getCategoria());
+        if(solicitudCambio.getCiudad() != null) this.setCiudad(solicitudCambio.getCiudad());
+        if(solicitudCambio.getFechaAcontecimiento() != null) this.setFechaAcontecimiento(solicitudCambio.getFechaAcontecimiento());
+        if(solicitudCambio.getEtiquetas() != null) this.setEtiquetas(solicitudCambio.getEtiquetas());
+        if(solicitudCambio.getMultimedia() != null) this.setMultimedia(solicitudCambio.getMultimedia());
+
+        return this;
+    }
+
     private HechoDinamica(Builder builder) {
         this.titulo = builder.titulo;
         this.descripcion = builder.descripcion;

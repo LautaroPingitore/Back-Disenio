@@ -5,16 +5,15 @@ import models.entities.Commons.Pais;
 import models.repositories.general.ICiudadRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class CiudadRepository implements ICiudadRepository {
     private final Map<Long, Ciudad> ciudades = new HashMap<>();
-    private final Map<String, Long> ciudadToId = new HashMap<>();
+
+    private final Map<String, Long> ciudadKeyToId = new ConcurrentHashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);
 
     @Override
@@ -22,27 +21,34 @@ public class CiudadRepository implements ICiudadRepository {
         if(ciudad.getId() == null) {
             Long id = idGenerator.getAndIncrement();
             ciudad.setId(id);
-            this.ciudades.put(id, ciudad);
-            this.ciudadToId.put(ciudad.getNombre(), id);
-        } else {
-            this.ciudades.put(ciudad.getId(), ciudad);
-            this.ciudadToId.put(ciudad.getNombre(), ciudad.getId());
         }
+
+        String key = generateKey(ciudad.getNombre(), ciudad.getPaisOrigen().getId());
+
+        ciudades.put(ciudad.getId(), ciudad);
+        ciudadKeyToId.put(key, ciudad.getId());
+
         return ciudad;
     }
 
     @Override
     public Ciudad getById(Long id) {
-        return this.ciudades.get(id);
+        return ciudades.get(id);
     }
 
     @Override
-    public Ciudad getByNombre(String nombreCiudad) {
-        return this.ciudades.get(this.ciudadToId.get(nombreCiudad));
+    public Ciudad getByNombreAndPaisId(String nombreCiudad, Long paisId) {
+        String key = generateKey(nombreCiudad, paisId);
+        Long id = ciudadKeyToId.get(key);
+        return id != null ? ciudades.get(id) : null;
     }
 
     @Override
     public List<Ciudad> findAll() {
-        return new ArrayList<>(this.ciudades.values());
+        return new ArrayList<>(ciudades.values());
+    }
+
+    private String generateKey(String nombreCiudad, Long paisId) {
+        return nombreCiudad + "|" + paisId;
     }
 }
