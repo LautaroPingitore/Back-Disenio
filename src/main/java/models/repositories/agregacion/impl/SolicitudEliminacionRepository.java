@@ -2,6 +2,7 @@ package models.repositories.agregacion.impl;
 
 import models.dtos.input.PageInputDTO;
 import models.repositories.agregacion.ISolicitudEliminacioRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import models.entities.Agregacion.SolicitudEliminacion;
 
@@ -11,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Profile("Agregacion")
 @Repository
 public class SolicitudEliminacionRepository implements ISolicitudEliminacioRepository {
     private final Map<Long, SolicitudEliminacion> solicitudes = new HashMap<>();

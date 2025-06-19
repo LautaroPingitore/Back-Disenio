@@ -9,12 +9,12 @@ public interface StringToCargaOrigen {
         }
 
         switch (cargaOrigen) {
-            case "MANUAL":
-                return CargaOrigen.CARGA_MANUAL;
-            case "DATASET":
-                return CargaOrigen.CARGA_DATASET;
-            case "CONTRIBUYENTE":
-                return CargaOrigen.CARGA_CONTRIBUYENTE;
+            case "DINAMICA":
+                return CargaOrigen.DINAMICA;
+            case "ESTATICA":
+                return CargaOrigen.ESTATICA;
+            case "PROXY":
+                return CargaOrigen.PROXY;
             default:
                 return null; // o lanzar una excepción si es necesario
         }

@@ -1,6 +1,7 @@
 package models.repositories.general.impl;
 
 import models.entities.Commons.Etiqueta;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import models.repositories.general.IEtiquetaRepository;
 
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Profile("General")
 @Repository
 public class EtiquetaRepository implements IEtiquetaRepository {
     private final Map<Long, Etiqueta> etiquetas = new HashMap<>();

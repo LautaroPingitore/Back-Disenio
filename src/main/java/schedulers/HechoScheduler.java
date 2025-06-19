@@ -2,10 +2,12 @@ package schedulers;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import services.dinamica.impl.DinamicaHechoService;
 
+@Profile("Dinamica")
 @Component
 public class HechoScheduler {
     private static final Logger logger = LoggerFactory.getLogger(HechoScheduler.class);

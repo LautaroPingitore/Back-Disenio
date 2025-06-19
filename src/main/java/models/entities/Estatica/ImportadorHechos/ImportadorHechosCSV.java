@@ -33,9 +33,9 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
                 double longitud = Double.parseDouble(datos[4]);
                 Lugar lugar = new Lugar(latitud, longitud);
 
-                LocalDate fechaAcontecimiento = ParseFecha.parseFecha(datos[5]);
-
-                CargaOrigen cargaOrigen = CargaOrigen.CARGA_DATASET;
+//                LocalDate fechaAcontecimiento = ParseFecha.parseFecha(datos[5]);
+//
+//                CargaOrigen cargaOrigen = CargaOrigen.CARGA_DATASET;
 
 //                Hecho hecho = new Hecho.Builder(titulo, descripcion, nombreCategoria, lugar, fechaAcontecimiento, cargaOrigen);
 //                hechosCsv.add(hecho);

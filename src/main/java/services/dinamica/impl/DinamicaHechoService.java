@@ -24,6 +24,7 @@ import models.repositories.general.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -36,6 +37,7 @@ import java.time.temporal.Temporal;
 import java.util.ArrayList;
 import java.util.Date;
 
+@Profile("Dinamica")
 @Service
 public class DinamicaHechoService implements IDinamicaHechoService {
     private static final Logger logger = LoggerFactory.getLogger(DinamicaHechoService.class);

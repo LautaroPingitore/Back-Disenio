@@ -4,6 +4,7 @@ import models.dtos.input.PageInputDTO;
 import models.entities.Agregacion.FiltroHecho;
 import models.entities.Agregacion.HechoAgregacion;
 import models.repositories.agregacion.IAgregacionHechoRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Profile("Agregacion")
 @Repository
 public class AgregacionHechosRepository implements IAgregacionHechoRepository {
     private final Map<Long, HechoAgregacion> hechos = new HashMap<>();

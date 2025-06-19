@@ -2,6 +2,7 @@ package controllers.proxy;
 
 import models.dtos.input.proxy.SwaggerUserInputDTO;
 import models.dtos.response.SwaggerResponse;
+import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
 import services.proxy.ISwaggerLoginService;
 
+@Profile("Proxy")
 @RestController
 @RequestMapping("/api/login")
 public class SwaggerLoginController {

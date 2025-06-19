@@ -4,6 +4,7 @@ import models.dtos.input.PageInputDTO;
 import models.entities.Agregacion.FiltroHecho;
 import models.entities.Hecho;
 import models.repositories.IHechosRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Profile("Estatica")
 @Repository
 public class EstaticaHechoRepository implements IHechosRepository {
     private final Map<Long, Hecho> hechos = new HashMap<>();
@@ -44,13 +46,14 @@ public class EstaticaHechoRepository implements IHechosRepository {
 
     @Override
     public List<Hecho> getAllByPage(PageInputDTO paginacion, FiltroHecho filtro) {
-        List<Hecho> hechos = new ArrayList<>(this.hechos.values());
-        List<Hecho> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
-
-        int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
-        int endIndex = Math.min(starIndex + paginacion.getLimit(), hechosFiltrados.size());
-
-        return hechosFiltrados.subList(starIndex, endIndex);
+//        List<Hecho> hechos = new ArrayList<>(this.hechos.values());
+//        List<Hecho> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
+//
+//        int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
+//        int endIndex = Math.min(starIndex + paginacion.getLimit(), hechosFiltrados.size());
+//
+//        return hechosFiltrados.subList(starIndex, endIndex);
+        return null;
     }
 
     @Override

@@ -2,6 +2,7 @@ package models.repositories.dinamica.impl;
 
 import models.entities.Dinamica.SolicitudCambio;
 import models.repositories.dinamica.ISolicitudCambioRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
@@ -10,6 +11,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Profile("Dinamica")
 @Repository
 public class DinamicaSolicitudCambioRepository implements ISolicitudCambioRepository {
     private final Map<Long, SolicitudCambio> solicitudes = new HashMap<>();

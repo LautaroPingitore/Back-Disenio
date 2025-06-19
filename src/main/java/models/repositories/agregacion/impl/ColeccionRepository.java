@@ -3,6 +3,7 @@ package models.repositories.agregacion.impl;
 import models.dtos.input.PageInputDTO;
 import models.entities.Agregacion.Coleccion;
 import models.repositories.agregacion.IColeccionRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
@@ -11,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 
+@Profile("Agregacion")
 @Repository
 public class ColeccionRepository implements IColeccionRepository {
     private final Map<String, Coleccion> colecciones = new HashMap<>();

@@ -2,6 +2,7 @@ package models.repositories.general.impl;
 
 import models.entities.Commons.Pais;
 import models.repositories.general.IPaisRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Profile("General")
 @Repository
 public class PaisRepository implements IPaisRepository {
     private final Map<Long, Pais> paises = new HashMap<>();

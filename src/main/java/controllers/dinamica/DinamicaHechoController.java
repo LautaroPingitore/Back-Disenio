@@ -7,10 +7,12 @@ import models.dtos.input.dinamica.SolicitudCambioInputDTO;
 import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.dinamica.DinamicaHechoOutputDTO;
 import models.dtos.output.dinamica.SolicitudCambioOutputDTO;
+import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.dinamica.IDinamicaHechoService;
 
+@Profile("Dinamica")
 @RestController
 @RequestMapping("/din/hechos")
 public class DinamicaHechoController {

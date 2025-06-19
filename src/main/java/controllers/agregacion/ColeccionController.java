@@ -2,6 +2,7 @@ package controllers.agregacion;
 
 import models.dtos.input.agregacion.ColeccionInputDTO;
 import models.dtos.output.agregacion.ColeccionOutputDTO;
+import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import models.dtos.input.agregacion.FiltroInputDTO;
@@ -11,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.agregacion.IColeccionService;
 
-
+@Profile("Agregacion")
 @RestController
 @RequestMapping("/agre/colecciones")
 public class ColeccionController {

@@ -9,12 +9,14 @@ import models.entities.Agregacion.SolicitudEliminacion;
 import models.entities.Agregacion.DetectorSpamTFIDF;
 import models.repositories.agregacion.ISolicitudEliminacioRepository;
 import models.repositories.agregacion.IAgregacionHechoRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import services.agregacion.ISolicitudesEliminacionService;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Profile("Agregacion")
 @Service
 public class SolicitudesEliminacionService implements ISolicitudesEliminacionService {
 

@@ -3,10 +3,12 @@ package controllers.dinamica;
 import jakarta.validation.Valid;
 import models.dtos.input.dinamica.UsuarioInputDTO;
 import models.dtos.output.dinamica.UsuarioOutputDTO;
+import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.dinamica.IDinamicaUsuarioService;
 
+@Profile("Dinamica")
 @RestController
 @RequestMapping("/din/login")
 public class DinamicaLoginController {

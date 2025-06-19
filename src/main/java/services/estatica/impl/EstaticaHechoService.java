@@ -7,6 +7,7 @@ import models.entities.Estatica.ImportadorHechos.AdapterImportadorDeHechos;
 import models.entities.Estatica.ImportadorHechos.ImportadorHechosCSV;
 import models.repositories.IHechosRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import services.estatica.IEstaticaHechoService;
@@ -14,6 +15,7 @@ import services.estatica.IEstaticaHechoService;
 import java.util.ArrayList;
 import java.util.List;
 
+@Profile("Estatica")
 @Service
 public class EstaticaHechoService implements IEstaticaHechoService {
     private IHechosRepository hechoRepository;

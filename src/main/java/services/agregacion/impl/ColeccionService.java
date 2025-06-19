@@ -22,6 +22,7 @@ import models.repositories.agregacion.IColeccionRepository;
 import models.repositories.agregacion.IAgregacionHechoRepository;
 import models.repositories.general.ICategoriaRepository;
 import models.repositories.general.IPaisRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -33,6 +34,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@Profile("Agregacion")
 @Service
 public class ColeccionService implements IColeccionService {
     private static final Logger logger = LoggerFactory.getLogger(ColeccionService.class);

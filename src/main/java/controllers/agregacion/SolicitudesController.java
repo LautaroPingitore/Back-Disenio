@@ -5,10 +5,11 @@ import models.dtos.input.PageInputDTO;
 import models.dtos.input.agregacion.SolicitudInputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.agregacion.SolicitudOutputDTO;
+import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.*;
 import services.agregacion.ISolicitudesEliminacionService;
 
-
+@Profile("Agregacion")
 @RestController
 @RequestMapping("/agre/solicitudes")
 public class SolicitudesController {

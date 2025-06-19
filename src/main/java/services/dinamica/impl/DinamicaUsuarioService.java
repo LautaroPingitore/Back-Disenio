@@ -4,10 +4,12 @@ import models.dtos.input.dinamica.UsuarioInputDTO;
 import models.dtos.output.dinamica.UsuarioOutputDTO;
 import models.entities.Dinamica.Usuario;
 import models.repositories.dinamica.IUsuarioRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import services.dinamica.IDinamicaUsuarioService;
 
+@Profile("Dinamica")
 @Service
 public class DinamicaUsuarioService implements IDinamicaUsuarioService {
     IUsuarioRepository usuarioRepository;

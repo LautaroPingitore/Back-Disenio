@@ -3,6 +3,7 @@ package models.repositories.dinamica.impl;
 import models.dtos.input.PageInputDTO;
 import models.entities.Dinamica.HechoDinamica;
 import models.repositories.dinamica.IDinamicaHechoRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Profile("Dinamica")
 @Repository
 public class DinamicaHechoRepository implements IDinamicaHechoRepository {
     private final Map<Long, HechoDinamica> hechos = new HashMap<>();

@@ -29,11 +29,7 @@ public class Usuario {
         if(builder.esAdmin) {
             this.rol = Rol.ADMINISTRADOR;
         } else {
-            if (nombre == null) {
-                this.rol = Rol.ANONIMO;
-            } else {
-                this.rol = Rol.VISUALIZADOR;
-            }
+            this.rol = Rol.VISUALIZADOR;
         }
     }
 

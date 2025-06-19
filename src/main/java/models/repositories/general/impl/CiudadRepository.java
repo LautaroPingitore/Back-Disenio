@@ -3,12 +3,14 @@ package models.repositories.general.impl;
 import models.entities.Commons.Ciudad;
 import models.entities.Commons.Pais;
 import models.repositories.general.ICiudadRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Profile("General")
 @Repository
 public class CiudadRepository implements ICiudadRepository {
     private final Map<Long, Ciudad> ciudades = new HashMap<>();

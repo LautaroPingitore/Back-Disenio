@@ -1,11 +1,13 @@
 package schedulers;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import services.agregacion.IColeccionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@Profile("Agregacion")
 @Component
 public class ColeccionScheduler {
     private static final Logger logger = (Logger) LoggerFactory.getLogger(ColeccionScheduler.class);

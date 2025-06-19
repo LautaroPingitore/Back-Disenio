@@ -5,6 +5,7 @@ import models.dtos.output.PageOutputDTO;
 import models.dtos.output.proxy.SwaggerHechoOutputDTO;
 import models.dtos.response.SwaggerHechoResponseDTO;
 import models.dtos.response.SwaggerResponse;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -13,6 +14,7 @@ import services.proxy.ISwaggerHechoService;
 
 import java.util.ArrayList;
 
+@Profile("Proxy")
 @Service
 public class SwaggerHechoService implements ISwaggerHechoService {
     private WebClient webClient;

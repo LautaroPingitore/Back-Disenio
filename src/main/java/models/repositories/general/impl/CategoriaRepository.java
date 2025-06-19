@@ -1,5 +1,6 @@
 package models.repositories.general.impl;
 import models.entities.Commons.Categoria;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import models.repositories.general.ICategoriaRepository;
 
@@ -9,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
-
+@Profile("General")
 @Repository
 public class CategoriaRepository implements ICategoriaRepository {
     private final Map<Long, Categoria> categorias = new HashMap<>();

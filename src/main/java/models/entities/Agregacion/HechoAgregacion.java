@@ -42,7 +42,7 @@ public class HechoAgregacion {
                 hecho.getTipoHecho(),
                 hecho.getCargaOrigen()
         )
-                .lugar(hecho.getLugar())
+                .ciudad(hecho.getCiudad())
                 .etiquetas(hecho.getEtiquetas())
                 .multimedia(hecho.getMultimedia())
                 .build();
@@ -125,7 +125,7 @@ public class HechoAgregacion {
             return this;
         }
 
-        public Builder lugar(Ciudad ciudad) {
+        public Builder ciudad(Ciudad ciudad) {
             this.ciudad = ciudad;
             return this;
         }
