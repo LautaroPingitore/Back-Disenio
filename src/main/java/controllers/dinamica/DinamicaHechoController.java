@@ -24,7 +24,14 @@ public class DinamicaHechoController {
 
     @GetMapping("/health")
     public String health() {
-        return "Coleccion Controller is up and running!";
+        return "Hecho Dinamica Controller is up and running!";
+    }
+
+    @PostMapping("/new")
+    public Mono<DinamicaHechoOutputDTO> createHechoAnonimo(
+            @Valid @RequestBody DinamicaHechoInputDTO hechoInputDTO
+    ) {
+        return this.hechoService.create(hechoInputDTO, null);
     }
 
     @PostMapping("/new/{id}")

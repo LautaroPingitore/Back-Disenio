@@ -73,7 +73,7 @@ public class ColeccionService implements IColeccionService {
     public Mono<ColeccionOutputDTO> getColeccionById(String id) {
         Coleccion coleccion = this.coleccionRepository.getById(id);
         if (coleccion == null || coleccion.getEliminado()) {
-            throw new RuntimeException("Coleccion no encontrada");
+            Mono.error(new RuntimeException("Coleccion no encontrada"));
         }
         return Mono.just(ColeccionOutputDTO.toOutputDTO(coleccion));
     }
@@ -82,7 +82,7 @@ public class ColeccionService implements IColeccionService {
     public Mono<Void> deleteById(String id) {
         Boolean eliminado = this.coleccionRepository.deleteById(id);
         if (!eliminado) {
-            throw new RuntimeException("Coleccion no encontrada o ya eliminada");
+            Mono.error(new RuntimeException("Coleccion no encontrada o ya eliminada"));
         }
         return Mono.empty();
     }
@@ -108,7 +108,7 @@ public class ColeccionService implements IColeccionService {
         var coleccionExistente = this.coleccionRepository.getById(id);
 
         if(coleccionExistente == null){
-            throw new RuntimeException("Coleccion no encontrada");
+            Mono.error(new RuntimeException("Coleccion no encontrada"));
         }
 
         coleccionExistente.setTitulo(coleccion.getTitulo());
@@ -131,6 +131,9 @@ public class ColeccionService implements IColeccionService {
     @Override
     public Mono<PageOutputDTO> getAllHechosColeccion(String id, PageInputDTO paginacion, FiltroInputDTO filtroDTO) {
         Coleccion coleccion = this.coleccionRepository.getById(id);
+        if(coleccion == null) {
+            Mono.error(new IllegalArgumentException("Coleccion no encontrada"));
+        }
         Categoria categoria = this.categoriaRepository.getById(filtroDTO.getIdCategoria().orElse(null));
         Date fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
         Date fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
@@ -138,10 +141,6 @@ public class ColeccionService implements IColeccionService {
         CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().orElse(null));
 
         FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen);
-
-        if (coleccion == null) {
-            return null;
-        }
 
         List<HechoAgregacion> hechosFiltrados = this.getHechosFiltered(paginacion, coleccion.getHechos(), filtro);
         List<HechoAgregacionOutputDTO> hechosOutputDTO = hechosFiltrados.stream()
@@ -202,7 +201,7 @@ public class ColeccionService implements IColeccionService {
                     CriterioSegunCategoria criterio = new CriterioSegunCategoria(categoria);
                     coleccion.agregarCriterio(criterio);
                 } else {
-                    throw new IllegalArgumentException("Criterio " + id + " no existente");
+                    Mono.error(new IllegalArgumentException("Criterio " + id + " no existente"));
                 }
             });
         }
@@ -214,7 +213,7 @@ public class ColeccionService implements IColeccionService {
                     CriterioSegunLugar criterio = new CriterioSegunLugar(pais);
                     coleccion.agregarCriterio(criterio);
                 } else {
-                    throw new IllegalArgumentException("Pais " + id + " no existente");
+                    Mono.error(new IllegalArgumentException("Pais " + id + " no existente"));
                 }
             });
         }

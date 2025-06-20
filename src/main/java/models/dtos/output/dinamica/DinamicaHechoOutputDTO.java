@@ -36,7 +36,12 @@ public class DinamicaHechoOutputDTO {
         output.setFechaCarga(hecho.getFechaCarga());
         output.setTipoHecho(hecho.getTipoHecho().getTipoHecho());
         output.setEtiquetas(hecho.getEtiquetas().stream().map(Etiqueta::getNombre).toList());
-        output.setUsuario(UsuarioOutputDTO.toOutputDTO(hecho.getUsuario()));
+        if(hecho.getUsuario() != null) {
+            output.setUsuario(UsuarioOutputDTO.toOutputDTO(hecho.getUsuario()));
+        } else {
+            output.setUsuario(null);
+        }
+
         output.setMultimedia(hecho.getMultimedia().stream().map(MultimediaDTO::toOutputDTO).toList());
         return output;
     }

@@ -1,14 +1,14 @@
 package models.dtos;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import models.entities.Commons.Multimedia;
 
 @Data
 public class MultimediaDTO {
-    @NotNull
+    @NotBlank
     private String url;
-    @NotNull
+    @NotBlank
     private String descripcion;
 
     public static MultimediaDTO toOutputDTO(Multimedia multimedia) {

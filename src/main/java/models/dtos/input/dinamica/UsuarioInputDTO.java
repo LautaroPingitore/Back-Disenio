@@ -8,12 +8,13 @@ import lombok.Data;
 
 @Data
 public class UsuarioInputDTO {
-    @NotBlank
+    @NotBlank(message = "El nombre no puede estar vacio")
     private String nombre;
-    @Email
+    @Email(message = "El email debe tener un formato valido")
     private String email;
 
-    @Min(0) @Max(120)
+    @Min(value = 0, message = "La edad no puede ser menor a 0")
+    @Max(value = 120, message = "La edad no puede ser mayor a 120")
     private Integer edad;
 
     private Boolean admin = false;

@@ -25,7 +25,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import services.dinamica.IDinamicaHechoService;
@@ -74,6 +76,13 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
     @Override
     public Mono<DinamicaHechoOutputDTO> create(DinamicaHechoInputDTO hechoInputDTO, Long idUsuario) {
+        var hechoExistente = this.hechosRepository.getByTitulo(hechoInputDTO.getTitulo());
+        if(hechoExistente != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Ya existe un hecho con el título: " + hechoInputDTO.getTitulo()
+            );
+        }
 
         var categoria = this.categoriaRepository.getByName(hechoInputDTO.getCategoria().toLowerCase());
         if (categoria == null) {
@@ -119,7 +128,12 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
         if(idUsuario != null) {
             Usuario usuario = this.usuarioRepository.getById(idUsuario);
-            if(usuario == null) throw new IllegalArgumentException("Usuario no encontrado");
+            if(usuario == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Usuario inexistente con el id: " + idUsuario
+                );
+            }
             if(usuario.getRol().equals(Rol.VISUALIZADOR)) {
                 usuario.creoHecho();
                 this.usuarioRepository.save(usuario);
@@ -146,12 +160,18 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     public Mono<SolicitudCambioOutputDTO> update(Long idHecho, SolicitudCambioInputDTO solicitudInput, Long idUsuario) {
         Usuario usuario = this.usuarioRepository.getById(idUsuario);
         if(usuario == null || usuario.getRol() != Rol.CONTRIBUYENTE) {
-            throw new IllegalArgumentException("Usuario no encontrado o no autorizado");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Usuario no encontrado"
+            );
         }
         
         HechoDinamica hecho = this.hechosRepository.getById(idHecho);
         if(hecho == null) {
-            throw new IllegalArgumentException("Hecho no encontrado");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Hecho no encontrado"
+            );
         }
 
         SolicitudCambio solicitud = new SolicitudCambio.Builder(
@@ -215,7 +235,12 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     @Override
     public Mono<Boolean> manejarSolicitudCambio(Long idSolicitud, boolean aceptado) {
         SolicitudCambio solicitud = this.solicitudCambioRepository.getById(idSolicitud);
-        if(solicitud == null) throw new IllegalArgumentException("Solicitud no encontrada");
+        if(solicitud == null)  {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Solicitud no encontrada"
+            );
+        }
 
         if(aceptado) {
             this.solicitudCambioRepository.deleteById(idSolicitud);

@@ -5,8 +5,8 @@ import lombok.Data;
 
 @Data
 public class CiudadInputDTO {
-    @NotBlank
+    @NotBlank(message = "El nombre de la ciudad no puede estar vacio")
     private String nombre;
-    @NotBlank
+    @NotBlank(message = "El pais no puede estar vacio")
     private String paisOrigen;
 }

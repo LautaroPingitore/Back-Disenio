@@ -20,7 +20,7 @@ public class DinamicaLoginController {
 
     @GetMapping("/health")
     public String health() {
-        return "Coleccion Controller is up and running!";
+        return "Usuario Controller is up and running!";
     }
 
     @PostMapping
