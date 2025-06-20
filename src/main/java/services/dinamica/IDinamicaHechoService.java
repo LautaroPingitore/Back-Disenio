@@ -13,4 +13,5 @@ public interface IDinamicaHechoService {
     public Mono<SolicitudCambioOutputDTO> update(Long idHecho, SolicitudCambioInputDTO solicitudCambioInputDTO, Long idUsuario);
     public Mono<Boolean> manejarSolicitudCambio(Long idSolicitu, boolean aceptado);
     public Mono<Void> verificacionDiariaHechos();
+    public Mono<DinamicaHechoOutputDTO> manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptado);
 }

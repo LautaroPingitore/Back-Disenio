@@ -86,4 +86,15 @@ public class ColeccionController {
         return this.coleccionService.getAllHechosColeccion(idColeccion, paginacion, filtro);
     }
 
+    // Para tests
+    @GetMapping("/hechosTotales")
+    public Mono<PageOutputDTO> getHechosTotales(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer limit
+    ) {
+        PageInputDTO paginacion = new PageInputDTO(page, limit);
+
+        return this.coleccionService.getHechosTotales(paginacion);
+    }
+
 }

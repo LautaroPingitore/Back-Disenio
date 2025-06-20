@@ -257,6 +257,8 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         }
     }
 
+
+
     @Override
     // TODO agregar fecha de verificacion en un properties, no harcodeado
     public Mono<Void> verificacionDiariaHechos() {
@@ -273,5 +275,56 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                     return Mono.empty();
                 })
                 .then();
+    }
+
+    @Override
+    public Mono<DinamicaHechoOutputDTO> manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptado) {
+        var admin = this.usuarioRepository.getById(idAdmin);
+        if(admin == null || !admin.getRol().equals(Rol.ADMINISTRADOR)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Administrador no existente"
+            );
+        }
+
+        var solicitud = this.solicitudCambioRepository.getById(idSolicitud);
+        if(solicitud == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Solicitud no existente"
+            );
+        }
+        if(solicitud.getResuelta()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Solicitud ya resuelta"
+            );
+        }
+
+        var hechoAModificar = this.hechosRepository.getById(solicitud.getIdHecho());
+        if(hechoAModificar == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "El hecho se encuentra eliminado"
+            );
+            // TODO: Funcion en el repo de solicitud para eliminar las solicitudes en base a un idHecho
+        }
+
+        var nuevoHecho = hechoAModificar.actualizarHecho(solicitud);
+        this.hechosRepository.save(nuevoHecho);
+
+        HechoAgregacion hechoAgregacion = this.agregacionHechosRepository.getByOrigen(
+                CargaOrigen.DINAMICA,
+                nuevoHecho.getId()
+        );
+        this.agregacionHechosRepository.update(
+                HechoAgregacion.fromDinamica(nuevoHecho),
+                hechoAgregacion.getId(),
+                CargaOrigen.DINAMICA
+        );
+        solicitud.setResuelta(true);
+        this.solicitudCambioRepository.save(solicitud);
+
+        return Mono.just(DinamicaHechoOutputDTO.toOutputDTO(nuevoHecho));
     }
 }

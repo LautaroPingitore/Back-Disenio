@@ -19,11 +19,25 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public Map<String, String> handleValidationExceptions(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();
-        ex.getBindingResult().getAllErrors().forEach(error -> {
-            String fieldName = ((FieldError) error).getField();
+
+        // Procesa errores de campos (atributos específicos)
+        ex.getBindingResult().getFieldErrors().forEach(error -> {
+            String fieldName = error.getField();
             String errorMessage = error.getDefaultMessage();
             errors.put(fieldName, errorMessage);
         });
+
+        // Procesa errores globales (a nivel de clase)
+        ex.getBindingResult().getGlobalErrors().forEach(error -> {
+            String globalErrorKey = "global";
+            String errorMessage = error.getDefaultMessage();
+            // Si ya existe un error global, concatena los mensajes
+            if (errors.containsKey(globalErrorKey)) {
+                errorMessage = errors.get(globalErrorKey) + ", " + errorMessage;
+            }
+            errors.put(globalErrorKey, errorMessage);
+        });
+
         return errors;
     }
 
@@ -34,4 +48,6 @@ public class GlobalExceptionHandler {
         response.put("message", ex.getReason());
         return new ResponseEntity<>(response, ex.getStatusCode());
     }
+
+
 }

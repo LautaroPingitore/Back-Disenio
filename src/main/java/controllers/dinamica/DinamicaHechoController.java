@@ -42,12 +42,21 @@ public class DinamicaHechoController {
         return this.hechoService.create(hechoInputDTO, id);
     }
 
-    @PutMapping("/{id}/{idHecho}")
+    @PutMapping("/{idUsuario}/{idHecho}")
     public Mono<SolicitudCambioOutputDTO> updateHecho(
-            @PathVariable Long id,
+            @PathVariable Long idUsuario,
             @PathVariable Long idHecho,
             @RequestBody SolicitudCambioInputDTO solicitudCambioInputDTO
     ) {
-        return this.hechoService.update(idHecho, solicitudCambioInputDTO, id);
+        return this.hechoService.update(idHecho, solicitudCambioInputDTO, idUsuario);
+    }
+
+    @PutMapping("/{idAdmin}/{idSolicitud}/{aceptada}")
+    public Mono<DinamicaHechoOutputDTO> manejarSolicitud(
+            @PathVariable Long idAdmin,
+            @PathVariable Long idSolicitud,
+            @PathVariable Boolean aceptada
+    ) {
+        return this.hechoService.manejarSolicitud(idAdmin, idSolicitud, aceptada);
     }
 }

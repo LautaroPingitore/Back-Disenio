@@ -13,6 +13,7 @@ import java.util.List;
 @Data
 public class HechoAgregacion {
     private Long id;
+    private Long idFuente;
     private String titulo;
     private String descripcion;
     private Categoria categoria;
@@ -34,6 +35,7 @@ public class HechoAgregacion {
 
     public static HechoAgregacion fromDinamica(HechoDinamica hecho) {
         return new Builder(
+                hecho.getId(),
                 hecho.getTitulo(),
                 hecho.getDescripcion(),
                 hecho.getCategoria(),
@@ -50,6 +52,7 @@ public class HechoAgregacion {
 
     public static HechoAgregacion fromEstatica(HechoEstatica hecho) {
         return new Builder(
+                hecho.getId(),
                 hecho.getTitulo(),
                 hecho.getDescripcion(),
                 hecho.getCategoria(),
@@ -64,6 +67,7 @@ public class HechoAgregacion {
 
     public static HechoAgregacion fromProxy(HechoProxy hecho) {
         return new Builder(
+                hecho.getId(),
                 hecho.getTitulo(),
                 hecho.getDescripcion(),
                 hecho.getCategoria(),
@@ -77,6 +81,7 @@ public class HechoAgregacion {
     }
 
     private HechoAgregacion(Builder builder) {
+        this.idFuente = builder.idFuente;
         this.titulo = builder.titulo;
         this.descripcion = builder.descripcion;
         this.categoria = builder.categoria;
@@ -94,6 +99,7 @@ public class HechoAgregacion {
 
     private static class Builder {
         // Obligatorios
+        private Long idFuente;
         private String titulo;
         private String descripcion;
         private Categoria categoria;
@@ -110,7 +116,8 @@ public class HechoAgregacion {
         private List<Etiqueta> etiquetas;
         private List<Multimedia> multimedia;
 
-        public Builder(String titulo, String descripcion, Categoria categoria, Date fechaAcontecimiento, Date fechaCarga, TipoHecho tipoHecho, CargaOrigen cargaOrigen) {
+        public Builder(Long idFuente, String titulo, String descripcion, Categoria categoria, Date fechaAcontecimiento, Date fechaCarga, TipoHecho tipoHecho, CargaOrigen cargaOrigen) {
+            this.idFuente = idFuente;
             this.titulo = titulo;
             this.descripcion = descripcion;
             this.categoria = categoria;

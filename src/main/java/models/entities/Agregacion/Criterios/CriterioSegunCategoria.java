@@ -1,7 +1,9 @@
 package models.entities.Agregacion.Criterios;
+import lombok.Data;
 import models.entities.Agregacion.HechoAgregacion;
 import models.entities.Commons.Categoria;
 
+@Data
 public class CriterioSegunCategoria implements CriterioDePertenencia {
 
     private Categoria categoria;

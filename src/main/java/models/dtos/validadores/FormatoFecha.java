@@ -10,7 +10,7 @@ import java.lang.annotation.*;
 @Target({ ElementType.FIELD, ElementType.PARAMETER })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface FormatoFecha {
-    String message() default "La fecha debe tener el formato dd/MM/yyyy";
+    String message() default "La fecha debe tener el formato DD/MM/YYYY";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }

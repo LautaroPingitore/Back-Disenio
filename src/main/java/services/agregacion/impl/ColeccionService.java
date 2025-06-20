@@ -29,6 +29,7 @@ import reactor.core.publisher.Mono;
 import services.agregacion.IColeccionService;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import org.slf4j.Logger;
@@ -192,38 +193,51 @@ public class ColeccionService implements IColeccionService {
                 .then();
     }
 
-
     private void asignarCriteriosPertenenciaDTO(Coleccion coleccion, CriterioPertenenciaInputDTO c) {
-        if(c.getIdCategorias() != null && !c.getIdCategorias().isEmpty()) {
-            c.getIdCategorias().forEach(id -> {
-                var categoria = this.categoriaRepository.getById(id);
-                if (categoria != null) {
-                    CriterioSegunCategoria criterio = new CriterioSegunCategoria(categoria);
-                    coleccion.agregarCriterio(criterio);
-                } else {
-                    Mono.error(new IllegalArgumentException("Criterio " + id + " no existente"));
+        if(c.getCategorias() != null && !c.getCategorias().isEmpty()) {
+            c.getCategorias().forEach(nombre -> {
+                var categoria = this.categoriaRepository.getByName(nombre);
+                if (categoria == null) {
+                    categoria = this.categoriaRepository.save(new Categoria(nombre));
                 }
+                CriterioSegunCategoria criterio = new CriterioSegunCategoria(categoria);
+                coleccion.agregarCriterio(criterio);
             });
         }
 
-        if(c.getIdPaises() != null && !c.getIdPaises().isEmpty()) {
-            c.getIdPaises().forEach(id -> {
-                var pais = this.paisRepository.getById(id);
-                if (pais != null) {
-                    CriterioSegunLugar criterio = new CriterioSegunLugar(pais);
-                    coleccion.agregarCriterio(criterio);
-                } else {
-                    Mono.error(new IllegalArgumentException("Pais " + id + " no existente"));
+        if(c.getPaises() != null && !c.getPaises().isEmpty()) {
+            c.getPaises().forEach(nombre -> {
+                var pais = this.paisRepository.getByName(nombre);
+                if (pais == null) {
+                    pais = this.paisRepository.save(new Pais(nombre));
                 }
+                CriterioSegunLugar criterio = new CriterioSegunLugar(pais);
+                coleccion.agregarCriterio(criterio);
             });
         }
 
-        if(c.getFechas() != null && (c.getFechas().getFechaInicio() != null || c.getFechas().getFechaFin() != null)) {
-            var fecha = c.getFechas();
-            Date fechaInicio = ParseFecha.parseFecha(fecha.getFechaInicio());
-            Date fechaFin = ParseFecha.parseFecha(fecha.getFechaFin());
-            CriterioSegunFecha criterio = new CriterioSegunFecha(fechaInicio, fechaFin);
-            coleccion.agregarCriterio(criterio);
+        if(c.getFechas() != null && !c.getFechas().isEmpty()) {
+            c.getFechas().forEach(rango -> {
+                Date fechaInicio = ParseFecha.parseFecha(rango.getFechaInicio());
+                Date fechaFin = ParseFecha.parseFecha(rango.getFechaFin());
+                CriterioSegunFecha criterio = new CriterioSegunFecha(fechaInicio, fechaFin);
+                coleccion.agregarCriterio(criterio);
+            });
         }
+    }
+
+
+    // Para tests
+    @Override
+    public Mono<PageOutputDTO> getHechosTotales(PageInputDTO paginacion) {
+        var data = this.hechosRepository.getAllByPage(paginacion, null);
+        PageOutputDTO pag = new PageOutputDTO(
+                paginacion.getPage(),
+                paginacion.getLimit(),
+                this.hechosRepository.countAll(),
+                new ArrayList<>(data)
+        );
+
+        return Mono.just(pag);
     }
 }

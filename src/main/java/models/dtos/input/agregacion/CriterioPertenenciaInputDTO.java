@@ -10,8 +10,8 @@ import java.util.List;
 @Data
 @AlMenosUnAtributo
 public class CriterioPertenenciaInputDTO {
-    private List<Long> idCategorias;
+    private List<String> categorias;
     @Valid
-    private RangoFechasDTO fechas;
-    private List<Long> idPaises;
+    private List<RangoFechasDTO> fechas;
+    private List<String> paises;
 }

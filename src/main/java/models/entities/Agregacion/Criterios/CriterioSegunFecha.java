@@ -1,10 +1,10 @@
 package models.entities.Agregacion.Criterios;
 
+import lombok.Data;
 import models.entities.Agregacion.HechoAgregacion;
-import lombok.Setter;
 import java.util.Date;
 
-@Setter
+@Data
 public class CriterioSegunFecha implements CriterioDePertenencia {
 
     private Date fechaInicio;

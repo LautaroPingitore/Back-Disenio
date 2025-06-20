@@ -31,15 +31,23 @@ public class SolicitudCambioOutputDTO {
         dto.setIdHecho(solicitud.getIdHecho());
         dto.setTitulo(solicitud.getTitulo());
         dto.setDescripcion(solicitud.getDescripcion());
-        dto.setCategoria(solicitud.getCategoria().getNombre());
-        dto.setCiudad(CiudadOutputDTO.toOutputDTO(solicitud.getCiudad()));
+        if(solicitud.getCategoria() != null) {
+            dto.setCategoria(solicitud.getCategoria().getNombre());
+        }
+        if(solicitud.getCiudad() != null) {
+            dto.setCiudad(CiudadOutputDTO.toOutputDTO(solicitud.getCiudad()));
+        }
         dto.setFechaAcontecimiento(solicitud.getFechaAcontecimiento());
-        dto.setEtiquetas(solicitud.getEtiquetas().stream()
-                .map(Etiqueta::getNombre)
-                .collect(Collectors.toList()));
-        dto.setMultimedia(solicitud.getMultimedia().stream()
-                .map(MultimediaDTO::toOutputDTO)
-                .collect(Collectors.toList()));
+        if(solicitud.getEtiquetas() != null && !solicitud.getEtiquetas().isEmpty()) {
+            dto.setEtiquetas(solicitud.getEtiquetas().stream()
+                    .map(Etiqueta::getNombre)
+                    .collect(Collectors.toList()));
+        }
+        if(solicitud.getMultimedia() != null && !solicitud.getMultimedia().isEmpty()) {
+            dto.setMultimedia(solicitud.getMultimedia().stream()
+                    .map(MultimediaDTO::toOutputDTO)
+                    .collect(Collectors.toList()));
+        }
 
         dto.setResuelta(solicitud.getResuelta());
         return dto;

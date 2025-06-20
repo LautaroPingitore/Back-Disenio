@@ -21,4 +21,7 @@ public interface IColeccionService {
     public List<HechoAgregacion> getHechosFiltered(PageInputDTO page, List<HechoAgregacion> hechos, FiltroHecho filtro);
 
     public Mono<Void> refactorizarHechosColeccion();
+
+    // Para tests
+    public Mono<PageOutputDTO> getHechosTotales(PageInputDTO paginacion);
 }
