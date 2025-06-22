@@ -11,7 +11,6 @@ import java.util.Date;
 import java.util.List;
 
 @Data
-@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class DinamicaHechoOutputDTO {
     private Long id;
     private String titulo;

@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.dinamica.IDinamicaHechoService;
 
+import java.util.List;
+
 @Profile("Dinamica")
 @RestController
 @RequestMapping("/din/hechos")
@@ -58,5 +60,13 @@ public class DinamicaHechoController {
             @PathVariable Boolean aceptada
     ) {
         return this.hechoService.manejarSolicitud(idAdmin, idSolicitud, aceptada);
+    }
+
+    // Para tests
+    @PostMapping("/import")
+    public Mono<String> crearMuchosHechos(
+            @Valid @RequestBody List<DinamicaHechoInputDTO> hechosInputDTO
+    ) {
+        return this.hechoService.importarVariosHechos(hechosInputDTO);
     }
 }

@@ -6,7 +6,6 @@ import models.entities.Dinamica.Rol;
 import models.entities.Dinamica.Usuario;
 
 @Data
-@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class UsuarioOutputDTO {
     private Long id;
     private String nombre;

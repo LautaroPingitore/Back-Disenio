@@ -252,7 +252,10 @@ package "Servicio de Agregacion" {
         - CargaOrigen cargaOrigen
         - Boolean estaDisponible
         - Boolean estaEnColeccion
+        - List<String> coleccionesEnLasQueEsta
 
+        + void agregarColeccion(String)
+        + void eliminarColeccion(String)
         + void eliminarHecho()
         + HechoAgregacion fromDinamica(HechoDinamica)
         + HechoAgregacion fromEstatica(HechoEstatica)

@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Data
-@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class CriterioPertenenciaOutputDTO {
     private List<String> categorias;
     private List<RangoFechasDTO> fechas;

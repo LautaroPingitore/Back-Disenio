@@ -7,10 +7,13 @@ import lombok.Data;
 
 @Data
 public class ColeccionInputDTO {
-    @NotBlank
+    @NotBlank(message = "El titulo no debe ser nulo")
     private String titulo;
-    @NotBlank
+
+    @NotBlank(message = "La descripcion no debe ser nula")
     private String descripcion;
-    @Valid @NotNull
+
+    @Valid
+    @NotNull(message = "El criterio no debe ser nulo")
     private CriterioPertenenciaInputDTO criterios;
 }

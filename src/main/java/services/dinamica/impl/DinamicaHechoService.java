@@ -38,6 +38,7 @@ import java.time.temporal.ChronoUnit;
 import java.time.temporal.Temporal;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 @Profile("Dinamica")
 @Service
@@ -326,5 +327,15 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         this.solicitudCambioRepository.save(solicitud);
 
         return Mono.just(DinamicaHechoOutputDTO.toOutputDTO(nuevoHecho));
+    }
+
+    // Para tests
+    @Override
+    public Mono<String> importarVariosHechos(List<DinamicaHechoInputDTO> hechosInputDTOS) {
+        hechosInputDTOS.forEach(h -> {
+            this.create(h, null);
+        });
+
+        return Mono.just("Se importaron correctamente los hechos");
     }
 }

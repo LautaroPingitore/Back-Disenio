@@ -1,5 +1,6 @@
 package controllers.agregacion;
 
+import jakarta.validation.Valid;
 import models.dtos.input.agregacion.ColeccionInputDTO;
 import models.dtos.output.agregacion.ColeccionOutputDTO;
 import org.springframework.context.annotation.Profile;
@@ -32,7 +33,7 @@ public class ColeccionController {
 
     @PostMapping("/new")
     public Mono<ColeccionOutputDTO> craeteColeccion(
-            @RequestBody ColeccionInputDTO coleccionInputDTO
+            @Valid @RequestBody ColeccionInputDTO coleccionInputDTO
     ) {
         return this.coleccionService.create(coleccionInputDTO);
     }

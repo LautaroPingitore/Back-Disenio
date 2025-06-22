@@ -10,7 +10,6 @@ import models.entities.Agregacion.SolicitudEliminacion;
 
 
 @Data
-@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class SolicitudOutputDTO {
     private Long id;
     private String justificacion;

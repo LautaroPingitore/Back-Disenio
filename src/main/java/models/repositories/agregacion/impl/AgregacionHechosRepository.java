@@ -88,7 +88,7 @@ public class AgregacionHechosRepository implements IAgregacionHechoRepository {
     @Override
     public List<HechoAgregacion> getHechosSinColeccion() {
         return hechos.values().stream()
-                .filter(hecho -> !hecho.getEstaEnColeccion())
+                .filter(hecho -> hecho.getColeccionesEnLasQueEsta().isEmpty())
                 .collect(Collectors.toList());
     }
 

@@ -8,7 +8,7 @@ import models.dtos.validadores.AlMenosUnAtributo;
 import java.util.List;
 
 @Data
-@AlMenosUnAtributo
+@AlMenosUnAtributo(campos = {"categorias", "fechas", "paises"})
 public class CriterioPertenenciaInputDTO {
     private List<String> categorias;
     @Valid

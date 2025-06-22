@@ -9,11 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Data
-@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class ColeccionOutputDTO {
+    private String idColeccion;
     private String titulo;
     private String descripcion;
-    private String idColeccion;
     private List<HechoAgregacionOutputDTO> hechos;
 
     public static ColeccionOutputDTO toOutputDTO(Coleccion coleccion) {

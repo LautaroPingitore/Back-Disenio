@@ -3,15 +3,17 @@ package models.dtos.validadores;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import java.lang.reflect.Field;
-import java.util.Collection;
+import java.util.*;
 
 public class AlMenosUnCampoNoNuloValidator implements ConstraintValidator<AlMenosUnAtributo, Object> {
 
-    private String[] campos;
+    private List<String> campos;
+    private String mensajeError;
 
     @Override
     public void initialize(AlMenosUnAtributo constraintAnnotation) {
-        this.campos = constraintAnnotation.campos();
+        this.campos = Arrays.asList(constraintAnnotation.campos());
+        this.mensajeError = constraintAnnotation.message();
     }
 
     @Override
@@ -20,12 +22,12 @@ public class AlMenosUnCampoNoNuloValidator implements ConstraintValidator<AlMeno
             return false;
         }
 
-        // Si no se especificaron campos, validar todos
-        if (campos == null || campos.length == 0) {
-            return validarTodosCampos(objeto);
+        // Si no hay campos específicos definidos, validar TODOS los campos del objeto
+        if (campos.isEmpty()) {
+            campos = obtenerTodosLosCampos(objeto);
         }
 
-        // Validar solo los campos especificados
+        // Verificar cada campo
         for (String campoNombre : campos) {
             try {
                 Field campo = objeto.getClass().getDeclaredField(campoNombre);
@@ -35,43 +37,51 @@ public class AlMenosUnCampoNoNuloValidator implements ConstraintValidator<AlMeno
                 if (esValido(valor)) {
                     return true;
                 }
+            } catch (NoSuchFieldException e) {
+                // Campo no existe, lo ignoramos
+                continue;
             } catch (Exception e) {
-                // Campo no encontrado, ignorar
+                // Otros errores de reflexión
+                throw new RuntimeException("Error al validar campo " + campoNombre, e);
             }
         }
 
+        // Si llegamos aquí, ningún campo es válido
+        personalizarMensajeError(context);
         return false;
     }
 
-    private boolean validarTodosCampos(Object objeto) {
+    private List<String> obtenerTodosLosCampos(Object objeto) {
+        List<String> todosLosCampos = new ArrayList<>();
         for (Field campo : objeto.getClass().getDeclaredFields()) {
-            try {
-                campo.setAccessible(true);
-                Object valor = campo.get(objeto);
-
-                if (esValido(valor)) {
-                    return true;
-                }
-            } catch (IllegalAccessException e) {
-                // Ignorar campo inaccesible
-            }
+            todosLosCampos.add(campo.getName());
         }
-        return false;
+        return todosLosCampos;
     }
 
     private boolean esValido(Object valor) {
         if (valor == null) {
             return false;
         }
-
         if (valor instanceof Collection) {
             return !((Collection<?>) valor).isEmpty();
         }
-
         if (valor instanceof String) {
-            return !((String) valor).isEmpty();
+            return !((String) valor).trim().isEmpty();
         }
-
+        if (valor.getClass().isArray()) {
+            return ((Object[]) valor).length > 0;
+        }
         return true;
+    }
+
+    private void personalizarMensajeError(ConstraintValidatorContext context) {
+        context.disableDefaultConstraintViolation();
+        String mensaje = (mensajeError != null && !mensajeError.isEmpty())
+                ? mensajeError
+                : "Debe proporcionar al menos uno de los siguientes campos: " + String.join(", ", campos);
+
+        context.buildConstraintViolationWithTemplate(mensaje)
+                .addConstraintViolation();
     }
 }

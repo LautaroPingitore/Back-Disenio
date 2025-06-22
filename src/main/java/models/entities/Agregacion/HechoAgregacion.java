@@ -7,6 +7,7 @@ import models.entities.Estatica.HechoEstatica;
 import models.entities.Hecho;
 import models.entities.Proxy.HechoProxy;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -27,8 +28,14 @@ public class HechoAgregacion {
     private CargaOrigen cargaOrigen;
 
     private Boolean estaDisponible = true;
-    private Boolean estaEnColeccion = false;
+    private List<String> coleccionesEnLasQueEsta = new ArrayList<>();
 
+    public void agregarColeccion(String id) {
+        if(id != null && !id.trim().isEmpty()) {
+            this.coleccionesEnLasQueEsta.add(id);
+        }
+    }
+    public void eliminarColeccion(String id) { this.coleccionesEnLasQueEsta.remove(id); }
     public void eliminarHecho() {
         this.estaDisponible = false;
     }

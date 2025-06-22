@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Data
-@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class SolicitudCambioOutputDTO {
     private Long id;
     private Long idHecho;
