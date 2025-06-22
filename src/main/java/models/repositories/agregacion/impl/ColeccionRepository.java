@@ -42,7 +42,7 @@ public class ColeccionRepository implements IColeccionRepository {
 
     public Coleccion getByTitulo(String titulo) {
         String id = this.coleccionToId.get(titulo);
-        return this.colecciones.get(id);
+        return this.getById(id);
     }
 
     @Override
@@ -61,7 +61,10 @@ public class ColeccionRepository implements IColeccionRepository {
 
     @Override
     public Coleccion getById(String id) {
-        return this.colecciones.get(id).getEliminado() ? null : this.colecciones.get(id);
+        var coleccion = this.colecciones.get(id);
+        if(coleccion == null || coleccion.getEliminado()) return null;
+
+        return coleccion;
     }
 
     @Override

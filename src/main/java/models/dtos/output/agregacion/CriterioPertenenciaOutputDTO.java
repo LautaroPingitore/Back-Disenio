@@ -15,29 +15,26 @@ import java.util.List;
 
 @Data
 public class CriterioPertenenciaOutputDTO {
-    private List<String> categorias;
-    private List<RangoFechasDTO> fechas;
-    private List<String> paises;
+    private String categoria;
+    private RangoFechasDTO fecha;
+    private String pais;
 
     public static CriterioPertenenciaOutputDTO toOutputDTO(Coleccion coleccion) {
         CriterioPertenenciaOutputDTO dto = new CriterioPertenenciaOutputDTO();
 
-        dto.setCategorias(new ArrayList<>());
-        dto.setPaises(new ArrayList<>());
-
         for(CriterioDePertenencia criterio : coleccion.getCriterios()) {
             if(criterio instanceof CriterioSegunCategoria) {
-                dto.getCategorias().add(((CriterioSegunCategoria)criterio).getCategoria().getNombre());
+                dto.setCategoria(((CriterioSegunCategoria) criterio).getCategoria().getNombre());
             }
             if(criterio instanceof CriterioSegunFecha) {
                 SimpleDateFormat formateador = new SimpleDateFormat("dd/MM/yyyy");
                 RangoFechasDTO rango = new RangoFechasDTO();
                 rango.setFechaInicio(formateador.format(((CriterioSegunFecha)criterio).getFechaInicio()));
                 rango.setFechaFin(formateador.format(((CriterioSegunFecha)criterio).getFechaFin()));
-                dto.getFechas().add(rango);
+                dto.setFecha(rango);
             }
             if(criterio instanceof CriterioSegunLugar) {
-                dto.getPaises().add(((CriterioSegunLugar)criterio).getPais().getNombre());
+                dto.setPais(((CriterioSegunLugar)criterio).getPais().getNombre());
             }
         }
 

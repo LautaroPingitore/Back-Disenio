@@ -13,6 +13,7 @@ public class ColeccionOutputDTO {
     private String idColeccion;
     private String titulo;
     private String descripcion;
+    private CriterioPertenenciaOutputDTO criterios;
     private List<HechoAgregacionOutputDTO> hechos;
 
     public static ColeccionOutputDTO toOutputDTO(Coleccion coleccion) {
@@ -21,6 +22,8 @@ public class ColeccionOutputDTO {
         coleccionOutputDTO.setIdColeccion(coleccion.getId());
         coleccionOutputDTO.setTitulo(coleccion.getTitulo());
         coleccionOutputDTO.setDescripcion(coleccion.getDescripcion());
+
+        coleccionOutputDTO.setCriterios(CriterioPertenenciaOutputDTO.toOutputDTO(coleccion));
 
         coleccionOutputDTO.setHechos(new ArrayList<>());
         coleccion.getHechos().forEach(hecho -> {

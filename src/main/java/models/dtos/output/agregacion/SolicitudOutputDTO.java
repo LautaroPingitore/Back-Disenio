@@ -8,6 +8,8 @@ import models.entities.Agregacion.EstadoSolicitud;
 import lombok.Data;
 import models.entities.Agregacion.SolicitudEliminacion;
 
+import java.util.Date;
+
 
 @Data
 public class SolicitudOutputDTO {
@@ -15,8 +17,8 @@ public class SolicitudOutputDTO {
     private String justificacion;
     private HechoAgregacionOutputDTO hecho;
     private EstadoSolicitud estado;
-   // private String fechaCreacion;
-    //private String fechaResolucion;
+    private Date fechaCreacion;
+    private Date fechaResolucion;
 
 
     public static SolicitudOutputDTO toOutputDTOSolicitud(SolicitudEliminacion solicitud) {
@@ -27,6 +29,11 @@ public class SolicitudOutputDTO {
 
         HechoAgregacionOutputDTO hechoOutputDTO = HechoAgregacionOutputDTO.toOutputDTO(solicitud.getHecho());
         solicitudOutputDTO.setHecho(hechoOutputDTO);
+
+        solicitudOutputDTO.setFechaCreacion(solicitudOutputDTO.getFechaCreacion());
+        if(solicitud.getFechaResolucion() != null) {
+            solicitudOutputDTO.setFechaResolucion(solicitud.getFechaResolucion());
+        }
         return solicitudOutputDTO;
 
     }

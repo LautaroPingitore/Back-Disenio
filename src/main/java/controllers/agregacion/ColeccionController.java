@@ -2,6 +2,7 @@ package controllers.agregacion;
 
 import jakarta.validation.Valid;
 import models.dtos.input.agregacion.ColeccionInputDTO;
+import models.dtos.input.agregacion.UpdateColeccionInputDTO;
 import models.dtos.output.agregacion.ColeccionOutputDTO;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,8 +29,6 @@ public class ColeccionController {
     public String health() {
         return "Coleccion Controller is up and running!";
     }
-
-    // Operaciones CRUD de Colecciones
 
     @PostMapping("/new")
     public Mono<ColeccionOutputDTO> craeteColeccion(
@@ -58,7 +57,7 @@ public class ColeccionController {
     @PutMapping("/{idColeccion}")
     public Mono<ColeccionOutputDTO> updateColeccion(
             @PathVariable String idColeccion,
-            @RequestBody ColeccionInputDTO coleccionInputDTO
+            @Valid @RequestBody UpdateColeccionInputDTO coleccionInputDTO
     ) {
         return this.coleccionService.update(idColeccion, coleccionInputDTO);
     }
@@ -75,14 +74,14 @@ public class ColeccionController {
             @PathVariable String idColeccion,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit,
-            @RequestParam(required = false) Long idCategoria,
+            @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String fechaInicio,
             @RequestParam(required = false) String fechaFin,
-            @RequestParam(required = false) Long idPais,
+            @RequestParam(required = false) String pais,
             @RequestParam(required = false) String cargaOrigen
     ) {
         PageInputDTO paginacion = new PageInputDTO(page, limit);
-        FiltroInputDTO filtro = new FiltroInputDTO(idCategoria, fechaInicio, fechaFin, idPais, cargaOrigen);
+        FiltroInputDTO filtro = new FiltroInputDTO(categoria, fechaInicio, fechaFin, pais, cargaOrigen);
 
         return this.coleccionService.getAllHechosColeccion(idColeccion, paginacion, filtro);
     }

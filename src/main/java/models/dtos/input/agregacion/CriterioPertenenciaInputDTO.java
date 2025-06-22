@@ -5,13 +5,11 @@ import lombok.Data;
 import models.dtos.RangoFechasDTO;
 import models.dtos.validadores.AlMenosUnAtributo;
 
-import java.util.List;
-
 @Data
-@AlMenosUnAtributo(campos = {"categorias", "fechas", "paises"})
+@AlMenosUnAtributo(campos = {"categoria", "fecha", "pais"})
 public class CriterioPertenenciaInputDTO {
-    private List<String> categorias;
+    private String categoria;
     @Valid
-    private List<RangoFechasDTO> fechas;
-    private List<String> paises;
+    private RangoFechasDTO fecha;
+    private String pais;
 }

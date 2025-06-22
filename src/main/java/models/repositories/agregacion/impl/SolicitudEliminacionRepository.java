@@ -1,6 +1,7 @@
 package models.repositories.agregacion.impl;
 
 import models.dtos.input.PageInputDTO;
+import models.entities.Agregacion.EstadoSolicitud;
 import models.repositories.agregacion.ISolicitudEliminacioRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
@@ -16,32 +17,27 @@ import java.util.concurrent.atomic.AtomicLong;
 @Repository
 public class SolicitudEliminacionRepository implements ISolicitudEliminacioRepository {
     private final Map<Long, SolicitudEliminacion> solicitudes = new HashMap<>();
+    private final Map<Long, List<SolicitudEliminacion>> hechoToSolicitudes = new HashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);
 
     @Override
     public SolicitudEliminacion save(SolicitudEliminacion solicitud) {
-        if(solicitud.getId() == null) {
-            Long id = idGenerator.getAndIncrement();
+        Long id = solicitud.getId();
+
+        if(id == null) {
+            id = idGenerator.getAndIncrement();
             solicitud.setId(id);
-            this.solicitudes.put(id, solicitud);
         } else {
-            this.solicitudes.put(solicitud.getId(), solicitud);
+            List<SolicitudEliminacion> listaVieja = this.hechoToSolicitudes.get(solicitud.getHecho().getId());
+            listaVieja.removeIf(s -> s.getId().equals(solicitud.getId()));
         }
+
+        this.solicitudes.put(id, solicitud);
+        this.hechoToSolicitudes
+                .computeIfAbsent(id, k -> new ArrayList<>())
+                .add(solicitud);
+
         return solicitud;
-    }
-
-    @Override
-    public Boolean deleteBySolicitud(SolicitudEliminacion solicitud) {
-        if(solicitud.getId() == null) return false;
-        if(this.solicitudes.get(solicitud.getId()) == null) return false;
-
-        this.solicitudes.remove(solicitud.getId());
-        return true;
-    }
-
-    @Override
-    public List<SolicitudEliminacion> getAll() {
-        return new ArrayList<>(this.solicitudes.values());
     }
 
     @Override
@@ -56,6 +52,21 @@ public class SolicitudEliminacionRepository implements ISolicitudEliminacioRepos
     @Override
     public SolicitudEliminacion getById(Long id) {
         return this.solicitudes.get(id);
+    }
+
+    @Override
+    public List<SolicitudEliminacion> getByIdHecho(PageInputDTO paginacion, Long id) {
+        List<SolicitudEliminacion> lista = this.hechoToSolicitudes.getOrDefault(id, new ArrayList<>());
+
+        int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
+        int endIndex = Math.min(starIndex + paginacion.getLimit(), this.countAll());
+
+        return lista.subList(starIndex, endIndex);
+    }
+
+    @Override
+    public List<SolicitudEliminacion> getAllByIdHecho(Long id) {
+        return this.hechoToSolicitudes.getOrDefault(id, new ArrayList<>());
     }
 
     @Override

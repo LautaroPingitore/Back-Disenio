@@ -3,6 +3,8 @@ package models.entities.Agregacion;
 import lombok.Data;
 import models.entities.Hecho;
 
+import java.util.Date;
+
 @Data
 public class SolicitudEliminacion {
     private Long id;
@@ -10,12 +12,14 @@ public class SolicitudEliminacion {
     private HechoAgregacion hecho;
     private String justificacion;
     private EstadoSolicitud estado;
+    private Date fechaCreacion;
+    private Date fechaResolucion;
 
     private SolicitudEliminacion(Builder builder) {
         this.hecho = builder.hecho;
         this.justificacion = builder.justificacion;
         this.estado = EstadoSolicitud.PENDIENTE;
-
+        this.fechaCreacion = new Date();
     }
 
     public void manejarSolicitud(Boolean seElimina) {

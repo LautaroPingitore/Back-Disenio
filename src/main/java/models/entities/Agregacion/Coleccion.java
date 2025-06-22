@@ -34,10 +34,14 @@ public class Coleccion {
     }
 
     public void agregarHecho(HechoAgregacion hecho) {
-        if(hecho.getEstaDisponible()) {
+        if (hechos == null) {
+            hechos = new ArrayList<>();
+        }
+
+        if (hecho.getEstaDisponible()) {
             hechos.add(hecho);
         } else {
-            throw new IllegalArgumentException("El hecho no se puede agregar ya que no esta disponible");
+            throw new IllegalArgumentException("El hecho no se puede agregar ya que no está disponible");
         }
     }
 
@@ -56,7 +60,7 @@ public class Coleccion {
     }
 
     public void refactorizarHechosQueCumplenCriterios() {
-        this.hechos = this.hechosQueCumplenCriterios();
+        this.hechos = new ArrayList<>(this.hechosQueCumplenCriterios());
     }
 
     private Coleccion(Builder builder) {

@@ -314,6 +314,8 @@ package "Servicio de Agregacion" {
         - String justificacion
         - EstadoSolicitud estado
         - HechoAgregacion hecho
+        - Date fechaCreacion
+        - Date fechaResolucion
 
         + void cambiarEstado(EstadoSolicitud)
         + SolicitudEliminacion crearSolicitud(HechoAgregacion, String)
@@ -324,6 +326,7 @@ package "Servicio de Agregacion" {
         PENDIENTE
         ACEPTADA
         RECHAZADA
+        TERMINADA
     }
 
     class Coleccion {

@@ -4,6 +4,7 @@ import models.dtos.input.agregacion.ColeccionInputDTO;
 import models.dtos.input.agregacion.CriterioPertenenciaInputDTO;
 import models.dtos.input.agregacion.FiltroInputDTO;
 import models.dtos.input.PageInputDTO;
+import models.dtos.input.agregacion.UpdateColeccionInputDTO;
 import models.dtos.output.agregacion.ColeccionOutputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.agregacion.HechoAgregacionOutputDTO;
@@ -61,6 +62,13 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public Mono<ColeccionOutputDTO> create(ColeccionInputDTO coleccionInputDTO) {
+        var tituloExistente = this.coleccionRepository.getByTitulo(coleccionInputDTO.getTitulo());
+        if(tituloExistente != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Titulo existente"
+            );
+        }
+
         Coleccion coleccion = new Coleccion.Builder(
                 coleccionInputDTO.getTitulo(),
                 coleccionInputDTO.getDescripcion()
@@ -70,15 +78,7 @@ public class ColeccionService implements IColeccionService {
 
         Coleccion guardada = this.coleccionRepository.save(coleccion);
 
-        List<HechoAgregacion> hechos = this.hechosRepository.getAllHechos();
-        List<HechoAgregacion> hechosColeccion = hechos.stream()
-                .filter(guardada::cumpleTodosLosCriterios)
-                .peek(h -> {
-                    h.agregarColeccion(guardada.getId());
-                    this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
-                    guardada.agregarHecho(h);
-                })
-                .toList();
+        this.agregarHechos(guardada);
 
         Coleccion coleccionFinal = this.coleccionRepository.save(guardada);
 
@@ -111,7 +111,7 @@ public class ColeccionService implements IColeccionService {
 
         coleccion.getHechos().forEach(h -> {
             h.eliminarColeccion(coleccion.getId());
-            this.hechosRepository.save(h);
+            this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
         });
 
         return Mono.empty();
@@ -134,9 +134,8 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public Mono<ColeccionOutputDTO> update(String id, ColeccionInputDTO coleccion) {
+    public Mono<ColeccionOutputDTO> update(String id, UpdateColeccionInputDTO coleccion) {
         var coleccionExistente = this.coleccionRepository.getById(id);
-
         if(coleccionExistente == null){
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -144,19 +143,34 @@ public class ColeccionService implements IColeccionService {
             );
         }
 
-        coleccionExistente.setTitulo(coleccion.getTitulo());
-        coleccionExistente.setDescripcion(coleccion.getDescripcion());
-
-        coleccionExistente.getHechos().forEach(hechoExistente -> {
-            var hecho = this.hechosRepository.getById(hechoExistente.getId());
-            if (hecho != null) {
-                coleccionExistente.agregarHecho(hecho);
+        if(coleccion.getTitulo() != null) {
+            var tituloExistente = this.coleccionRepository.getByTitulo(coleccion.getTitulo());
+            if(tituloExistente != null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Titulo ya Existente"
+                );
             }
-        });
+            coleccionExistente.setTitulo(coleccion.getTitulo());
+        }
+
+        if(coleccion.getDescripcion() != null) {
+            coleccionExistente.setDescripcion(coleccion.getDescripcion());
+        }
 
         if(coleccion.getCriterios() != null) {
+            var hechosViejos = coleccionExistente.getHechos();
+
             this.asignarCriteriosPertenenciaDTO(coleccionExistente, coleccion.getCriterios());
+            coleccionExistente.refactorizarHechosQueCumplenCriterios();
+
+            var hechosEliminados = Stream.concat(hechosViejos.stream(), hechosViejos.stream());
+            this.actualizarHechosEliminados(hechosEliminados, coleccionExistente.getId());
+
+            this.agregarHechos(coleccionExistente);
         }
+
+        this.coleccionRepository.save(coleccionExistente);
 
         return Mono.just(ColeccionOutputDTO.toOutputDTO(coleccionExistente));
     }
@@ -170,10 +184,10 @@ public class ColeccionService implements IColeccionService {
                     "Coleccion no existente"
             );
         }
-        Categoria categoria = this.categoriaRepository.getById(filtroDTO.getIdCategoria().orElse(null));
+        Categoria categoria = this.categoriaRepository.getByName(filtroDTO.getCategoria().orElse(null));
         Date fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
         Date fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
-        Pais pais = this.paisRepository.getById(filtroDTO.getIdPais().orElse(null));
+        Pais pais = this.paisRepository.getByName(filtroDTO.getPais().orElse(null));
         CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().orElse(null));
 
         FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen);
@@ -213,17 +227,15 @@ public class ColeccionService implements IColeccionService {
 
                     this.hechosRepository.getHechosSinColeccion()
                             .forEach(h -> {
-                                if (c.cumpleTodosLosCriterios(h)) {
-                                    c.agregarHecho(h);
+                                if (c.cumpleTodosLosCriterios(h) && !c.estaEnColeccion(h.getId())) {
                                     h.agregarColeccion(c.getId());
+                                    c.agregarHecho(h);
+                                    this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
                                 }
                             });
                     this.coleccionRepository.save(c);
 
-                    hechosRemovidos.forEach(h -> {
-                        h.eliminarColeccion(c.getId());
-                        this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
-                    });
+                    this.actualizarHechosEliminados(hechosRemovidos, c.getId());
 
                     return Mono.empty();
                 })
@@ -235,36 +247,53 @@ public class ColeccionService implements IColeccionService {
     }
 
     private void asignarCriteriosPertenenciaDTO(Coleccion coleccion, CriterioPertenenciaInputDTO c) {
-        if(c.getCategorias() != null && !c.getCategorias().isEmpty()) {
-            c.getCategorias().forEach(nombre -> {
-                var categoria = this.categoriaRepository.getByName(nombre);
-                if (categoria == null) {
-                    categoria = this.categoriaRepository.save(new Categoria(nombre));
-                }
-                CriterioSegunCategoria criterio = new CriterioSegunCategoria(categoria);
-                coleccion.agregarCriterio(criterio);
-            });
+        if(!coleccion.getCriterios().isEmpty()) {
+            coleccion.setCriterios(new ArrayList<>());
         }
 
-        if(c.getPaises() != null && !c.getPaises().isEmpty()) {
-            c.getPaises().forEach(nombre -> {
-                var pais = this.paisRepository.getByName(nombre);
-                if (pais == null) {
-                    pais = this.paisRepository.save(new Pais(nombre));
-                }
-                CriterioSegunLugar criterio = new CriterioSegunLugar(pais);
-                coleccion.agregarCriterio(criterio);
-            });
+        if(c.getCategoria() != null) {
+            var categoria = this.categoriaRepository.getByName(c.getCategoria());
+            if (categoria == null) {
+                categoria = this.categoriaRepository.save(new Categoria(c.getCategoria()));
+            }
+            CriterioSegunCategoria criterio = new CriterioSegunCategoria(categoria);
+            coleccion.agregarCriterio(criterio);
         }
 
-        if(c.getFechas() != null && !c.getFechas().isEmpty()) {
-            c.getFechas().forEach(rango -> {
-                Date fechaInicio = ParseFecha.parseFecha(rango.getFechaInicio());
-                Date fechaFin = ParseFecha.parseFecha(rango.getFechaFin());
-                CriterioSegunFecha criterio = new CriterioSegunFecha(fechaInicio, fechaFin);
-                coleccion.agregarCriterio(criterio);
-            });
+        if(c.getPais() != null) {
+            var pais = this.paisRepository.getByName(c.getPais());
+            if (pais == null) {
+                pais = this.paisRepository.save(new Pais(c.getPais()));
+            }
+            CriterioSegunLugar criterio = new CriterioSegunLugar(pais);
+            coleccion.agregarCriterio(criterio);
         }
+
+        if(c.getFecha() != null) {
+            Date fechaInicio = ParseFecha.parseFecha(c.getFecha().getFechaInicio());
+            Date fechaFin = ParseFecha.parseFecha(c.getFecha().getFechaFin());
+            CriterioSegunFecha criterio = new CriterioSegunFecha(fechaInicio, fechaFin);
+            coleccion.agregarCriterio(criterio);
+        }
+    }
+
+    private void agregarHechos(Coleccion coleccion) {
+        List<HechoAgregacion> hechos = this.hechosRepository.getAllHechos();
+        List<HechoAgregacion> hechosColeccion = hechos.stream()
+                .filter(coleccion::cumpleTodosLosCriterios)
+                .peek(h -> {
+                    h.agregarColeccion(coleccion.getId());
+                    this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+                    coleccion.agregarHecho(h);
+                })
+                .toList();
+    }
+
+    private void actualizarHechosEliminados(Stream<HechoAgregacion> hechosRemovidos, String idColeccion) {
+        hechosRemovidos.forEach(h -> {
+            h.eliminarColeccion(idColeccion);
+            this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+        });
     }
 
     // Para tests
