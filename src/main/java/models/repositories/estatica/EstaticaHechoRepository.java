@@ -2,8 +2,7 @@ package models.repositories.estatica;
 
 import models.dtos.input.PageInputDTO;
 import models.entities.Agregacion.FiltroHecho;
-import models.entities.Hecho;
-import models.repositories.IHechosRepository;
+import models.entities.Estatica.HechoEstatica;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
@@ -15,14 +14,14 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Profile("Estatica")
 @Repository
-public class EstaticaHechoRepository implements IHechosRepository {
-    private final Map<Long, Hecho> hechos = new HashMap<>();
+public class EstaticaHechoRepository implements IEstaticaHechoRepository {
+    private final Map<Long, HechoEstatica> hechos = new HashMap<>();
     private final Map<String, Long> hechoToId = new HashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);
 
 
     @Override
-    public Hecho save(Hecho hecho) {
+    public HechoEstatica save(HechoEstatica hecho) {
         if(hecho.getId() == null) {
             Long id = idGenerator.getAndIncrement();
             hecho.setId(id);
@@ -36,52 +35,33 @@ public class EstaticaHechoRepository implements IHechosRepository {
     }
 
     @Override
-    public Boolean deleteById(Long id) {
-        if(this.hechos.get(id) == null) return false;
+    public List<HechoEstatica> getAllByPage(PageInputDTO paginacion) {
+        List<HechoEstatica> hechos = new ArrayList<>(this.hechos.values());
 
-        this.hechoToId.remove(this.hechos.get(id).getTitulo());
-        this.hechos.remove(id);
-        return true;
+        int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
+        int endIndex = Math.min(starIndex + paginacion.getLimit(), hechos.size());
+
+        return hechos.subList(starIndex, endIndex);
     }
 
     @Override
-    public List<Hecho> getAllByPage(PageInputDTO paginacion, FiltroHecho filtro) {
-//        List<Hecho> hechos = new ArrayList<>(this.hechos.values());
-//        List<Hecho> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
-//
-//        int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
-//        int endIndex = Math.min(starIndex + paginacion.getLimit(), hechosFiltrados.size());
-//
-//        return hechosFiltrados.subList(starIndex, endIndex);
-        return null;
-    }
-
-    @Override
-    public List<Hecho> getAllHechos() {
+    public List<HechoEstatica> getAll() {
         return new ArrayList<>(this.hechos.values());
     }
 
     @Override
-    public List<Hecho> getHechosSinColeccion() {
-        return this.hechos.values()
-                .stream()
-                .filter(hecho -> !hecho.getEstaEnColeccion())
-                .toList();
-    }
-
-    @Override
-    public Hecho getByTitulo(String titulo) {
+    public HechoEstatica getByTitulo(String titulo) {
         Long id = this.hechoToId.get(titulo);
         return this.hechos.get(id);
     }
 
     @Override
-    public Hecho getById(Long id) {
+    public HechoEstatica getById(Long id) {
         return this.hechos.get(id);
     }
 
     @Override
-    public Integer coutAll() {
+    public Integer countAll() {
         return this.hechos.size();
     }
 }

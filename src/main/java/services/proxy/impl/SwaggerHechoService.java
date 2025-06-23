@@ -3,8 +3,8 @@ package services.proxy.impl;
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.proxy.SwaggerHechoOutputDTO;
-import models.dtos.response.SwaggerHechoResponseDTO;
-import models.dtos.response.SwaggerResponse;
+import models.dtos.output.proxy.response.SwaggerHechoResponseDTO;
+import models.dtos.output.proxy.response.SwaggerResponse;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
@@ -24,20 +24,17 @@ public class SwaggerHechoService implements ISwaggerHechoService {
     }
 
     @Override
-    public Mono<PageOutputDTO> getAllHechos(PageInputDTO paginacion) {
+    public Mono<PageOutputDTO> getAllHechos(PageInputDTO paginacion, String token) {
         return webClient
                 .get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/api/desastres")
                         .queryParam("page", paginacion.getPage())
                         .queryParam("per_page", paginacion.getLimit())
-                        .build())
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, response ->
-                        response.bodyToMono(SwaggerResponse.class).flatMap(errorBody ->
-                                Mono.error(new RuntimeException(errorBody.getMessage()))
-                        )
+                        .build()
                 )
+                .header("Authorization", "Bearer " + token)
+                .retrieve()
                 .bodyToMono(SwaggerHechoResponseDTO.class)
                 .map(respuesta -> new PageOutputDTO(
                         paginacion.getPage(),
@@ -50,10 +47,11 @@ public class SwaggerHechoService implements ISwaggerHechoService {
 
 
     @Override
-    public Mono<SwaggerHechoOutputDTO> getHechoById(Long id) {
+    public Mono<SwaggerHechoOutputDTO> getHechoById(Long id, String token) {
         return webClient
                 .get()
                 .uri("/api/desastres/{id}", id)
+                .header("Authorization", "Bearer " + token)
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, response ->
                         response.bodyToMono(SwaggerResponse.class).flatMap(errorBody ->

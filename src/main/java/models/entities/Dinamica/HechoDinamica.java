@@ -16,7 +16,6 @@ public class HechoDinamica {
     private Ciudad ciudad;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
-    private TipoHecho tipoHecho;
     private List<Etiqueta> etiquetas;
     private Usuario usuario;
     private List<Multimedia> multimedia;
@@ -56,7 +55,6 @@ public class HechoDinamica {
         this.ciudad = builder.ciudad;
         this.fechaAcontecimiento = builder.fechaAcontecimiento;
         this.fechaCarga = builder.fechaCarga;
-        this.tipoHecho = builder.tipoHecho;
         this.etiquetas = builder.etiquetas != null ? builder.etiquetas : new ArrayList<>();
         this.usuario = builder.usuario;
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
@@ -73,31 +71,31 @@ public class HechoDinamica {
         private Ciudad ciudad;
         private Date fechaAcontecimiento;
         private Date fechaCarga;
-        private TipoHecho tipoHecho;
 
         // Opcionales
         private List<Etiqueta> etiquetas;
         private Usuario usuario;
         private List<Multimedia> multimedia;
 
-        public Builder(String titulo, String descripcion, Categoria categoria, Ciudad ciudad, Date fechaAcontecimiento, Date fechaCarga, TipoHecho tipoHecho) {
+        public Builder(String titulo, String descripcion, Categoria categoria, Ciudad ciudad, Date fechaAcontecimiento, Date fechaCarga) {
             this.titulo = titulo;
             this.descripcion = descripcion;
             this.categoria = categoria;
             this.ciudad = ciudad;
             this.fechaAcontecimiento = fechaAcontecimiento;
             this.fechaCarga = fechaCarga;
-            this.tipoHecho = tipoHecho;
         }
 
         public Builder etiquetas(List<Etiqueta> etiquetas) {
             this.etiquetas = etiquetas;
             return this;
         }
+
         public Builder usuario(Usuario usuario) {
             this.usuario = usuario;
             return this;
         }
+
         public Builder multimedia(List<Multimedia> multimedia) {
             this.multimedia = multimedia;
             return this;

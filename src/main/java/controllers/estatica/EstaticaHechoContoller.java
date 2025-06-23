@@ -1,11 +1,9 @@
 package controllers.estatica;
 
+import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
 import org.springframework.context.annotation.Profile;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.estatica.IEstaticaHechoService;
 
@@ -26,8 +24,17 @@ public class EstaticaHechoContoller {
 
     @PostMapping("{link}")
     public Mono<PageOutputDTO> importHechos(
-            @PathVariable(required = false) String link
+            @PathVariable String link
     ) {
-        return this.hechoService.importHechos(link, "csv");
+        return this.hechoService.importHechos(link);
+    }
+
+    @GetMapping
+    public Mono<PageOutputDTO> getAllHechos(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int limit
+    ) {
+        PageInputDTO pageInputDTO = new PageInputDTO(page, limit);
+        return this.hechoService.getAllHechos(pageInputDTO);
     }
 }

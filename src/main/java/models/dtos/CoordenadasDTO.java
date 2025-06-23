@@ -7,9 +7,9 @@ import models.entities.Commons.Coordenadas;
 @Data
 public class CoordenadasDTO {
     @NotNull
-    private Long latitud;
+    private Double latitud;
     @NotNull
-    private Long longitud;
+    private Double longitud;
 
     public static CoordenadasDTO toDTO(Coordenadas coordenadas) {
         CoordenadasDTO dto = new CoordenadasDTO();

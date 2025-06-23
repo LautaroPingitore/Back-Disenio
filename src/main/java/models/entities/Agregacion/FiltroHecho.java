@@ -3,9 +3,7 @@ package models.entities.Agregacion;
 import models.entities.Commons.CargaOrigen;
 import models.entities.Commons.Categoria;
 import models.entities.Commons.Pais;
-import models.entities.Hecho;
 
-import java.time.LocalDate;
 import java.util.Date;
 import java.util.Optional;
 

@@ -1,8 +1,5 @@
 package models.dtos.output.agregacion;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import models.dtos.output.HechoOutputDTO;
-import models.dtos.output.dinamica.DinamicaHechoOutputDTO;
 import models.entities.Agregacion.EstadoSolicitud;
 
 import lombok.Data;

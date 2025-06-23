@@ -4,7 +4,6 @@ import lombok.Data;
 import models.entities.Commons.*;
 import models.entities.Dinamica.HechoDinamica;
 import models.entities.Estatica.HechoEstatica;
-import models.entities.Hecho;
 import models.entities.Proxy.HechoProxy;
 
 import java.util.ArrayList;
@@ -22,7 +21,6 @@ public class HechoAgregacion {
     private Ciudad ciudad;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
-    private TipoHecho tipoHecho;
     private List<Etiqueta> etiquetas;
     private List<Multimedia> multimedia;
     private CargaOrigen cargaOrigen;
@@ -48,7 +46,6 @@ public class HechoAgregacion {
                 hecho.getCategoria(),
                 hecho.getFechaAcontecimiento(),
                 hecho.getFechaCarga(),
-                hecho.getTipoHecho(),
                 hecho.getCargaOrigen()
         )
                 .ciudad(hecho.getCiudad())
@@ -65,7 +62,6 @@ public class HechoAgregacion {
                 hecho.getCategoria(),
                 hecho.getFechaAcontecimiento(),
                 hecho.getFechaCarga(),
-                hecho.getTipoHecho(),
                 hecho.getCargaOrigen()
         )
                 .coordenadas(hecho.getCoordenadas())
@@ -80,7 +76,6 @@ public class HechoAgregacion {
                 hecho.getCategoria(),
                 hecho.getFechaHecho(),
                 hecho.getFechaCarga(),
-                hecho.getTipoHecho(),
                 hecho.getCargaOrigen()
         )
                 .coordenadas(hecho.getCoordenadas())
@@ -94,7 +89,6 @@ public class HechoAgregacion {
         this.categoria = builder.categoria;
         this.fechaAcontecimiento = builder.fechaAcontecimiento;
         this.fechaCarga = builder.fechaCarga;
-        this.tipoHecho = builder.tipoHecho;
         this.cargaOrigen = builder.cargaOrigen;
 
         this.coordenadas = builder.coordenadas;
@@ -112,7 +106,6 @@ public class HechoAgregacion {
         private Categoria categoria;
         private Date fechaAcontecimiento;
         private Date fechaCarga;
-        private TipoHecho  tipoHecho;
         private CargaOrigen cargaOrigen;
 
         // Tiene que haber uno por lo menos
@@ -123,14 +116,13 @@ public class HechoAgregacion {
         private List<Etiqueta> etiquetas;
         private List<Multimedia> multimedia;
 
-        public Builder(Long idFuente, String titulo, String descripcion, Categoria categoria, Date fechaAcontecimiento, Date fechaCarga, TipoHecho tipoHecho, CargaOrigen cargaOrigen) {
+        public Builder(Long idFuente, String titulo, String descripcion, Categoria categoria, Date fechaAcontecimiento, Date fechaCarga, CargaOrigen cargaOrigen) {
             this.idFuente = idFuente;
             this.titulo = titulo;
             this.descripcion = descripcion;
             this.categoria = categoria;
             this.fechaAcontecimiento = fechaAcontecimiento;
             this.fechaCarga = fechaCarga;
-            this.tipoHecho = tipoHecho;
             this.cargaOrigen = cargaOrigen;
         }
 

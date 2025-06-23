@@ -2,19 +2,20 @@ package models.entities.Estatica.ImportadorHechos;
 
 import com.opencsv.CSVReader;
 import models.entities.Commons.CargaOrigen;
-import models.entities.Hecho;
-import models.entities.Commons.Lugar;
+import models.entities.Commons.Categoria;
+import models.entities.Commons.Coordenadas;
+import models.entities.Estatica.HechoEstatica;
 import models.entities.Commons.Utils.ParseFecha;
 
 import java.io.FileReader;
-import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
     @Override
-    public List<Hecho> importarHechos(String path) {
-        List<Hecho> hechosCsv = new ArrayList<>();
+    public List<HechoEstatica> importarHechos(String path) {
+        List<HechoEstatica> hechosCsv = new ArrayList<>();
 
         try (CSVReader reader = new CSVReader(new FileReader(path))) {
             String[] datos;
@@ -28,17 +29,28 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
                 String titulo = datos[0];;
                 String descripcion = datos[1];
                 String nombreCategoria = datos[2];
+                var categoria = new Categoria(nombreCategoria);
 
-                double latitud = Double.parseDouble(datos[3]);
-                double longitud = Double.parseDouble(datos[4]);
-                Lugar lugar = new Lugar(latitud, longitud);
+                Double latitud = Double.parseDouble(datos[3]);
+                Double longitud = Double.parseDouble(datos[4]);
+                var coordenadas = new Coordenadas(latitud, longitud);
 
-//                LocalDate fechaAcontecimiento = ParseFecha.parseFecha(datos[5]);
-//
-//                CargaOrigen cargaOrigen = CargaOrigen.CARGA_DATASET;
+                Date fechaAcontecimiento = ParseFecha.parseFecha(datos[5]);
 
-//                Hecho hecho = new Hecho.Builder(titulo, descripcion, nombreCategoria, lugar, fechaAcontecimiento, cargaOrigen);
-//                hechosCsv.add(hecho);
+                CargaOrigen cargaOrigen = CargaOrigen.ESTATICA;
+
+
+                HechoEstatica hecho = new HechoEstatica(
+                        titulo,
+                        descripcion,
+                        categoria,
+                        coordenadas,
+                        fechaAcontecimiento,
+                        new Date(),
+                        cargaOrigen
+                );
+
+                hechosCsv.add(hecho);
             }
 
         } catch (Exception e) {

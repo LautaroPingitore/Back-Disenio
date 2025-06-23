@@ -4,7 +4,6 @@ import lombok.Data;
 import models.entities.Commons.CargaOrigen;
 import models.entities.Commons.Categoria;
 import models.entities.Commons.Coordenadas;
-import models.entities.Commons.TipoHecho;
 
 import java.util.Date;
 
@@ -18,5 +17,14 @@ public class HechoEstatica {
     private Date fechaAcontecimiento;
     private Date fechaCarga;
     private CargaOrigen cargaOrigen;
-    private TipoHecho tipoHecho;
+
+    public HechoEstatica(String titulo, String descripcion, Categoria categoria, Coordenadas coordenadas, Date fechaAcontecimiento, Date fechaCarga, CargaOrigen cargaOrigen) {
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.categoria = categoria;
+        this.coordenadas = coordenadas;
+        this.fechaAcontecimiento = fechaAcontecimiento;
+        this.fechaCarga = fechaCarga;
+        this.cargaOrigen = cargaOrigen;
+    }
 }

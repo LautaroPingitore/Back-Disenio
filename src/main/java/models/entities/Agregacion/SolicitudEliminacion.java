@@ -1,7 +1,6 @@
 package models.entities.Agregacion;
 
 import lombok.Data;
-import models.entities.Hecho;
 
 import java.util.Date;
 
