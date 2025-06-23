@@ -1,9 +1,7 @@
 package services.dinamica;
 
-import models.dtos.input.HechoInputDTO;
 import models.dtos.input.dinamica.DinamicaHechoInputDTO;
 import models.dtos.input.dinamica.SolicitudCambioInputDTO;
-import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.dinamica.DinamicaHechoOutputDTO;
 import models.dtos.output.dinamica.SolicitudCambioOutputDTO;
 import reactor.core.publisher.Mono;

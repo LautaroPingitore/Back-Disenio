@@ -30,9 +30,6 @@ public class DinamicaHechoInputDTO {
     @FormatoFecha
     private String fecha;
 
-    @NotBlank(message = "El tipoHecho no puede estar vacio")
-    private String tipoHecho;
-
     private List<String> etiquetas;
 
     @Valid

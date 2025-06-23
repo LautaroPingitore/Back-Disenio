@@ -2,7 +2,6 @@ package models.entities.Agregacion.Criterios;
 
 import lombok.Data;
 import models.entities.Agregacion.HechoAgregacion;
-import models.entities.Hecho;
 import models.entities.Commons.Pais;
 
 @Data

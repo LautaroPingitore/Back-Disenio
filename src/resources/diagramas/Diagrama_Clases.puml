@@ -26,7 +26,6 @@ package "Fuente Dinamica" {
         - Ciudad ciudad
         - Date fechaAcontecimiento
         - Date fechaCarga
-        - TipoHecho tipoHecho
         - List<Etiqueta> etiquetas
         - UsuarioDinamica usuarioCreador
         - List<Multimedia> multimedia
@@ -35,11 +34,6 @@ package "Fuente Dinamica" {
 
         + void agregarEtiqueta(Etiqueta etiqueta)
         + void eliminarEtiqueta(Etiqueta etiqueta)
-    }
-
-    class TipoHecho {
-        - Long id
-        - String nombre
     }
 
     class Categoria {
@@ -89,7 +83,6 @@ package "Fuente Dinamica" {
     UsuarioDinamica --> TipoUsuario
 
     HechoDinamica --> UsuarioDinamica
-    HechoDinamica --> TipoHecho
     HechoDinamica --> Categoria
     HechoDinamica --> Ciudad
     HechoDinamica --> Etiqueta
@@ -114,7 +107,6 @@ package "Fuente Estatica" {
         - Date fechaAcontecimiento
         - Date fechaCarga
         - CargaOrigen cargaOrigen
-        - TipoHecho tipoHecho
     }
 
     class Coordenadas {
@@ -123,11 +115,6 @@ package "Fuente Estatica" {
     }
 
     class Categoria {
-        - Long id
-        - String nombre
-    }
-
-    class TipoHecho {
         - Long id
         - String nombre
     }
@@ -154,7 +141,6 @@ package "Fuente Estatica" {
 
     HechoEstatica --> Categoria
     HechoEstatica --> Coordenadas
-    HechoEstatica --> TipoHecho
     HechoEstatica --> CargaOrigen
 
     ImportadorHecho ..> HechoEstatica
@@ -172,7 +158,6 @@ package "Fuente Proxy" {
         - Date fechaCarga
         - Date fechaModificacion
         - CargaOrigen cargaOrigen
-        - TipoHecho tipoHecho
     }
 
     class Categoria {
@@ -183,11 +168,6 @@ package "Fuente Proxy" {
     class Coordenadas {
         - Double latitud
         - Double longitud
-    }
-
-    class TipoHecho {
-        - Long id
-        - String nombre
     }
 
     enum CargaOrigen {
@@ -228,7 +208,6 @@ package "Fuente Proxy" {
 
     HechoProxy --> Categoria
     HechoProxy --> Coordenadas
-    HechoProxy --> TipoHecho
     HechoProxy --> CargaOrigen
 
     UsuarioProxy --> Token
@@ -246,7 +225,6 @@ package "Servicio de Agregacion" {
         - Ciudad ciudad
         - Date fechaAcontecimiento
         - Date fechaCarga
-        - TipoHecho tipoHecho
         - List<Etiqueta> etiquetas
         - List<Multimedia> multimedia
         - CargaOrigen cargaOrigen
@@ -284,11 +262,6 @@ package "Servicio de Agregacion" {
     }
 
     class Pais {
-        - Long id
-        - String nombre
-    }
-
-    class TipoHecho {
         - Long id
         - String nombre
     }
@@ -386,7 +359,6 @@ package "Servicio de Agregacion" {
     HechoAgregacion --> Lugar
     HechoAgregacion --> Ciudad
     Ciudad --> Pais
-    HechoAgregacion --> TipoHecho
     HechoAgregacion --> Etiqueta
     HechoAgregacion --> Multimedia
     HechoAgregacion --> CargaOrigen

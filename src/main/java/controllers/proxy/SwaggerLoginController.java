@@ -1,12 +1,10 @@
 package controllers.proxy;
 
+import jakarta.validation.Valid;
 import models.dtos.input.proxy.SwaggerUserInputDTO;
-import models.dtos.response.SwaggerResponse;
+import models.dtos.output.proxy.response.SwaggerResponse;
 import org.springframework.context.annotation.Profile;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import services.proxy.ISwaggerLoginService;
 
@@ -25,11 +23,10 @@ public class SwaggerLoginController {
         return "Coleccion Controller is up and running!";
     }
 
+    @PostMapping
     public Mono<SwaggerResponse> login(
-            @RequestParam String username,
-            @RequestParam String password
+            @Valid @RequestBody SwaggerUserInputDTO user
     ) {
-        SwaggerUserInputDTO user = new SwaggerUserInputDTO(username, password);
         return this.swaggerLoginService.login(user);
     }
 }

@@ -4,7 +4,6 @@ import lombok.Data;
 import models.entities.Commons.CargaOrigen;
 import models.entities.Commons.Categoria;
 import models.entities.Commons.Coordenadas;
-import models.entities.Commons.TipoHecho;
 
 import java.util.Date;
 
@@ -18,5 +17,4 @@ public class HechoProxy {
     private Date fechaHecho;
     private Date fechaCarga;
     private CargaOrigen cargaOrigen;
-    private TipoHecho tipoHecho;
 }

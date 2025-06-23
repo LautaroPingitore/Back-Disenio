@@ -1,13 +1,9 @@
 package services.dinamica.impl;
 
-import models.dtos.input.HechoInputDTO;
 import models.dtos.input.dinamica.DinamicaHechoInputDTO;
 import models.dtos.input.dinamica.SolicitudCambioInputDTO;
-import models.dtos.output.HechoOutputDTO;
 import models.dtos.output.dinamica.DinamicaHechoOutputDTO;
 import models.dtos.output.dinamica.SolicitudCambioOutputDTO;
-import models.dtos.validadores.FormatoFecha;
-import models.entities.*;
 import models.entities.Agregacion.HechoAgregacion;
 import models.entities.Commons.*;
 import models.entities.Dinamica.HechoDinamica;
@@ -15,7 +11,6 @@ import models.entities.Dinamica.Rol;
 import models.entities.Dinamica.SolicitudCambio;
 import models.entities.Dinamica.Usuario;
 import models.entities.Commons.Utils.ParseFecha;
-import models.repositories.*;
 import models.repositories.agregacion.IAgregacionHechoRepository;
 import models.repositories.dinamica.IDinamicaHechoRepository;
 import models.repositories.dinamica.ISolicitudCambioRepository;
@@ -23,7 +18,6 @@ import models.repositories.dinamica.IUsuarioRepository;
 import models.repositories.general.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -32,11 +26,9 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import services.dinamica.IDinamicaHechoService;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.Temporal;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -51,7 +43,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     private IPaisRepository paisRepository;
     private IUsuarioRepository usuarioRepository;
     private ISolicitudCambioRepository solicitudCambioRepository;
-    private ITipoHechoRepository tipoHechoRepository;
     private IEtiquetaRepository etiquetaRepository;
 
     public DinamicaHechoService(IAgregacionHechoRepository agregacionHechosRepository,
@@ -61,7 +52,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                                 IPaisRepository paisRepository,
                                 IUsuarioRepository usuarioRepository,
                                 ISolicitudCambioRepository solicitudCambioRepository,
-                                ITipoHechoRepository tipoHechoRepository,
                                 IEtiquetaRepository etiquetaRepository) {
 
         this.agregacionHechosRepository = agregacionHechosRepository;
@@ -71,7 +61,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         this.paisRepository = paisRepository;
         this.usuarioRepository = usuarioRepository;
         this.solicitudCambioRepository = solicitudCambioRepository;
-        this.tipoHechoRepository = tipoHechoRepository;
         this.etiquetaRepository = etiquetaRepository;
     }
 
@@ -100,19 +89,13 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             ciudad = this.ciudadRepository.save(new Ciudad(hechoInputDTO.getCiudad().getNombre(), pais));
         }
 
-        var tipoHecho = this.tipoHechoRepository.getByTipo(hechoInputDTO.getTipoHecho());
-        if(tipoHecho == null) {
-            tipoHecho = this.tipoHechoRepository.save(new TipoHecho(hechoInputDTO.getTipoHecho()));
-        }
-
         HechoDinamica hecho = new HechoDinamica.Builder(
                 hechoInputDTO.getTitulo(),
                 hechoInputDTO.getDescripcion(),
                 categoria,
                 ciudad,
                 ParseFecha.parseFecha(hechoInputDTO.getFecha()),
-                new Date(),
-                tipoHecho
+                new Date()
         ).build();
 
         if(hechoInputDTO.getEtiquetas() != null) {

@@ -4,10 +4,10 @@ import lombok.Data;
 
 @Data
 public class Coordenadas {
-    private Long latitud;
-    private Long longitud;
+    private Double latitud;
+    private Double longitud;
 
-    public Coordenadas(Long latitud, Long longitud) {
+    public Coordenadas(Double latitud, Double longitud) {
         this.latitud = latitud;
         this.longitud = longitud;
     }

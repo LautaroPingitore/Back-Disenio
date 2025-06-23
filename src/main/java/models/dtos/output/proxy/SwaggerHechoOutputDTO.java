@@ -2,6 +2,8 @@ package models.dtos.output.proxy;
 
 import lombok.Data;
 
+import java.util.Date;
+
 @Data
 public class SwaggerHechoOutputDTO {
     private Long id;
@@ -11,6 +13,6 @@ public class SwaggerHechoOutputDTO {
     private Double latitud;
     private Double longitud;
     private String fecha_hecho;
-    private String created_at;
-    private String updated_at;
+    private Date created_at;
+    private Date updated_at;
 }

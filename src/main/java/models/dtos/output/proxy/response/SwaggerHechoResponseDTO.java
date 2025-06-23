@@ -1,4 +1,4 @@
-package models.dtos.response;
+package models.dtos.output.proxy.response;
 
 import lombok.Data;
 import models.dtos.output.proxy.SwaggerHechoOutputDTO;

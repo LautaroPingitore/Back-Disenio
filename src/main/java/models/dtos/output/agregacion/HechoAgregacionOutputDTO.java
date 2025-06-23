@@ -21,7 +21,6 @@ public class HechoAgregacionOutputDTO {
     private CiudadOutputDTO ciudad;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
-    private String tipoHecho;
     private List<String> etiquetas;
     private List<MultimediaDTO> multimedia;
     private String cargaOrigen;
@@ -43,7 +42,6 @@ public class HechoAgregacionOutputDTO {
 
         hechoAgregacionOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
         hechoAgregacionOutputDTO.setFechaCarga(hecho.getFechaCarga());
-        hechoAgregacionOutputDTO.setTipoHecho(hecho.getTipoHecho().getTipoHecho());
 
         if(hecho.getEtiquetas() != null && !hecho.getEtiquetas().isEmpty()) {
             hechoAgregacionOutputDTO.setEtiquetas(hecho.getEtiquetas().stream().map(Etiqueta::getNombre).toList());

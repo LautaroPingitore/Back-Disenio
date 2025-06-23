@@ -19,7 +19,6 @@ public class DinamicaHechoOutputDTO {
     private CiudadOutputDTO ciudad;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
-    private String tipoHecho;
     private List<String> etiquetas;
     private UsuarioOutputDTO usuario;
     private List<MultimediaDTO> multimedia;
@@ -33,7 +32,6 @@ public class DinamicaHechoOutputDTO {
         output.setCiudad(CiudadOutputDTO.toOutputDTO(hecho.getCiudad()));
         output.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
         output.setFechaCarga(hecho.getFechaCarga());
-        output.setTipoHecho(hecho.getTipoHecho().getTipoHecho());
         output.setEtiquetas(hecho.getEtiquetas().stream().map(Etiqueta::getNombre).toList());
         if(hecho.getUsuario() != null) {
             output.setUsuario(UsuarioOutputDTO.toOutputDTO(hecho.getUsuario()));

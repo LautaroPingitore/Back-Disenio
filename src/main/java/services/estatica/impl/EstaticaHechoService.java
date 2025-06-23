@@ -1,12 +1,14 @@
 package services.estatica.impl;
 
-import models.dtos.output.HechoOutputDTO;
+import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
-import models.entities.Hecho;
+import models.dtos.output.estatica.EstaticaHechoOutputDTO;
+import models.entities.Agregacion.HechoAgregacion;
+import models.entities.Estatica.HechoEstatica;
 import models.entities.Estatica.ImportadorHechos.AdapterImportadorDeHechos;
 import models.entities.Estatica.ImportadorHechos.ImportadorHechosCSV;
-import models.repositories.IHechosRepository;
-import org.springframework.beans.factory.annotation.Qualifier;
+import models.repositories.agregacion.IAgregacionHechoRepository;
+import models.repositories.estatica.IEstaticaHechoRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -14,35 +16,48 @@ import services.estatica.IEstaticaHechoService;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 @Profile("Estatica")
 @Service
 public class EstaticaHechoService implements IEstaticaHechoService {
-    private IHechosRepository hechoRepository;
+    private Logger logger = Logger.getLogger(EstaticaHechoService.class.getName());
+
+    private IEstaticaHechoRepository hechoRepository;
+    private IAgregacionHechoRepository agregacionHechoRepository;
+
     // TODO: El importador puede ser cambiado a una lista con todos los importadores
     private AdapterImportadorDeHechos importador;
 
-    public EstaticaHechoService(@Qualifier("estaticaHechoRepository") IHechosRepository hechoRepository) {
+    public EstaticaHechoService(IEstaticaHechoRepository hechoRepository, IAgregacionHechoRepository agregacionHechoRepository) {
         this.hechoRepository = hechoRepository;
+        this.agregacionHechoRepository = agregacionHechoRepository;
         this.importador = new ImportadorHechosCSV();
     }
 
     @Override
-    public Mono<PageOutputDTO> importHechos(String link, String tipo) {
-        //if(tipo == "csv") {
+    public Mono<PageOutputDTO> importHechos(String link) {
             try {
-                List<Hecho> hechosImportados = this.importador.importarHechos(link);
-                hechosImportados.forEach(this.hechoRepository::save);
-        //}
-                List<HechoOutputDTO> data = hechosImportados
+                List<HechoEstatica> hechosImportados = this.importador.importarHechos(link);
+                hechosImportados.forEach(h -> {
+                    var hechoEsxistente = this.hechoRepository.getByTitulo(h.getTitulo());
+                    if(hechoEsxistente != null) {
+                        logger.warning("Hecho con título '" + h.getTitulo() + "' ya existe. No se va a guardar");
+                    } else {
+                        var hechoConId = this.hechoRepository.save(h);
+                        this.agregacionHechoRepository.save(HechoAgregacion.fromEstatica(hechoConId));
+                    }
+                });
+
+                List<EstaticaHechoOutputDTO> data = hechosImportados
                         .stream()
-                        .map(HechoOutputDTO::toOutputDTO)
+                        .map(EstaticaHechoOutputDTO::toOutputDTO)
                         .toList();
 
                 return Mono.just(new PageOutputDTO(
                         1,
                         10,
-                        this.hechoRepository.coutAll(),
+                        this.hechoRepository.countAll(),
                         new ArrayList<>(data)
                 ));
 
@@ -50,5 +65,15 @@ public class EstaticaHechoService implements IEstaticaHechoService {
                 e.printStackTrace();
                 return null;
             }
+    }
+
+    @Override
+    public Mono<PageOutputDTO> getAllHechos(PageInputDTO paginacion) {
+        return Mono.just(new PageOutputDTO(
+                paginacion.getPage(),
+                paginacion.getLimit(),
+                this.hechoRepository.countAll(),
+                new ArrayList<>(this.hechoRepository.getAllByPage(paginacion))
+        ));
     }
 }
