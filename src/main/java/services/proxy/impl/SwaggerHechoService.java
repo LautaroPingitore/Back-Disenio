@@ -1,26 +1,43 @@
 package services.proxy.impl;
 
 import models.dtos.input.PageInputDTO;
+import models.dtos.input.proxy.SwaggerUserInputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.proxy.SwaggerHechoOutputDTO;
 import models.dtos.output.proxy.response.SwaggerHechoResponseDTO;
 import models.dtos.output.proxy.response.SwaggerResponse;
+import models.entities.Agregacion.HechoAgregacion;
+import models.entities.Commons.Categoria;
+import models.entities.Commons.Coordenadas;
+import models.entities.Commons.Utils.ParseFecha;
+import models.entities.Proxy.HechoProxy;
+import models.repositories.agregacion.IAgregacionHechoRepository;
+import models.repositories.general.ICategoriaRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import services.proxy.ISwaggerHechoService;
+import services.proxy.ISwaggerLoginService;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Profile("Proxy")
 @Service
 public class SwaggerHechoService implements ISwaggerHechoService {
     private WebClient webClient;
+    private IAgregacionHechoRepository agregacionHechoRepository;
+    private ICategoriaRepository categoriaRepository;
 
-    public SwaggerHechoService(WebClient.Builder webClientBuilder) {
+    public SwaggerHechoService(WebClient.Builder webClientBuilder,
+                               IAgregacionHechoRepository agregacionHechoRepository,
+                               ICategoriaRepository categoriaRepository
+    ) {
         this.webClient = webClientBuilder.baseUrl("https://api-ddsi.disilab.ar/public").build();
+        this.agregacionHechoRepository = agregacionHechoRepository;
+        this.categoriaRepository = categoriaRepository;
     }
 
     @Override
@@ -59,5 +76,64 @@ public class SwaggerHechoService implements ISwaggerHechoService {
                         )
                 )
                 .bodyToMono(SwaggerHechoOutputDTO.class);
+    }
+
+    @Override
+    public Mono<Void> actualizarHechos(String token) {
+        int LIMITE = 100;
+
+        PageInputDTO primeraPagina = new PageInputDTO(1, LIMITE);
+
+        return this.getAllHechos(primeraPagina, token)
+                .expand(page -> {
+                    int paginaActual = page.getPage();
+                    int total = page.getTotal();
+                    int cantidadRecibida = paginaActual * LIMITE;
+
+                    if (cantidadRecibida >= total) {
+                        return Mono.empty();
+                    }
+
+                    PageInputDTO siguientePagina = new PageInputDTO(paginaActual + 1, LIMITE);
+                    return this.getAllHechos(siguientePagina, token);
+                })
+                .flatMapIterable(PageOutputDTO::getData)
+                .doOnNext(hecho -> {
+                    HechoProxy hechoProxy = this.convertToHechoProxy((SwaggerHechoOutputDTO) hecho);
+                    var hechoExistente = agregacionHechoRepository.getById(hechoProxy.getId());
+                    if(hechoExistente != null &&
+                            !hechoExistente.getFechaActualizacion().equals(hechoProxy.getFechaActualizacion())) {
+                        this.agregacionHechoRepository.update(
+                                HechoAgregacion.fromProxy(hechoProxy),
+                                hechoProxy.getId(),
+                                hechoProxy.getCargaOrigen()
+                        );
+                    } else {
+                        this.agregacionHechoRepository.save(HechoAgregacion.fromProxy(hechoProxy));
+                    }
+                })
+                .then();
+
+    }
+
+    private HechoProxy convertToHechoProxy(SwaggerHechoOutputDTO swaggerHecho) {
+        HechoProxy hecho = new HechoProxy();
+        hecho.setId(swaggerHecho.getId());
+        hecho.setTitulo(swaggerHecho.getTitulo());
+        hecho.setDescripcion(swaggerHecho.getDescripcion());
+
+        var categoria = this.categoriaRepository.getByName(swaggerHecho.getCategoria());
+        if(categoria == null) {
+            this.categoriaRepository.save(new Categoria(swaggerHecho.getCategoria()));
+        }
+        hecho.setCategoria(categoria);
+
+        var coordenadas = new Coordenadas(swaggerHecho.getLatitud(), swaggerHecho.getLongitud());
+        hecho.setCoordenadas(coordenadas);
+
+        hecho.setFechaHecho(swaggerHecho.getFecha_hecho());
+        hecho.setFechaCarga(swaggerHecho.getCreated_at());
+        hecho.setFechaActualizacion(swaggerHecho.getUpdated_at());
+        return hecho;
     }
 }

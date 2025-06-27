@@ -12,7 +12,7 @@ public class SwaggerHechoOutputDTO {
     private String categoria;
     private Double latitud;
     private Double longitud;
-    private String fecha_hecho;
+    private Date fecha_hecho;
     private Date created_at;
     private Date updated_at;
 }

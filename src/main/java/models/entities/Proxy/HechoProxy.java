@@ -16,5 +16,6 @@ public class HechoProxy {
     private Coordenadas coordenadas;
     private Date fechaHecho;
     private Date fechaCarga;
-    private CargaOrigen cargaOrigen;
+    private Date fechaActualizacion;
+    private CargaOrigen cargaOrigen = CargaOrigen.PROXY;
 }
