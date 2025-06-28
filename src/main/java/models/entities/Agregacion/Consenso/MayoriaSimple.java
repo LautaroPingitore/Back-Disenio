@@ -7,12 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MayoriaSimple implements Consenso {
-    private Integer cantidadFuentesMinima;
 
     @Override
     public void consensuarColeccion(Coleccion coleccion) {
         coleccion.reiniciarConsenso();
-        this.setearCantidadFuentes(coleccion);
 
         var hechos = coleccion.getHechosDisponibles();
 
@@ -38,17 +36,9 @@ public class MayoriaSimple implements Consenso {
             }
             // una vez que tengo la lista de hechos consensuados del mismo titulo y atributos,
             // verifico si la cantidad de fuentes es mayor o igual a la mínima
-            if(listaHechosConsensuados.size() >= cantidadFuentesMinima) {
+            if(listaHechosConsensuados.size() >= (int) Math.floor(coleccion.contarFuentes() / 2.0)) {
                 listaHechosConsensuados.forEach(h -> h.setEstaConsensuado(true));
             }
         }
-    }
-
-    private void setearCantidadFuentes(Coleccion coleccion) {
-        long totalFuentes = coleccion.getHechosDisponibles().stream()
-                .map(HechoAgregacion::getCargaOrigen)
-                .distinct()
-                .count();
-        this.cantidadFuentesMinima = (int) Math.floor(totalFuentes / 2.0);
     }
 }

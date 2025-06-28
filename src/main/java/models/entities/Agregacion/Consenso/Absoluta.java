@@ -7,12 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Absoluta implements Consenso{
-    private Integer cantidadFuentes;
 
     @Override
     public void consensuarColeccion(Coleccion coleccion) {
         coleccion.reiniciarConsenso();
-        this.setearCantidadFuentes(coleccion);
 
         var hechos = coleccion.getHechosDisponibles();
 
@@ -38,16 +36,9 @@ public class Absoluta implements Consenso{
             }
             // una vez que tengo la lista de hechos consensuados del mismo titulo y atributos,
             // verifico si la cantidad de fuentes es mayor o igual a la mínima
-            if(listaHechosConsensuados.size() >= cantidadFuentes) {
+            if(listaHechosConsensuados.size() >= coleccion.contarFuentes()) {
                 listaHechosConsensuados.forEach(h -> h.setEstaConsensuado(true));
             }
         }
-    }
-
-    private void setearCantidadFuentes(Coleccion coleccion) {
-        this.cantidadFuentes = coleccion.getHechosDisponibles().stream()
-                .map(HechoAgregacion::getCargaOrigen)
-                .distinct()
-                .toList().size();
     }
 }

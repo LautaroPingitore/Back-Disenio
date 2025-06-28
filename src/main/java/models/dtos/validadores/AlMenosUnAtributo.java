@@ -2,6 +2,8 @@ package models.dtos.validadores;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
+import models.dtos.validadores.impl.AlMenosUnCampoNoNuloValidator;
+
 import java.lang.annotation.*;
 
 @Target({ElementType.TYPE})

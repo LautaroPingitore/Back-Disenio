@@ -1,7 +1,9 @@
-package models.dtos.validadores;
+package models.dtos.validadores.impl;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import models.dtos.validadores.AlMenosUnAtributo;
+
 import java.lang.reflect.Field;
 import java.util.*;
 

@@ -1,6 +1,7 @@
 package models.entities.Agregacion;
 
 import lombok.Data;
+import models.entities.Agregacion.Consenso.Consenso;
 import models.entities.Agregacion.Criterios.CriterioDePertenencia;
 
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ public class Coleccion {
     private String descripcion;
     private List<HechoAgregacion> hechos;
     private List<CriterioDePertenencia> criterios;
+    private Consenso metodoConsenso;
     private Boolean eliminado;
 
     public Boolean estaEnColeccion(Long id) {
@@ -75,13 +77,20 @@ public class Coleccion {
         }
     }
 
-
+    public Integer contarFuentes() {
+        return hechos.stream()
+                .map(HechoAgregacion::getCargaOrigen)
+                .distinct()
+                .toList()
+                .size();
+    }
 
     private Coleccion(Builder builder) {
         this.titulo = builder.titulo;
         this.descripcion = builder.descripcion;
         this.hechos = builder.hechos != null ? builder.hechos : new ArrayList<>();
         this.criterios = builder.criterios != null ? builder.criterios : new ArrayList<>();
+        this.metodoConsenso = builder.metodoConsenso;
         this.eliminado = false;
     }
 
@@ -93,6 +102,7 @@ public class Coleccion {
         // Opcional
         private List<HechoAgregacion> hechos;
         private List<CriterioDePertenencia> criterios;
+        private Consenso metodoConsenso;
 
         public Builder(String titulo, String descripcion) {
             this.titulo = titulo;
@@ -106,6 +116,11 @@ public class Coleccion {
 
         public Builder criterios(List<CriterioDePertenencia> criterios) {
             this.criterios = criterios;
+            return this;
+        }
+
+        public Builder metodoConsenso(Consenso metodoConsenso) {
+            this.metodoConsenso = metodoConsenso;
             return this;
         }
 

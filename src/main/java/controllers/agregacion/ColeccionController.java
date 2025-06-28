@@ -78,10 +78,11 @@ public class ColeccionController {
             @RequestParam(required = false) String fechaInicio,
             @RequestParam(required = false) String fechaFin,
             @RequestParam(required = false) String pais,
-            @RequestParam(required = false) String cargaOrigen
+            @RequestParam(required = false) String cargaOrigen,
+            @RequestParam(required = false) String modoNavegacion
     ) {
         PageInputDTO paginacion = new PageInputDTO(page, limit);
-        FiltroInputDTO filtro = new FiltroInputDTO(categoria, fechaInicio, fechaFin, pais, cargaOrigen);
+        FiltroInputDTO filtro = new FiltroInputDTO(categoria, fechaInicio, fechaFin, pais, cargaOrigen, modoNavegacion);
 
         return this.coleccionService.getAllHechosColeccion(idColeccion, paginacion, filtro);
     }
