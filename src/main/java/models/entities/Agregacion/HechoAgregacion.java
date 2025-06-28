@@ -28,12 +28,14 @@ public class HechoAgregacion {
 
     private Boolean estaDisponible = true;
     private List<String> coleccionesEnLasQueEsta = new ArrayList<>();
+    private Boolean estaConsensuado = false;
 
     public void agregarColeccion(String id) {
         if(id != null && !id.trim().isEmpty()) {
             this.coleccionesEnLasQueEsta.add(id);
         }
     }
+
     public void eliminarColeccion(String id) { this.coleccionesEnLasQueEsta.remove(id); }
     public void eliminarHecho() {
         this.estaDisponible = false;

@@ -63,6 +63,20 @@ public class Coleccion {
         this.hechos = new ArrayList<>(this.hechosQueCumplenCriterios());
     }
 
+    public List<HechoAgregacion> getHechosPorTitulo(String titulo) {
+        return hechos.stream()
+                .filter(h -> h.getTitulo().equalsIgnoreCase(titulo))
+                .toList();
+    }
+
+    public void reiniciarConsenso() {
+        for (HechoAgregacion hecho : hechos) {
+            hecho.setEstaConsensuado(false);
+        }
+    }
+
+
+
     private Coleccion(Builder builder) {
         this.titulo = builder.titulo;
         this.descripcion = builder.descripcion;
