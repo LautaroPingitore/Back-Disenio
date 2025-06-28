@@ -31,4 +31,9 @@ public class MultiplesMenciones implements Consenso {
             }
         }
     }
+
+    @Override
+    public String getString() {
+        return "Multiples Menciones";
+    }
 }

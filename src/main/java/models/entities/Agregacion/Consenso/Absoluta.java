@@ -41,4 +41,9 @@ public class Absoluta implements Consenso{
             }
         }
     }
+
+    @Override
+    public String getString() {
+        return "Absoluta";
+    }
 }

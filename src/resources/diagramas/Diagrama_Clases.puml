@@ -73,7 +73,7 @@ package "Fuente Dinamica" {
         - String titulo
         - String descripcion
         - Categoria categoria
-        - Lugar lugar
+        - Ciudad ciudad
         - Date fechaAcontecimiento
         - List<Etiqueta> etiquetas
         - List<Multimedia> multimedia
@@ -93,7 +93,7 @@ package "Fuente Dinamica" {
 
     SolicitudCambio --> HechoDinamica
     SolicitudCambio --> Categoria
-    SolicitudCambio --> Lugar
+    SolicitudCambio --> Ciudad
     SolicitudCambio --> Etiqueta
 }
 
@@ -306,8 +306,10 @@ package "Servicio de Agregacion" {
         - String id
         - String titulo
         - String descripcion
+        - List<CargaOrigen> fuentes
         - List<HechoAgregacion> hechos
         - List<CriterioPertenencia> criteriosPertinencia
+        - Consenso consenso
         - Boolean eliminado
 
         + Boolean estaEnColeccion(Long)
@@ -317,9 +319,13 @@ package "Servicio de Agregacion" {
         + void eliminarCriterio(CriteriosPertenencia)
         + void agregarHecho(HechoAgregacion hecho)
         + void eliminarHecho(HechoAgregacion hecho)
-        + List<HechoAgregacion> filtrarHechos(FiltroHecho)
-        + Boolean cumpleTodosLosFiltros(HechoAgregacion)
-        + void refactorizarHechos()
+        + Boolean cumpleTodosLosCriterios(HechoAgregacion hecho)
+        + List<HechoAgregacion> hechosQueCumplenCriterios()
+        + void refactorizarHechosQueCumplenCriterios()
+        + List<HechoAgregacion> getHechosPorTitulo(String titulo)
+        + void consensuar()
+        + void reiniciarConsenso()
+        + Integer contarFuentes()
     }
 
     class FiltroHecho {
@@ -327,6 +333,7 @@ package "Servicio de Agregacion" {
         - Date fechaFin
         - Lugar lugar
         - Categoria categoria
+        - ModoNavegacion modoNavegacion
 
         + Boolean cumple(HechoAgregacion)
     }
@@ -354,6 +361,31 @@ package "Servicio de Agregacion" {
         + Boolean cumple(HechoAgregacion)
     }
 
+    enum ModoNavegacion {
+        IRRESTRICTA,
+        CURADA
+    }
+
+    interface Consenso {
+        + void consensuarColeccion(Coleccion coleccion);
+        + String getString();
+    }
+
+    class Absoluta implements Consenso {
+        + void consensuarColeccion(Coleccion coleccion)
+        + String getString()
+    }
+
+    class MayoriaSimple implements Consenso {
+        + void consensuarColeccion(Coleccion coleccion)
+        + String getString()
+    }
+
+    class MultiplesMenciones implements Consenso {
+        + void consensuarColeccion(Coleccion coleccion)
+        + String getString()
+    }
+
     HechoAgregacion --> Categoria
     HechoAgregacion --> Coordenadas
     HechoAgregacion --> Lugar
@@ -369,9 +401,13 @@ package "Servicio de Agregacion" {
     Coleccion --> HechoAgregacion
     Coleccion --> CriterioPertenencia
     Coleccion ..> FiltroHecho
+    Coleccion --> CargaOrigen
+    Coleccion --> Consenso
 
     CriterioSegunCategoria --> Categoria
     CriterioSegunLugar --> Lugar
+
+    FiltroHecho --> ModoNavegacion
 
 }
 

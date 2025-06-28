@@ -11,9 +11,9 @@ import java.lang.annotation.*;
 @Target({ ElementType.FIELD, ElementType.PARAMETER })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidEnumNombre {
-    String message() default "El valor no pertenece a los valores permitidos del enum";
+    String message() default "El valor no está permitido";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 
-    Class<? extends Enum<?>> enumClass();  // El enum que se validará
+    String[] valores();  // Lista de valores válidos (sin importar formato)
 }

@@ -3,6 +3,7 @@ package models.entities.Agregacion;
 import lombok.Data;
 import models.entities.Agregacion.Consenso.Consenso;
 import models.entities.Agregacion.Criterios.CriterioDePertenencia;
+import models.entities.Commons.CargaOrigen;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,7 @@ public class Coleccion {
     private String id;
     private String titulo;
     private String descripcion;
+    private List<CargaOrigen> fuentes;
     private List<HechoAgregacion> hechos;
     private List<CriterioDePertenencia> criterios;
     private Consenso metodoConsenso;
@@ -57,6 +59,9 @@ public class Coleccion {
 
     public List<HechoAgregacion> hechosQueCumplenCriterios() {
         return hechos.stream()
+                .filter(hechoAgregacion -> {
+                    return this.fuentes.contains(hechoAgregacion.getCargaOrigen());
+                })
                 .filter(this::cumpleTodosLosCriterios)
                 .toList();
     }
@@ -71,6 +76,10 @@ public class Coleccion {
                 .toList();
     }
 
+    public void consensuar() {
+        this.getMetodoConsenso().consensuarColeccion(this);
+    }
+
     public void reiniciarConsenso() {
         for (HechoAgregacion hecho : hechos) {
             hecho.setEstaConsensuado(false);
@@ -78,16 +87,13 @@ public class Coleccion {
     }
 
     public Integer contarFuentes() {
-        return hechos.stream()
-                .map(HechoAgregacion::getCargaOrigen)
-                .distinct()
-                .toList()
-                .size();
+        return this.getFuentes().size();
     }
 
     private Coleccion(Builder builder) {
         this.titulo = builder.titulo;
         this.descripcion = builder.descripcion;
+        this.fuentes = builder.fuentes;
         this.hechos = builder.hechos != null ? builder.hechos : new ArrayList<>();
         this.criterios = builder.criterios != null ? builder.criterios : new ArrayList<>();
         this.metodoConsenso = builder.metodoConsenso;
@@ -98,15 +104,17 @@ public class Coleccion {
         // Obligatorios
         private final String titulo;
         private final String descripcion;
+        private final List<CargaOrigen> fuentes;
 
         // Opcional
         private List<HechoAgregacion> hechos;
         private List<CriterioDePertenencia> criterios;
         private Consenso metodoConsenso;
 
-        public Builder(String titulo, String descripcion) {
+        public Builder(String titulo, String descripcion, List<CargaOrigen> fuentes) {
             this.titulo = titulo;
             this.descripcion = descripcion;
+            this.fuentes = fuentes;
         }
 
         public Builder hechos(List<HechoAgregacion> hechos) {

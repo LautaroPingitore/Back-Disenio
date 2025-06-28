@@ -116,6 +116,31 @@ public class SwaggerHechoService implements ISwaggerHechoService {
 
     }
 
+    @Override
+    public Mono<Void> guardarHechos(PageInputDTO p, String token) {
+        return this.getAllHechos(p, token)
+                .expand(page -> {
+                    var datos = page.getData();
+
+                    datos.forEach(hecho -> {
+                        HechoProxy hechoProxy = this.convertToHechoProxy((SwaggerHechoOutputDTO) hecho);
+                        var hechoExistente = agregacionHechoRepository.getById(hechoProxy.getId());
+
+                        if (hechoExistente == null) {
+                            this.agregacionHechoRepository.save(HechoAgregacion.fromProxy(hechoProxy));
+                        } else if (!hechoExistente.getFechaActualizacion().equals(hechoProxy.getFechaActualizacion())) {
+                            this.agregacionHechoRepository.update(
+                                    HechoAgregacion.fromProxy(hechoProxy),
+                                    hechoProxy.getId(),
+                                    hechoProxy.getCargaOrigen()
+                            );
+                        }
+                    });
+
+                    return Mono.just(page);
+                }).then();
+    }
+
     private HechoProxy convertToHechoProxy(SwaggerHechoOutputDTO swaggerHecho) {
         HechoProxy hecho = new HechoProxy();
         hecho.setId(swaggerHecho.getId());

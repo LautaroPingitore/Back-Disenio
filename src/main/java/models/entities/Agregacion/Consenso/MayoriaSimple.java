@@ -41,4 +41,9 @@ public class MayoriaSimple implements Consenso {
             }
         }
     }
+
+    @Override
+    public String getString() {
+        return "Mayoria Simple";
+    }
 }

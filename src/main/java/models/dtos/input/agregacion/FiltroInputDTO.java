@@ -16,7 +16,7 @@ public class FiltroInputDTO {
     private Optional<String> fechaFin;
     private Optional<String> pais;
     private Optional<String> cargaOrigen;
-    @ValidEnumNombre(enumClass = ModoNavegacion.class)
+    @ValidEnumNombre(valores = {"CURADA", "IRRESTRICTA"})
     private Optional<String> modoNavegacion;
 
     public FiltroInputDTO(String categoria, String fechaInicio, String fechaFin, String pais, String cargaOrigen, String modoNavegacion) {

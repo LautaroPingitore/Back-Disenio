@@ -43,6 +43,16 @@ public class SwaggerHechoController {
         return this.swaggerHechoService.getHechoById(id, this.extractToken(token));
     }
 
+    @GetMapping("/guardarHechos")
+    public Mono<Void> guardarHecho(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer limit,
+            @RequestHeader("Authorization") String token
+    ) {
+        PageInputDTO paginacion = new PageInputDTO(page, limit);
+        return swaggerHechoService.guardarHechos(paginacion, this.extractToken(token));
+    }
+
     private String extractToken(String authHeader) {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             return authHeader.substring(7);
