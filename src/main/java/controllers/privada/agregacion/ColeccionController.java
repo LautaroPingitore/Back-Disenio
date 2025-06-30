@@ -1,4 +1,4 @@
-package controllers.Privada.agregacion;
+package controllers.privada.agregacion;
 
 import jakarta.validation.Valid;
 import models.dtos.input.agregacion.ColeccionInputDTO;
@@ -7,7 +7,6 @@ import models.dtos.output.agregacion.ColeccionOutputDTO;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import models.dtos.input.agregacion.FiltroInputDTO;
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;

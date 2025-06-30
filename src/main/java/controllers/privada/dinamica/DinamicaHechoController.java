@@ -1,4 +1,4 @@
-package controllers.Privada.dinamica;
+package controllers.privada.dinamica;
 
 import jakarta.validation.Valid;
 import models.dtos.input.dinamica.DinamicaHechoInputDTO;

@@ -1,4 +1,4 @@
-package controllers.Privada.proxy;
+package controllers.privada.proxy;
 
 import jakarta.validation.Valid;
 import models.dtos.input.proxy.SwaggerUserInputDTO;

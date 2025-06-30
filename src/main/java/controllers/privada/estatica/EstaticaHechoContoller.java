@@ -1,4 +1,4 @@
-package controllers.Privada.estatica;
+package controllers.privada.estatica;
 
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;

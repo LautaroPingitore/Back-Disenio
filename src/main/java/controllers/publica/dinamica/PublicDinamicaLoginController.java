@@ -1,4 +1,4 @@
-package controllers.Publica.dinamica;
+package controllers.publica.dinamica;
 
 import jakarta.validation.Valid;
 import models.dtos.input.dinamica.UsuarioInputDTO;

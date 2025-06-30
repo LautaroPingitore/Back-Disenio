@@ -1,4 +1,4 @@
-package controllers.Publica.agregacion;
+package controllers.publica.agregacion;
 
 import jakarta.validation.Valid;
 import models.dtos.input.agregacion.SolicitudInputDTO;

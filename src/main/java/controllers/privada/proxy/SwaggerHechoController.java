@@ -1,4 +1,4 @@
-package controllers.Privada.proxy;
+package controllers.privada.proxy;
 
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;

@@ -1,4 +1,4 @@
-package controllers.Publica.agregacion;
+package controllers.publica.agregacion;
 
 import models.dtos.input.PageInputDTO;
 import models.dtos.input.agregacion.FiltroInputDTO;

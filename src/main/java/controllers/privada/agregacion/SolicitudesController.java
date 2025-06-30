@@ -1,12 +1,9 @@
-package controllers.Privada.agregacion;
+package controllers.privada.agregacion;
 
 
-import jakarta.validation.Valid;
 import models.dtos.input.PageInputDTO;
-import models.dtos.input.agregacion.SolicitudInputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.agregacion.HechoAgregacionOutputDTO;
-import models.dtos.output.agregacion.SolicitudOutputDTO;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.*;
 import services.agregacion.ISolicitudesEliminacionService;
