@@ -1,4 +1,4 @@
-package controllers.agregacion;
+package controllers.Privada.agregacion;
 
 
 import jakarta.validation.Valid;
@@ -13,7 +13,7 @@ import services.agregacion.ISolicitudesEliminacionService;
 
 @Profile("Agregacion")
 @RestController
-@RequestMapping("/agre/solicitudes")
+@RequestMapping("/priv/agre/solicitudes")
 public class SolicitudesController {
     private ISolicitudesEliminacionService solicitudesEliminacionService;
 
@@ -24,13 +24,6 @@ public class SolicitudesController {
     @GetMapping("/health")
     public String health() {
         return "Coleccion Controller is up and running!";
-    }
-
-    @PostMapping
-    public SolicitudOutputDTO crearSolicitud(
-            @Valid @RequestBody SolicitudInputDTO solicitudInputDTO
-    ) {
-        return this.solicitudesEliminacionService.create(solicitudInputDTO);
     }
 
     @GetMapping

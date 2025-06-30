@@ -1,4 +1,4 @@
-package controllers.estatica;
+package controllers.Privada.estatica;
 
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
@@ -9,7 +9,7 @@ import services.estatica.IEstaticaHechoService;
 
 @Profile("Estatica")
 @RestController
-@RequestMapping("/esta/hechos")
+@RequestMapping("/priv/esta/hechos")
 public class EstaticaHechoContoller {
     private IEstaticaHechoService hechoService;
 

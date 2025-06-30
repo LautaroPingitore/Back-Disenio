@@ -1,4 +1,4 @@
-package controllers.proxy;
+package controllers.Privada.proxy;
 
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
@@ -12,7 +12,7 @@ import services.proxy.ISwaggerHechoService;
 
 @Profile("Proxy")
 @RestController
-@RequestMapping("/api/desastres")
+@RequestMapping("/priv/api/desastres")
 public class SwaggerHechoController {
     private final ISwaggerHechoService swaggerHechoService;
 
@@ -52,6 +52,7 @@ public class SwaggerHechoController {
         PageInputDTO paginacion = new PageInputDTO(page, limit);
         return swaggerHechoService.guardarHechos(paginacion, this.extractToken(token));
     }
+
 
     private String extractToken(String authHeader) {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {

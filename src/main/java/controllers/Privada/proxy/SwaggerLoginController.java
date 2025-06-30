@@ -1,4 +1,4 @@
-package controllers.proxy;
+package controllers.Privada.proxy;
 
 import jakarta.validation.Valid;
 import models.dtos.input.proxy.SwaggerUserInputDTO;
@@ -10,7 +10,7 @@ import services.proxy.ISwaggerLoginService;
 
 @Profile("Proxy")
 @RestController
-@RequestMapping("/api/login")
+@RequestMapping("/priv/api/login")
 public class SwaggerLoginController {
     private ISwaggerLoginService swaggerLoginService;
 
