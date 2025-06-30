@@ -12,7 +12,7 @@ import java.util.List;
 
 @Profile("Dinamica")
 @RestController
-@RequestMapping("/priv/din/hechos")
+@RequestMapping("/din/priv/hechos")
 public class DinamicaHechoController {
     private IDinamicaHechoService hechoService;
 

@@ -9,7 +9,7 @@ import services.estatica.IEstaticaHechoService;
 
 @Profile("Estatica")
 @RestController
-@RequestMapping("/priv/esta/hechos")
+@RequestMapping("/esta/priv/hechos")
 public class EstaticaHechoContoller {
     private IEstaticaHechoService hechoService;
 

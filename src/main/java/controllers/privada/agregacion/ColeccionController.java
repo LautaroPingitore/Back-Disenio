@@ -15,7 +15,7 @@ import services.agregacion.IColeccionService;
 
 @Profile("Agregacion")
 @RestController
-@RequestMapping("/priv/agre/colecciones")
+@RequestMapping("/agre/priv/colecciones")
 public class ColeccionController {
 
     private IColeccionService coleccionService;

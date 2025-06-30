@@ -12,7 +12,7 @@ import services.proxy.ISwaggerHechoService;
 
 @Profile("Proxy")
 @RestController
-@RequestMapping("/priv/api/desastres")
+@RequestMapping("/api/priv/desastres")
 public class SwaggerHechoController {
     private final ISwaggerHechoService swaggerHechoService;
 

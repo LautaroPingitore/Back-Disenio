@@ -10,7 +10,7 @@ import services.agregacion.ISolicitudesEliminacionService;
 
 @Profile("Agregacion")
 @RestController
-@RequestMapping("/priv/agre/solicitudes")
+@RequestMapping("/agre/priv/solicitudes")
 public class SolicitudesController {
     private ISolicitudesEliminacionService solicitudesEliminacionService;
 

@@ -10,7 +10,7 @@ import services.proxy.ISwaggerLoginService;
 
 @Profile("Proxy")
 @RestController
-@RequestMapping("/priv/api/login")
+@RequestMapping("/api/priv/login")
 public class SwaggerLoginController {
     private ISwaggerLoginService swaggerLoginService;
 
