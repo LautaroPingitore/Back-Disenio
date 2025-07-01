@@ -4,6 +4,7 @@ package controllers.privada.agregacion;
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.agregacion.HechoAgregacionOutputDTO;
+import models.dtos.output.agregacion.SolicitudOutputDTO;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.*;
 import services.agregacion.ISolicitudesEliminacionService;
@@ -42,12 +43,11 @@ public class SolicitudesController {
         return this.solicitudesEliminacionService.getAllByHecho(paginacion, idHecho);
     }
 
-    @PutMapping("/{idAdmin}/{idSolicitud}/{aceptada}")
-    public HechoAgregacionOutputDTO manejarSolicitud(
-            @PathVariable Long idAdmin,
+    @PutMapping("/{idSolicitud}/{aceptada}")
+    public SolicitudOutputDTO manejarSolicitud(
             @PathVariable Long idSolicitud,
             @PathVariable Boolean aceptada
     ) {
-        return this.solicitudesEliminacionService.manejarSolicitud(idAdmin, idSolicitud, aceptada);
+        return this.solicitudesEliminacionService.manejarSolicitud(idSolicitud, aceptada);
     }
 }

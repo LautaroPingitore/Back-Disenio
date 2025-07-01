@@ -10,6 +10,7 @@ import models.entities.Agregacion.HechoAgregacion;
 import models.entities.Agregacion.SolicitudEliminacion;
 import models.entities.Agregacion.DetectorSpamTFIDF;
 import models.entities.Dinamica.Rol;
+import models.repositories.agregacion.IColeccionRepository;
 import models.repositories.agregacion.ISolicitudEliminacioRepository;
 import models.repositories.agregacion.IAgregacionHechoRepository;
 import models.repositories.dinamica.IUsuarioRepository;
@@ -28,15 +29,15 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
     private ISolicitudEliminacioRepository solicitudesRepositorio;
     private IAgregacionHechoRepository hechosRepositorio;
-    // TODO: Crear un repo para los admins de agregacion
-    private IUsuarioRepository usuarioRepository;
+    private IColeccionRepository collectionRepositorio;
 
     public SolicitudesEliminacionService(ISolicitudEliminacioRepository solicitudesRepositorio,
                                          IAgregacionHechoRepository hechosRepositorio,
-                                         IUsuarioRepository usuarioRepository) {
+                                         IColeccionRepository collectionRepositorio
+    ) {
         this.solicitudesRepositorio = solicitudesRepositorio;
         this.hechosRepositorio = hechosRepositorio;
-        this.usuarioRepository = usuarioRepository;
+        this.collectionRepositorio = collectionRepositorio;
     }
 
     @Override
@@ -94,21 +95,13 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
         return new PageOutputDTO(
                 paginacion.getPage(),
                 paginacion.getLimit(),
-                this.solicitudesRepositorio.countAll(),
+                solicitudes.size(),
                 new ArrayList<>(solicitudes)
         );
     }
 
     @Override
-    public HechoAgregacionOutputDTO manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptada) {
-        var admin = this.usuarioRepository.getById(idAdmin);
-        if(admin == null || !admin.getRol().equals(Rol.ADMINISTRADOR)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Admin no existente"
-            );
-        }
-
+    public SolicitudOutputDTO manejarSolicitud(Long idSolicitud, Boolean aceptada) {
         var solicitud = this.solicitudesRepositorio.getById(idSolicitud);
         if(solicitud == null) {
             throw new ResponseStatusException(
@@ -126,6 +119,14 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
         solicitud.manejarSolicitud(aceptada);
         if(aceptada) {
             this.hechosRepositorio.update(solicitud.getHecho(), solicitud.getHecho().getId(), solicitud.getHecho().getCargaOrigen());
+            var idColecciones = solicitud.getHecho().getColeccionesEnLasQueEsta();
+            idColecciones.forEach(id -> {
+                var coleccion = this.collectionRepositorio.getById(id);
+                if(coleccion != null) {
+                    coleccion.eliminarHecho(solicitud.getHecho().getId());
+                    this.collectionRepositorio.save(coleccion);
+                }
+            });
 
             var solicitudesHecho = this.solicitudesRepositorio.getAllByIdHecho(solicitud.getHecho().getId());
             solicitudesHecho.forEach(s -> {
@@ -137,6 +138,6 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
         }
         this.solicitudesRepositorio.save(solicitud);
 
-        return HechoAgregacionOutputDTO.toOutputDTO(solicitud.getHecho());
+        return SolicitudOutputDTO.toOutputDTOSolicitud(solicitud);
     }
 }

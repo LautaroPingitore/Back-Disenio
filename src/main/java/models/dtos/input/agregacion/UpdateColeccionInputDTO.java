@@ -8,21 +8,17 @@ import models.dtos.validadores.ValidEnumNombre;
 import java.util.List;
 
 @Data
-@AlMenosUnAtributo(campos = {"titulo", "descripcion", "criterios"})
+@AlMenosUnAtributo(campos = {"titulo", "descripcion", "criterios", "fuentes", "metodoConsenso"})
 public class UpdateColeccionInputDTO {
 
     private String titulo;
 
     private String descripcion;
 
-    @ValidEnumNombre(valores = {"DINAMICA", "ESTATICA", "PROXY"},
-            message = "El tipo de criterio debe ser uno de los siguientes: DINAMICA, ESTATICA, PROXY")
     private List<String> fuentes;
 
     @Valid
     private CriterioPertenenciaInputDTO criterios;
 
-    @ValidEnumNombre(valores = {"MULTIPLES MENCIONES", "MAYORIA SIMPLE", "ABSOLUTA"},
-            message = "El metodo de consenso debe ser uno de los siguientes: MULTIPLES MENCIONES, MAYORIA SIMPLE, ABSOLUTA")
     private String metodoConsenso;
 }

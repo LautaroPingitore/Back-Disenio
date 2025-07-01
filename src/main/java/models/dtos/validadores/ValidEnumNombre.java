@@ -11,9 +11,8 @@ import java.lang.annotation.*;
 @Target({ ElementType.FIELD, ElementType.PARAMETER })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidEnumNombre {
-    String message() default "El valor no está permitido";
+    String message() default "Uno o más valores no están permitidos";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
-
-    String[] valores();  // Lista de valores válidos (sin importar formato)
+    String[] valores();
 }

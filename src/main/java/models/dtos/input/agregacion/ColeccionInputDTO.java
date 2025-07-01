@@ -22,11 +22,7 @@ public class ColeccionInputDTO {
     private CriterioPertenenciaInputDTO criterios;
 
     @NotEmpty
-    @ValidEnumNombre(valores = {"DINAMICA", "ESTATICA", "PROXY"},
-                     message = "El tipo de criterio debe ser uno de los siguientes: DINAMICA, ESTATICA, PROXY")
     private List<String> fuentes;
 
-    @ValidEnumNombre(valores = {"MULTIPLES MENCIONES", "MAYORIA SIMPLE", "ABSOLUTA"},
-                     message = "El metodo de consenso debe ser uno de los siguientes: MULTIPLES MENCIONES, MAYORIA SIMPLE, ABSOLUTA")
     private String metodoConsenso;
 }

@@ -3,6 +3,8 @@ package models.entities.Agregacion.Consenso;
 import models.entities.Agregacion.Coleccion;
 import models.entities.Agregacion.HechoAgregacion;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,6 +21,7 @@ public class Absoluta implements Consenso{
             String titulo = hecho.getTitulo();
 
             List<HechoAgregacion> hechosMismoTitulo = coleccion.getHechosPorTitulo(titulo);
+            System.out.println(hechosMismoTitulo);
 
             var listaHechosConsensuados = new ArrayList<HechoAgregacion>();
             listaHechosConsensuados.add(hecho);
@@ -26,10 +29,17 @@ public class Absoluta implements Consenso{
             for (HechoAgregacion h : hechosMismoTitulo) {
                 if(h.getEstaConsensuado()) continue; //verifica si ya está consensuado el otro hecho
 
+                LocalDate fecha1 = hecho.getFechaAcontecimiento()
+                        .toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+                LocalDate fecha2 = h.getFechaAcontecimiento()
+                        .toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+                Boolean distintoHecho = !hecho.equals(h);
+                Boolean mismoTitulo = hecho.getTitulo().trim().equalsIgnoreCase(h.getTitulo().trim());
+                Boolean mismaFecha = fecha1.equals(fecha2);
+
                 // Si el hecho actual no tiene los mismos atributos que h
-                if (!hecho.equals(h) &&
-                        hecho.getCategoria().getNombre().equals(h.getCategoria().getNombre())
-                        && hecho.getFechaAcontecimiento().equals(h.getFechaAcontecimiento())
+                if (distintoHecho && mismoTitulo && mismaFecha
                 ) {
                     listaHechosConsensuados.add(h); //si el hecho actual y h son iguales, los agrego a la lista de consensuados
                 }

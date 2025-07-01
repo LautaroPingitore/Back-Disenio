@@ -64,8 +64,6 @@ public class SwaggerHechoService implements ISwaggerHechoService {
                 ));
     }
 
-
-
     @Override
     public Mono<SwaggerHechoOutputDTO> getHechoById(Long id, String token) {
         return webClient
@@ -121,7 +119,28 @@ public class SwaggerHechoService implements ISwaggerHechoService {
 
     @Override
     public Mono<Void> guardarHechos(PageInputDTO p, String token) {
-        return this.actualizarHechos(token);
+        return this.getAllHechos(p, token)
+                .flatMap(pageOutputDTO -> {
+                    List<HechoProxy> hechos = pageOutputDTO.getData().stream()
+                            .map(hecho -> this.convertToHechoProxy((SwaggerHechoOutputDTO) hecho))
+                            .toList();
+
+                    hechos.forEach(h -> {
+                        var existente = this.agregacionHechoRepository.getByOrigen(h.getCargaOrigen(), h.getId());
+                        if(existente != null &&
+                                !existente.getFechaActualizacion().equals(h.getFechaActualizacion())) {
+                            this.agregacionHechoRepository.update(
+                                    HechoAgregacion.fromProxy(h),
+                                    h.getId(),
+                                    h.getCargaOrigen()
+                            );
+                        } else {
+                            this.agregacionHechoRepository.save(HechoAgregacion.fromProxy(h));
+                        }
+                    });
+
+                    return Mono.empty();
+                });
     }
 
     private HechoProxy convertToHechoProxy(SwaggerHechoOutputDTO swaggerHecho) {
@@ -132,7 +151,7 @@ public class SwaggerHechoService implements ISwaggerHechoService {
 
         var categoria = this.categoriaRepository.getByName(swaggerHecho.getCategoria());
         if(categoria == null) {
-            this.categoriaRepository.save(new Categoria(swaggerHecho.getCategoria()));
+            categoria = this.categoriaRepository.save(new Categoria(swaggerHecho.getCategoria()));
         }
         hecho.setCategoria(categoria);
 

@@ -44,13 +44,13 @@ public class Coleccion {
 
         if (hecho.getEstaDisponible()) {
             hechos.add(hecho);
-        } else {
-            throw new IllegalArgumentException("El hecho no se puede agregar ya que no está disponible");
         }
     }
 
-    public void eliminarHecho(HechoAgregacion hecho) {
-        hechos.remove(hecho);
+    public void eliminarHecho(Long idHecho) {
+        hechos.stream()
+                .filter(h -> h.getId().equals(idHecho))
+                .findFirst().ifPresent(hecho -> hecho.setEstaDisponible(false));
     }
 
     public Boolean cumpleTodosLosCriterios(HechoAgregacion hecho) {
@@ -59,15 +59,14 @@ public class Coleccion {
 
     public List<HechoAgregacion> hechosQueCumplenCriterios() {
         return hechos.stream()
-                .filter(hechoAgregacion -> {
-                    return this.fuentes.contains(hechoAgregacion.getCargaOrigen());
-                })
+                .filter(hechoAgregacion -> this.fuentes.contains(hechoAgregacion.getCargaOrigen()))
                 .filter(this::cumpleTodosLosCriterios)
+                .distinct()
                 .toList();
     }
 
     public void refactorizarHechosQueCumplenCriterios() {
-        this.hechos = new ArrayList<>(this.hechosQueCumplenCriterios());
+        this.setHechos(new ArrayList<>(this.hechosQueCumplenCriterios()));
     }
 
     public List<HechoAgregacion> getHechosPorTitulo(String titulo) {

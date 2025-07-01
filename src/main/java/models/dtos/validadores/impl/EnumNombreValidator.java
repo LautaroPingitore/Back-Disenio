@@ -4,11 +4,12 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import models.dtos.validadores.ValidEnumNombre;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class EnumNombreValidator implements ConstraintValidator<ValidEnumNombre, String> {
+public class EnumNombreValidator implements ConstraintValidator<ValidEnumNombre, List<String>> {
 
     private Set<String> valoresNormalizados;
 
@@ -20,14 +21,16 @@ public class EnumNombreValidator implements ConstraintValidator<ValidEnumNombre,
     }
 
     @Override
-    public boolean isValid(String value, ConstraintValidatorContext context) {
-        if (value == null) return true; // o false si querés que null sea inválido
-        return valoresNormalizados.contains(normalizar(value));
+    public boolean isValid(List<String> values, ConstraintValidatorContext context) {
+        if (values == null || values.isEmpty()) return true;
+
+        return values.stream()
+                .allMatch(value -> valoresNormalizados.contains(normalizar(value)));
     }
 
     private String normalizar(String input) {
         return input == null ? null :
-                input.replaceAll("\\s+", "") // eliminar todos los espacios
-                        .toUpperCase();        // ignorar mayúsculas/minúsculas
+                input.replaceAll("\\s+", "")
+                        .toUpperCase();
     }
 }

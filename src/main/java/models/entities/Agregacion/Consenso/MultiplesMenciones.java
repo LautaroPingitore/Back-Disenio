@@ -3,6 +3,8 @@ package models.entities.Agregacion.Consenso;
 import models.entities.Agregacion.Coleccion;
 import models.entities.Agregacion.HechoAgregacion;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 public class MultiplesMenciones implements Consenso {
@@ -20,10 +22,17 @@ public class MultiplesMenciones implements Consenso {
             for (HechoAgregacion h : hechosMismoTitulo) {
                 if(h.getEstaConsensuado()) continue; //verifica si ya está consensuado el otro hecho
 
+                LocalDate fecha1 = hecho.getFechaAcontecimiento()
+                        .toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+                LocalDate fecha2 = h.getFechaAcontecimiento()
+                        .toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+                Boolean distintoHecho = !hecho.equals(h);
+                Boolean mismoTitulo = hecho.getTitulo().trim().equalsIgnoreCase(h.getTitulo().trim());
+                Boolean mismaFecha = fecha1.equals(fecha2);
+
                 // Si el hecho actual no tiene los mismos atributos que h
-                if (!hecho.equals(h) &&
-                        hecho.getCategoria().getNombre().equals(h.getCategoria().getNombre())
-                        && hecho.getFechaAcontecimiento().equals(h.getFechaAcontecimiento())
+                if (distintoHecho && mismoTitulo && mismaFecha
                 ) {
                     hecho.setEstaConsensuado(true); //asigno que el hecho actual está consensuado
                     h.setEstaConsensuado(true);

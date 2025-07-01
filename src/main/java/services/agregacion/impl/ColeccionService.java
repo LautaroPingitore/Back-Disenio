@@ -194,8 +194,23 @@ public class ColeccionService implements IColeccionService {
             this.asignarCriteriosPertenenciaDTO(coleccionExistente, coleccion.getCriterios());
             coleccionExistente.refactorizarHechosQueCumplenCriterios();
 
-            var hechosEliminados = Stream.concat(hechosViejos.stream(), hechosViejos.stream());
-            this.actualizarHechosEliminados(hechosEliminados, coleccionExistente.getId());
+            var hechosEliminados = hechosViejos.stream()
+                    .filter(h -> !coleccionExistente.getHechos().contains(h))
+                    .collect(Collectors.toList());
+
+            this.hechosRepository.getHechosSinColeccion()
+                    .forEach(h -> {
+                        if (coleccionExistente.getFuentes().contains(h.getCargaOrigen())
+                                && coleccionExistente.cumpleTodosLosCriterios(h)
+                                && !coleccionExistente.estaEnColeccion(h.getId())) {
+                            h.agregarColeccion(coleccionExistente.getId());
+                            coleccionExistente.agregarHecho(h);
+                            this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+                        }
+                    });
+            this.coleccionRepository.save(coleccionExistente);
+
+            if(!hechosViejos.isEmpty()) this.actualizarHechosEliminados(hechosEliminados, coleccionExistente.getId());
 
             this.agregarHechos(coleccionExistente);
         }
@@ -217,11 +232,23 @@ public class ColeccionService implements IColeccionService {
 
             var hechosViejos = coleccionExistente.getHechos();
             coleccionExistente.refactorizarHechosQueCumplenCriterios();
-            var hechosRemovidos = Stream.concat(hechosViejos.stream(), coleccionExistente.getHechos().stream());
+            var hechosRemovidos = hechosViejos.stream()
+                    .filter(h -> !coleccionExistente.getHechos().contains(h))
+                    .collect(Collectors.toList());
 
-            if(hechosRemovidos.findAny().isPresent()) {
-                this.actualizarHechosEliminados(hechosRemovidos, coleccionExistente.getId());
-            }
+            this.hechosRepository.getHechosSinColeccion()
+                    .forEach(h -> {
+                        if (coleccionExistente.getFuentes().contains(h.getCargaOrigen())
+                                && coleccionExistente.cumpleTodosLosCriterios(h)
+                                && !coleccionExistente.estaEnColeccion(h.getId())) {
+                            h.agregarColeccion(coleccionExistente.getId());
+                            coleccionExistente.agregarHecho(h);
+                            this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+                        }
+                    });
+            this.coleccionRepository.save(coleccionExistente);
+
+            this.actualizarHechosEliminados(hechosRemovidos, coleccionExistente.getId());
         }
 
         if(coleccion.getMetodoConsenso() != null) {
@@ -263,7 +290,7 @@ public class ColeccionService implements IColeccionService {
             coleccion.consensuar();
         }
 
-        List<HechoAgregacion> hechosFiltrados = this.getHechosFiltered(paginacion, coleccion.getHechos(), filtro);
+        List<HechoAgregacion> hechosFiltrados = this.getHechosFiltered(paginacion, coleccion.getHechosDisponibles(), filtro);
         List<HechoAgregacionOutputDTO> hechosOutputDTO = hechosFiltrados.stream()
                 .map(HechoAgregacionOutputDTO::toOutputDTO)
                 .toList();
@@ -294,7 +321,9 @@ public class ColeccionService implements IColeccionService {
                 .flatMap(c -> {
                     var hechosViejos = c.getHechos();
                     c.refactorizarHechosQueCumplenCriterios();
-                    var hechosRemovidos = Stream.concat(hechosViejos.stream(), c.getHechos().stream());
+                    var hechosRemovidos = hechosViejos.stream()
+                            .filter(h -> !c.getHechos().contains(h))
+                            .collect(Collectors.toList());
 
                     this.hechosRepository.getHechosSinColeccion()
                             .forEach(h -> {
@@ -365,7 +394,7 @@ public class ColeccionService implements IColeccionService {
                 .toList();
     }
 
-    private void actualizarHechosEliminados(Stream<HechoAgregacion> hechosRemovidos, String idColeccion) {
+    private void actualizarHechosEliminados(List<HechoAgregacion> hechosRemovidos, String idColeccion) {
         hechosRemovidos.forEach(h -> {
             h.eliminarColeccion(idColeccion);
             this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());

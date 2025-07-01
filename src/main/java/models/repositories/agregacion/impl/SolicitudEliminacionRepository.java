@@ -34,7 +34,7 @@ public class SolicitudEliminacionRepository implements ISolicitudEliminacioRepos
 
         this.solicitudes.put(id, solicitud);
         this.hechoToSolicitudes
-                .computeIfAbsent(id, k -> new ArrayList<>())
+                .computeIfAbsent(solicitud.getHecho().getId(), k -> new ArrayList<>())
                 .add(solicitud);
 
         return solicitud;
@@ -56,17 +56,21 @@ public class SolicitudEliminacionRepository implements ISolicitudEliminacioRepos
 
     @Override
     public List<SolicitudEliminacion> getByIdHecho(PageInputDTO paginacion, Long id) {
-        List<SolicitudEliminacion> lista = this.hechoToSolicitudes.getOrDefault(id, new ArrayList<>());
-
         int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
-        int endIndex = Math.min(starIndex + paginacion.getLimit(), this.countAll());
+
+        List<SolicitudEliminacion> lista = this.hechoToSolicitudes.get(id);
+        if(lista == null || lista.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        int endIndex = Math.min(starIndex + paginacion.getLimit(), lista.size());
 
         return lista.subList(starIndex, endIndex);
     }
 
     @Override
     public List<SolicitudEliminacion> getAllByIdHecho(Long id) {
-        return this.hechoToSolicitudes.getOrDefault(id, new ArrayList<>());
+        return new ArrayList<>(this.hechoToSolicitudes.get(id));
     }
 
     @Override

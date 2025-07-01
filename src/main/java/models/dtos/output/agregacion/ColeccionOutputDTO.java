@@ -33,7 +33,7 @@ public class ColeccionOutputDTO {
         }
 
         coleccionOutputDTO.setHechos(new ArrayList<>());
-        coleccion.getHechos().forEach(hecho -> {
+        coleccion.getHechosDisponibles().forEach(hecho -> {
             var hechoOutputDTO = HechoAgregacionOutputDTO.toOutputDTO(hecho);
             coleccionOutputDTO.getHechos().add(hechoOutputDTO);
         });
