@@ -1,4 +1,4 @@
-package controllers.agregacion;
+package controllers.privada.agregacion;
 
 import jakarta.validation.Valid;
 import models.dtos.input.agregacion.ColeccionInputDTO;
@@ -7,7 +7,6 @@ import models.dtos.output.agregacion.ColeccionOutputDTO;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import models.dtos.input.agregacion.FiltroInputDTO;
 import models.dtos.input.PageInputDTO;
 import models.dtos.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +15,7 @@ import services.agregacion.IColeccionService;
 
 @Profile("Agregacion")
 @RestController
-@RequestMapping("/agre/colecciones")
+@RequestMapping("/agre/priv/colecciones")
 public class ColeccionController {
 
     private IColeccionService coleccionService;
@@ -67,23 +66,6 @@ public class ColeccionController {
             @PathVariable String idColeccion
     ) {
         return this.coleccionService.deleteById(idColeccion);
-    }
-
-    @GetMapping("/{idColeccion}/hechos")
-    public Mono<PageOutputDTO> getHechosColeccion(
-            @PathVariable String idColeccion,
-            @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer limit,
-            @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) String fechaInicio,
-            @RequestParam(required = false) String fechaFin,
-            @RequestParam(required = false) String pais,
-            @RequestParam(required = false) String cargaOrigen
-    ) {
-        PageInputDTO paginacion = new PageInputDTO(page, limit);
-        FiltroInputDTO filtro = new FiltroInputDTO(categoria, fechaInicio, fechaFin, pais, cargaOrigen);
-
-        return this.coleccionService.getAllHechosColeccion(idColeccion, paginacion, filtro);
     }
 
     // Para tests

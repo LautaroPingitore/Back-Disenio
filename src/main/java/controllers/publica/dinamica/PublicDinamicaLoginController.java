@@ -1,4 +1,4 @@
-package controllers.dinamica;
+package controllers.publica.dinamica;
 
 import jakarta.validation.Valid;
 import models.dtos.input.dinamica.UsuarioInputDTO;
@@ -11,10 +11,10 @@ import services.dinamica.IDinamicaUsuarioService;
 @Profile("Dinamica")
 @RestController
 @RequestMapping("/din/login")
-public class DinamicaLoginController {
+public class PublicDinamicaLoginController {
     private IDinamicaUsuarioService usuarioService;
 
-    public DinamicaLoginController(IDinamicaUsuarioService usuarioService) {
+    public PublicDinamicaLoginController(IDinamicaUsuarioService usuarioService) {
         this.usuarioService = usuarioService;
     }
 

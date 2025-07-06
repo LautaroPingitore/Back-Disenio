@@ -21,18 +21,21 @@ public class HechoAgregacion {
     private Ciudad ciudad;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
+    private Date fechaActualizacion;
     private List<Etiqueta> etiquetas;
     private List<Multimedia> multimedia;
     private CargaOrigen cargaOrigen;
 
     private Boolean estaDisponible = true;
     private List<String> coleccionesEnLasQueEsta = new ArrayList<>();
+    private Boolean estaConsensuado = false;
 
     public void agregarColeccion(String id) {
         if(id != null && !id.trim().isEmpty()) {
             this.coleccionesEnLasQueEsta.add(id);
         }
     }
+
     public void eliminarColeccion(String id) { this.coleccionesEnLasQueEsta.remove(id); }
     public void eliminarHecho() {
         this.estaDisponible = false;
@@ -79,6 +82,7 @@ public class HechoAgregacion {
                 hecho.getCargaOrigen()
         )
                 .coordenadas(hecho.getCoordenadas())
+                .fechaActualizacion(hecho.getFechaActualizacion())
                 .build();
     }
 
@@ -93,6 +97,7 @@ public class HechoAgregacion {
 
         this.coordenadas = builder.coordenadas;
         this.ciudad = builder.ciudad;
+        this.fechaActualizacion = builder.fechaActualizacion;
 
         this.etiquetas = builder.etiquetas;
         this.multimedia = builder.multimedia;
@@ -115,6 +120,7 @@ public class HechoAgregacion {
         // Opcionales
         private List<Etiqueta> etiquetas;
         private List<Multimedia> multimedia;
+        private Date fechaActualizacion;
 
         public Builder(Long idFuente, String titulo, String descripcion, Categoria categoria, Date fechaAcontecimiento, Date fechaCarga, CargaOrigen cargaOrigen) {
             this.idFuente = idFuente;
@@ -143,6 +149,11 @@ public class HechoAgregacion {
 
         public Builder multimedia(List<Multimedia> multimedia) {
             this.multimedia = multimedia;
+            return this;
+        }
+
+        public Builder fechaActualizacion(Date fechaActualizacion) {
+            this.fechaActualizacion = fechaActualizacion;
             return this;
         }
 

@@ -11,5 +11,5 @@ public interface ISolicitudesEliminacionService {
     public SolicitudOutputDTO create(SolicitudInputDTO solicitudInputDTO);
     public PageOutputDTO getAllSolicitudes(PageInputDTO paginacion);
     public PageOutputDTO getAllByHecho(PageInputDTO paginacion, Long idHecho);
-    public HechoAgregacionOutputDTO manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptada);
+    public SolicitudOutputDTO manejarSolicitud(Long idSolicitud, Boolean aceptada);
 }

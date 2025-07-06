@@ -9,6 +9,7 @@ import models.dtos.output.agregacion.ColeccionOutputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.agregacion.HechoAgregacionOutputDTO;
 import models.entities.Agregacion.Coleccion;
+import models.entities.Agregacion.Consenso.*;
 import models.entities.Agregacion.Criterios.CriterioSegunCategoria;
 import models.entities.Agregacion.Criterios.CriterioSegunFecha;
 import models.entities.Agregacion.Criterios.CriterioSegunLugar;
@@ -19,6 +20,7 @@ import models.entities.Commons.Categoria;
 import models.entities.Commons.Pais;
 import models.entities.Commons.Utils.ParseFecha;
 import models.entities.Commons.Utils.StringToCargaOrigen;
+import models.entities.Commons.Utils.StringToModoNavegacion;
 import models.repositories.agregacion.IColeccionRepository;
 import models.repositories.agregacion.IAgregacionHechoRepository;
 import models.repositories.general.ICategoriaRepository;
@@ -31,10 +33,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import services.agregacion.IColeccionService;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -50,6 +49,11 @@ public class ColeccionService implements IColeccionService {
     private IAgregacionHechoRepository hechosRepository;
     private ICategoriaRepository categoriaRepository;
     private IPaisRepository paisRepository;
+    private Map<String, Consenso> estrategiasConsenso = Map.of(
+            "MULTIPLESMENCIONES", new MultiplesMenciones(),
+            "MAYORIASIMPLE", new MayoriaSimple(),
+            "ABSOLUTA", new Absoluta()
+    );
 
 
     public ColeccionService(IColeccionRepository coleccionRepository, IAgregacionHechoRepository hechosRepository,
@@ -69,10 +73,36 @@ public class ColeccionService implements IColeccionService {
             );
         }
 
+        var fuentes = new ArrayList<CargaOrigen>();
+        coleccionInputDTO.getFuentes().forEach(f -> {
+            CargaOrigen fuente = StringToCargaOrigen.ParsearCargaOrigen(f.toUpperCase().replaceAll(" ", ""));
+            if (fuente == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Fuente no valida (Valores validos: Dinamica, , Estatica, Proxy)"
+                );
+            }
+            fuentes.add(fuente);
+        });
+
         Coleccion coleccion = new Coleccion.Builder(
                 coleccionInputDTO.getTitulo(),
-                coleccionInputDTO.getDescripcion()
+                coleccionInputDTO.getDescripcion(),
+                fuentes
         ).build();
+
+        if(coleccionInputDTO.getMetodoConsenso() != null) {
+            var estartegia = coleccionInputDTO.getMetodoConsenso().toUpperCase().replaceAll(" ", "");
+            Consenso metodo = this.estrategiasConsenso.get(estartegia);
+            if(metodo == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Metodo de consenso no valido (Valores validos: Multiples Menciones, Mayoria Simple, Absoluta)"
+                );
+            }
+
+            coleccion.setMetodoConsenso(metodo);
+        }
 
         this.asignarCriteriosPertenenciaDTO(coleccion, coleccionInputDTO.getCriterios());
 
@@ -164,10 +194,74 @@ public class ColeccionService implements IColeccionService {
             this.asignarCriteriosPertenenciaDTO(coleccionExistente, coleccion.getCriterios());
             coleccionExistente.refactorizarHechosQueCumplenCriterios();
 
-            var hechosEliminados = Stream.concat(hechosViejos.stream(), hechosViejos.stream());
-            this.actualizarHechosEliminados(hechosEliminados, coleccionExistente.getId());
+            var hechosEliminados = hechosViejos.stream()
+                    .filter(h -> !coleccionExistente.getHechos().contains(h))
+                    .collect(Collectors.toList());
+
+            this.hechosRepository.getHechosSinColeccion()
+                    .forEach(h -> {
+                        if (coleccionExistente.getFuentes().contains(h.getCargaOrigen())
+                                && coleccionExistente.cumpleTodosLosCriterios(h)
+                                && !coleccionExistente.estaEnColeccion(h.getId())) {
+                            h.agregarColeccion(coleccionExistente.getId());
+                            coleccionExistente.agregarHecho(h);
+                            this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+                        }
+                    });
+            this.coleccionRepository.save(coleccionExistente);
+
+            if(!hechosViejos.isEmpty()) this.actualizarHechosEliminados(hechosEliminados, coleccionExistente.getId());
 
             this.agregarHechos(coleccionExistente);
+        }
+
+        if(coleccion.getFuentes() != null && !coleccion.getFuentes().isEmpty()) {
+            var fuentes = new ArrayList<CargaOrigen>();
+            coleccion.getFuentes().forEach(f -> {
+                CargaOrigen fuente = StringToCargaOrigen.ParsearCargaOrigen(f.toUpperCase().replaceAll(" ", ""));
+                if (fuente == null) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Fuente no valida (Valores validos: Dinamica, Estatica, Proxy)"
+                    );
+                }
+                fuentes.add(fuente);
+            });
+
+            coleccionExistente.setFuentes(fuentes);
+
+            var hechosViejos = coleccionExistente.getHechos();
+            coleccionExistente.refactorizarHechosQueCumplenCriterios();
+            var hechosRemovidos = hechosViejos.stream()
+                    .filter(h -> !coleccionExistente.getHechos().contains(h))
+                    .collect(Collectors.toList());
+
+            this.hechosRepository.getHechosSinColeccion()
+                    .forEach(h -> {
+                        if (coleccionExistente.getFuentes().contains(h.getCargaOrigen())
+                                && coleccionExistente.cumpleTodosLosCriterios(h)
+                                && !coleccionExistente.estaEnColeccion(h.getId())) {
+                            h.agregarColeccion(coleccionExistente.getId());
+                            coleccionExistente.agregarHecho(h);
+                            this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+                        }
+                    });
+            this.coleccionRepository.save(coleccionExistente);
+
+            this.actualizarHechosEliminados(hechosRemovidos, coleccionExistente.getId());
+        }
+
+        if(coleccion.getMetodoConsenso() != null) {
+            var estartegia = coleccion.getMetodoConsenso().toUpperCase().replaceAll(" ", "");
+            Consenso metodo = this.estrategiasConsenso.get(estartegia);
+            if(metodo == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Metodo de consenso no valido (Valores validos: Multiples Menciones, Mayoria Simple, Absoluta)"
+                );
+            }
+
+            coleccionExistente.setMetodoConsenso(metodo);
         }
 
         this.coleccionRepository.save(coleccionExistente);
@@ -189,10 +283,14 @@ public class ColeccionService implements IColeccionService {
         Date fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
         Pais pais = this.paisRepository.getByName(filtroDTO.getPais().orElse(null));
         CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().orElse(null));
+        ModoNavegacion modoNavegacion = StringToModoNavegacion.ParsearModoNavegacion(filtroDTO.getModoNavegacion().orElse(null));
 
-        FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen);
+        FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen, modoNavegacion);
+        if(modoNavegacion != null && modoNavegacion.equals(ModoNavegacion.CURADA)) {
+            coleccion.consensuar();
+        }
 
-        List<HechoAgregacion> hechosFiltrados = this.getHechosFiltered(paginacion, coleccion.getHechos(), filtro);
+        List<HechoAgregacion> hechosFiltrados = this.getHechosFiltered(paginacion, coleccion.getHechosDisponibles(), filtro);
         List<HechoAgregacionOutputDTO> hechosOutputDTO = hechosFiltrados.stream()
                 .map(HechoAgregacionOutputDTO::toOutputDTO)
                 .toList();
@@ -223,11 +321,15 @@ public class ColeccionService implements IColeccionService {
                 .flatMap(c -> {
                     var hechosViejos = c.getHechos();
                     c.refactorizarHechosQueCumplenCriterios();
-                    var hechosRemovidos = Stream.concat(hechosViejos.stream(), c.getHechos().stream());
+                    var hechosRemovidos = hechosViejos.stream()
+                            .filter(h -> !c.getHechos().contains(h))
+                            .collect(Collectors.toList());
 
                     this.hechosRepository.getHechosSinColeccion()
                             .forEach(h -> {
-                                if (c.cumpleTodosLosCriterios(h) && !c.estaEnColeccion(h.getId())) {
+                                if (c.getFuentes().contains(h.getCargaOrigen())
+                                        && c.cumpleTodosLosCriterios(h)
+                                        && !c.estaEnColeccion(h.getId())) {
                                     h.agregarColeccion(c.getId());
                                     c.agregarHecho(h);
                                     this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
@@ -280,6 +382,9 @@ public class ColeccionService implements IColeccionService {
     private void agregarHechos(Coleccion coleccion) {
         List<HechoAgregacion> hechos = this.hechosRepository.getAllHechos();
         List<HechoAgregacion> hechosColeccion = hechos.stream()
+                .filter(h -> {
+                    return coleccion.getFuentes().contains(h.getCargaOrigen());
+                })
                 .filter(coleccion::cumpleTodosLosCriterios)
                 .peek(h -> {
                     h.agregarColeccion(coleccion.getId());
@@ -289,7 +394,7 @@ public class ColeccionService implements IColeccionService {
                 .toList();
     }
 
-    private void actualizarHechosEliminados(Stream<HechoAgregacion> hechosRemovidos, String idColeccion) {
+    private void actualizarHechosEliminados(List<HechoAgregacion> hechosRemovidos, String idColeccion) {
         hechosRemovidos.forEach(h -> {
             h.eliminarColeccion(idColeccion);
             this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());

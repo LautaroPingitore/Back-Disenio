@@ -1,9 +1,7 @@
-package controllers.agregacion;
+package controllers.privada.agregacion;
 
 
-import jakarta.validation.Valid;
 import models.dtos.input.PageInputDTO;
-import models.dtos.input.agregacion.SolicitudInputDTO;
 import models.dtos.output.PageOutputDTO;
 import models.dtos.output.agregacion.HechoAgregacionOutputDTO;
 import models.dtos.output.agregacion.SolicitudOutputDTO;
@@ -13,7 +11,7 @@ import services.agregacion.ISolicitudesEliminacionService;
 
 @Profile("Agregacion")
 @RestController
-@RequestMapping("/agre/solicitudes")
+@RequestMapping("/agre/priv/solicitudes")
 public class SolicitudesController {
     private ISolicitudesEliminacionService solicitudesEliminacionService;
 
@@ -24,13 +22,6 @@ public class SolicitudesController {
     @GetMapping("/health")
     public String health() {
         return "Coleccion Controller is up and running!";
-    }
-
-    @PostMapping
-    public SolicitudOutputDTO crearSolicitud(
-            @Valid @RequestBody SolicitudInputDTO solicitudInputDTO
-    ) {
-        return this.solicitudesEliminacionService.create(solicitudInputDTO);
     }
 
     @GetMapping
@@ -52,12 +43,11 @@ public class SolicitudesController {
         return this.solicitudesEliminacionService.getAllByHecho(paginacion, idHecho);
     }
 
-    @PutMapping("/{idAdmin}/{idSolicitud}/{aceptada}")
-    public HechoAgregacionOutputDTO manejarSolicitud(
-            @PathVariable Long idAdmin,
+    @PutMapping("/{idSolicitud}/{aceptada}")
+    public SolicitudOutputDTO manejarSolicitud(
             @PathVariable Long idSolicitud,
             @PathVariable Boolean aceptada
     ) {
-        return this.solicitudesEliminacionService.manejarSolicitud(idAdmin, idSolicitud, aceptada);
+        return this.solicitudesEliminacionService.manejarSolicitud(idSolicitud, aceptada);
     }
 }
