@@ -2,6 +2,7 @@ package models.entities.Agregacion;
 
 import lombok.Data;
 import models.entities.Agregacion.Consenso.Consenso;
+import models.entities.Agregacion.Consenso.ConsensoBasico;
 import models.entities.Agregacion.Criterios.CriterioDePertenencia;
 import models.entities.Commons.CargaOrigen;
 
@@ -16,7 +17,7 @@ public class Coleccion {
     private List<CargaOrigen> fuentes;
     private List<HechoAgregacion> hechos;
     private List<CriterioDePertenencia> criterios;
-    private Consenso metodoConsenso;
+    private ConsensoBasico metodoConsenso;
     private Boolean eliminado;
 
     public Boolean estaEnColeccion(Long id) {
@@ -71,7 +72,7 @@ public class Coleccion {
 
     public List<HechoAgregacion> getHechosPorTitulo(String titulo) {
         return hechos.stream()
-                .filter(h -> h.getTitulo().equalsIgnoreCase(titulo))
+                .filter(h -> h.getEstaDisponible() && h.getTitulo().equalsIgnoreCase(titulo))
                 .toList();
     }
 
@@ -108,7 +109,7 @@ public class Coleccion {
         // Opcional
         private List<HechoAgregacion> hechos;
         private List<CriterioDePertenencia> criterios;
-        private Consenso metodoConsenso;
+        private ConsensoBasico metodoConsenso;
 
         public Builder(String titulo, String descripcion, List<CargaOrigen> fuentes) {
             this.titulo = titulo;
@@ -126,7 +127,7 @@ public class Coleccion {
             return this;
         }
 
-        public Builder metodoConsenso(Consenso metodoConsenso) {
+        public Builder metodoConsenso(ConsensoBasico metodoConsenso) {
             this.metodoConsenso = metodoConsenso;
             return this;
         }

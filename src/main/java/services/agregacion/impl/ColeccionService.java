@@ -49,7 +49,7 @@ public class ColeccionService implements IColeccionService {
     private IAgregacionHechoRepository hechosRepository;
     private ICategoriaRepository categoriaRepository;
     private IPaisRepository paisRepository;
-    private Map<String, Consenso> estrategiasConsenso = Map.of(
+    private Map<String, ConsensoBasico> estrategiasConsenso = Map.of(
             "MULTIPLESMENCIONES", new MultiplesMenciones(),
             "MAYORIASIMPLE", new MayoriaSimple(),
             "ABSOLUTA", new Absoluta()
@@ -93,7 +93,7 @@ public class ColeccionService implements IColeccionService {
 
         if(coleccionInputDTO.getMetodoConsenso() != null) {
             var estartegia = coleccionInputDTO.getMetodoConsenso().toUpperCase().replaceAll(" ", "");
-            Consenso metodo = this.estrategiasConsenso.get(estartegia);
+            ConsensoBasico metodo = this.estrategiasConsenso.get(estartegia);
             if(metodo == null) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
@@ -253,7 +253,7 @@ public class ColeccionService implements IColeccionService {
 
         if(coleccion.getMetodoConsenso() != null) {
             var estartegia = coleccion.getMetodoConsenso().toUpperCase().replaceAll(" ", "");
-            Consenso metodo = this.estrategiasConsenso.get(estartegia);
+            ConsensoBasico metodo = this.estrategiasConsenso.get(estartegia);
             if(metodo == null) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,

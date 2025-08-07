@@ -366,23 +366,35 @@ package "Servicio de Agregacion" {
         CURADA
     }
 
-    interface Consenso {
-        + void consensuarColeccion(Coleccion coleccion);
+    abstract Consenso {
+        + void consensuarColeccion(Coleccion);
+        # List<HechoAgregacion> hechosMismoTitulo(Coleccion, HechoAgregacion);
+        # void verificarYAgregar(List<HechoAgregacion>, HechoAgregacion, HechoAgregacion);
+        # void metodoVerificacion(List<HechoAgregacion>, Coleccion);
         + String getString();
     }
 
-    class Absoluta implements Consenso {
-        + void consensuarColeccion(Coleccion coleccion)
+    class Absoluta extends Consenso {
+        + void consensuarColeccion(Coleccion);
+        # List<HechoAgregacion> hechosMismoTitulo(Coleccion, HechoAgregacion);
+        # void verificarYAgregar(List<HechoAgregacion>, HechoAgregacion, HechoAgregacion);
+        # void metodoVerificacion(List<HechoAgregacion>, Coleccion);
         + String getString()
     }
 
-    class MayoriaSimple implements Consenso {
-        + void consensuarColeccion(Coleccion coleccion)
+    class MayoriaSimple extends Consenso {
+        + void consensuarColeccion(Coleccion);
+        # List<HechoAgregacion> hechosMismoTitulo(Coleccion, HechoAgregacion);
+        # void verificarYAgregar(List<HechoAgregacion>, HechoAgregacion, HechoAgregacion);
+        # void metodoVerificacion(List<HechoAgregacion>, Coleccion);
         + String getString()
     }
 
-    class MultiplesMenciones implements Consenso {
-        + void consensuarColeccion(Coleccion coleccion)
+    class MultiplesMenciones extends Consenso {
+        + void consensuarColeccion(Coleccion);
+        # List<HechoAgregacion> hechosMismoTitulo(Coleccion, HechoAgregacion);
+        # void verificarYAgregar(List<HechoAgregacion>, HechoAgregacion, HechoAgregacion);
+        # void metodoVerificacion(List<HechoAgregacion>, Coleccion);
         + String getString()
     }
 
