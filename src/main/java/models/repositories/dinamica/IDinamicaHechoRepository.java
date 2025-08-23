@@ -12,6 +12,7 @@ public interface IDinamicaHechoRepository {
     public HechoDinamica getByTitulo(String titulo);
     public List<HechoDinamica> getAll();
     public List<HechoDinamica> getAllByPage(PageInputDTO page);
+    public List<HechoDinamica> getHechosEditables();
 
     public Integer countAll();
 }

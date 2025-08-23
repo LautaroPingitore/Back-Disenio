@@ -10,7 +10,8 @@ import org.springframework.context.annotation.ComponentScan;
         "controllers",
         "services",
         "models",
-        "exceptions"
+        "exceptions",
+        "schedulers"
 })
 public class HechoApplication {
     public static void main(String[] args) {

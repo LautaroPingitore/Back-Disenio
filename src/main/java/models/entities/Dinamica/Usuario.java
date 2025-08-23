@@ -16,7 +16,7 @@ public class Usuario {
     private Rol rol;
 
     public void creoHecho() {
-        if(this.rol.equals(Rol.VISUALIZADOR)){
+        if(this.rol.equals(Rol.REGISTRADO)){
             this.rol = Rol.CONTRIBUYENTE;
         }
     }
@@ -29,7 +29,7 @@ public class Usuario {
         if(builder.esAdmin) {
             this.rol = Rol.ADMINISTRADOR;
         } else {
-            this.rol = Rol.VISUALIZADOR;
+            this.rol = Rol.REGISTRADO;
         }
     }
 

@@ -61,6 +61,13 @@ public class DinamicaHechoRepository implements IDinamicaHechoRepository {
     }
 
     @Override
+    public List<HechoDinamica> getHechosEditables() {
+        List<HechoDinamica> hechos = new ArrayList<>(this.hechos.values());
+
+        return hechos.stream().filter(HechoDinamica::getSePuedeModificar).toList();
+    }
+
+    @Override
     public Integer countAll() {
         return this.hechos.size();
     }

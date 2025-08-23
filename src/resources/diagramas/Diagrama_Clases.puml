@@ -12,9 +12,8 @@ package "Fuente Dinamica" {
     }
 
     enum TipoUsuario {
-        ANONIMO
+        REGISTRADO
         ADMINISTRADOR
-        VISUALIZADOR
         CONTRIBUYENTE
     }
 
@@ -28,6 +27,7 @@ package "Fuente Dinamica" {
         - Date fechaCarga
         - List<Etiqueta> etiquetas
         - UsuarioDinamica usuarioCreador
+        - Boolean usuarioAnonimo
         - List<Multimedia> multimedia
         - CargaOrigen cargaOrigen
         - Boolean sePuedeModificar

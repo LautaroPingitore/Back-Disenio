@@ -30,6 +30,8 @@ public class DinamicaHechoInputDTO {
     @FormatoFecha
     private String fecha;
 
+    private Boolean publicadoAnonimo;
+
     private List<String> etiquetas;
 
     @Valid

@@ -18,6 +18,7 @@ public class HechoDinamica {
     private Date fechaCarga;
     private List<Etiqueta> etiquetas;
     private Usuario usuario;
+    private Boolean usuarioAnonimo;
     private List<Multimedia> multimedia;
     private CargaOrigen cargaOrigen;
 
@@ -60,7 +61,8 @@ public class HechoDinamica {
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
 
         this.cargaOrigen = CargaOrigen.DINAMICA;
-        this.sePuedeModificar = true;
+        this.usuarioAnonimo = builder.fueAnonimo;
+        this.sePuedeModificar = !builder.fueAnonimo;
     }
 
     static public class Builder {
@@ -76,6 +78,7 @@ public class HechoDinamica {
         private List<Etiqueta> etiquetas;
         private Usuario usuario;
         private List<Multimedia> multimedia;
+        private Boolean fueAnonimo;
 
         public Builder(String titulo, String descripcion, Categoria categoria, Ciudad ciudad, Date fechaAcontecimiento, Date fechaCarga) {
             this.titulo = titulo;
@@ -84,6 +87,7 @@ public class HechoDinamica {
             this.ciudad = ciudad;
             this.fechaAcontecimiento = fechaAcontecimiento;
             this.fechaCarga = fechaCarga;
+            this.fueAnonimo = true;
         }
 
         public Builder etiquetas(List<Etiqueta> etiquetas) {
@@ -93,11 +97,17 @@ public class HechoDinamica {
 
         public Builder usuario(Usuario usuario) {
             this.usuario = usuario;
+            this.fueAnonimo = false;
             return this;
         }
 
         public Builder multimedia(List<Multimedia> multimedia) {
             this.multimedia = multimedia;
+            return this;
+        }
+
+        public Builder esAnonimo(Boolean esAnonimo) {
+            this.fueAnonimo = esAnonimo;
             return this;
         }
 

@@ -1,7 +1,6 @@
-package schedulers;
+package schedulers.proxy;
 
 import models.dtos.input.proxy.SwaggerUserInputDTO;
-import models.dtos.output.proxy.response.SwaggerResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;

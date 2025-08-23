@@ -1,4 +1,4 @@
-package schedulers;
+package schedulers.agregacion;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
