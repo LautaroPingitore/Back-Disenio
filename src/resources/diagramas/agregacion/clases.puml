@@ -1,0 +1,212 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+package "Servicio de Agregacion" {
+    class HechoAgregacion {
+        - Long id
+        - String titulo
+        - String descripcion
+        - Categoria categoria
+        - Coordenadas coordenadas
+        - Ciudad ciudad
+        - Date fechaAcontecimiento
+        - Date fechaCarga
+        - List<Etiqueta> etiquetas
+        - List<Multimedia> multimedia
+        - CargaOrigen cargaOrigen
+        - Boolean estaDisponible
+        - Boolean estaEnColeccion
+        - List<String> coleccionesEnLasQueEsta
+
+        + void agregarColeccion(String)
+        + void eliminarColeccion(String)
+        + void eliminarHecho()
+        + HechoAgregacion fromDinamica(HechoDinamica)
+        + HechoAgregacion fromEstatica(HechoEstatica)
+        + HechoAgregacion fromProxy(HechoProxy)
+    }
+
+    class Categoria {
+        - Long id
+        - String nombre
+    }
+
+    class Coordenadas {
+        - Double latitud
+        - Double longitud
+    }
+
+    class Lugar {
+        - Long id
+        - Ciudad ciudad
+    }
+
+    class Ciudad {
+        - Long id
+        - Pais paisOrigen
+        - String nombre
+    }
+
+    class Pais {
+        - Long id
+        - String nombre
+    }
+
+    class Etiqueta {
+        - Long id
+        - String nombre
+    }
+
+    class Multimedia {
+        - String url
+        - String nombre
+    }
+
+    enum CargaOrigen {
+        DINAMICA
+        ESTATICA
+        PROXY
+    }
+
+    class SolicitudEliminacion {
+        - Long id
+        - String justificacion
+        - EstadoSolicitud estado
+        - HechoAgregacion hecho
+        - Date fechaCreacion
+        - Date fechaResolucion
+
+        + void cambiarEstado(EstadoSolicitud)
+        + SolicitudEliminacion crearSolicitud(HechoAgregacion, String)
+        + manejarSolicitud(Boolean)
+    }
+
+    enum EstadoSolicitud {
+        PENDIENTE
+        ACEPTADA
+        RECHAZADA
+        TERMINADA
+    }
+
+    class Coleccion {
+        - String id
+        - String titulo
+        - String descripcion
+        - List<CargaOrigen> fuentes
+        - List<HechoAgregacion> hechos
+        - List<CriterioPertenencia> criteriosPertinencia
+        - Consenso consenso
+        - Boolean eliminado
+
+        + Boolean estaEnColeccion(Long)
+        + List<HechoAgregacion> getHechosDisponibles()
+        + Boolean cumpleCriterios(HechoAgregacion)
+        + void agregarCriterio(CriteriosPertenencia)
+        + void eliminarCriterio(CriteriosPertenencia)
+        + void agregarHecho(HechoAgregacion hecho)
+        + void eliminarHecho(HechoAgregacion hecho)
+        + Boolean cumpleTodosLosCriterios(HechoAgregacion hecho)
+        + List<HechoAgregacion> hechosQueCumplenCriterios()
+        + void refactorizarHechosQueCumplenCriterios()
+        + List<HechoAgregacion> getHechosPorTitulo(String titulo)
+        + void consensuar()
+        + void reiniciarConsenso()
+        + Integer contarFuentes()
+    }
+
+    class FiltroHecho {
+        - Date fechaInicio
+        - Date fechaFin
+        - Lugar lugar
+        - Categoria categoria
+        - ModoNavegacion modoNavegacion
+
+        + Boolean cumple(HechoAgregacion)
+    }
+
+    interface CriterioPertenencia {
+        + Boolean cumple(HechoAgregacion)
+    }
+
+    class CriterioSegunFecha implements CriterioPertenencia {
+        - Date fechaInicio
+        - Date fechaFin
+
+        + Boolean cumple(HechoAgregacion)
+    }
+
+    class CriterioSegunLugar implements CriterioPertenencia {
+        - Lugar lugar
+
+        + Boolean cumple(HechoAgregacion)
+    }
+
+    class CriterioSegunCategoria implements CriterioPertenencia {
+        - Categoria categoria
+
+        + Boolean cumple(HechoAgregacion)
+    }
+
+    enum ModoNavegacion {
+        IRRESTRICTA,
+        CURADA
+    }
+
+    abstract Consenso {
+        + void consensuarColeccion(Coleccion);
+        # List<HechoAgregacion> hechosMismoTitulo(Coleccion, HechoAgregacion);
+        # void verificarYAgregar(List<HechoAgregacion>, HechoAgregacion, HechoAgregacion);
+        # void metodoVerificacion(List<HechoAgregacion>, Coleccion);
+        + String getString();
+    }
+
+    class Absoluta extends Consenso {
+        + void consensuarColeccion(Coleccion);
+        # List<HechoAgregacion> hechosMismoTitulo(Coleccion, HechoAgregacion);
+        # void verificarYAgregar(List<HechoAgregacion>, HechoAgregacion, HechoAgregacion);
+        # void metodoVerificacion(List<HechoAgregacion>, Coleccion);
+        + String getString()
+    }
+
+    class MayoriaSimple extends Consenso {
+        + void consensuarColeccion(Coleccion);
+        # List<HechoAgregacion> hechosMismoTitulo(Coleccion, HechoAgregacion);
+        # void verificarYAgregar(List<HechoAgregacion>, HechoAgregacion, HechoAgregacion);
+        # void metodoVerificacion(List<HechoAgregacion>, Coleccion);
+        + String getString()
+    }
+
+    class MultiplesMenciones extends Consenso {
+        + void consensuarColeccion(Coleccion);
+        # List<HechoAgregacion> hechosMismoTitulo(Coleccion, HechoAgregacion);
+        # void verificarYAgregar(List<HechoAgregacion>, HechoAgregacion, HechoAgregacion);
+        # void metodoVerificacion(List<HechoAgregacion>, Coleccion);
+        + String getString()
+    }
+
+    HechoAgregacion --> Categoria
+    HechoAgregacion --> Coordenadas
+    HechoAgregacion --> Lugar
+    HechoAgregacion --> Ciudad
+    Ciudad --> Pais
+    HechoAgregacion --> Etiqueta
+    HechoAgregacion --> Multimedia
+    HechoAgregacion --> CargaOrigen
+
+    SolicitudEliminacion --> HechoAgregacion
+    SolicitudEliminacion --> EstadoSolicitud
+
+    Coleccion --> HechoAgregacion
+    Coleccion --> CriterioPertenencia
+    Coleccion ..> FiltroHecho
+    Coleccion --> CargaOrigen
+    Coleccion --> Consenso
+
+    CriterioSegunCategoria --> Categoria
+    CriterioSegunLugar --> Lugar
+
+    FiltroHecho --> ModoNavegacion
+
+}
+
+@enduml

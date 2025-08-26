@@ -1,0 +1,113 @@
+@startuml
+'https://plantuml.com/ie-diagram
+
+entity HechoDinamica {
+    * id: integer(11)
+    --
+    * titulo: varchar(64)
+    * descripcion: varchar(256)
+    * categoria_id: integer(11) <<FK>>
+    * ciudad_id: integer(11) <<FK>>
+    * fechaAcontecimiento: date
+    * fechaCarga: date
+    * usuarioAnonimo: bool
+    * cargaOrigen: enum
+    * sePuedeModificar: bool
+}
+
+entity Etiqueta_Hecho {
+    * hecho_id: integer(11) <<FK>>
+    * etiqueta_id: integer(11) <<FK>>
+    --
+}
+
+entity Etiqueta {
+    * id: integer(11)
+    --
+    * nombre: varchar(32)
+}
+
+entity Multimedia {
+    * id: integer(11)
+    --
+    * hecho_id: integer(11) <<FK>>
+    * url: varchar(256)
+    descripcion: varchar(128)
+}
+
+entity Categoria_Hecho {
+    * hecho_id: integer(11) <<FK>>
+    * categoria_id: integer(11) <<FK>
+    --
+}
+
+entity Categoria {
+    * id: integer(11)
+    --
+    * nombre: varchar(64)
+}
+
+entity Ciudad_Hecho {
+    * hecho_id: integer(11) <<FK>>
+    * ciudad_id: integer(11) <<FK>>
+    --
+}
+
+entity Ciudad {
+    * id: integer(11)
+    --
+    * pais_id: integer(11) <<FK>>
+    * nombre: varchar(32)
+}
+
+entity Pais {
+    * id: integer(11)
+    --
+    * nombre: varchar(32)
+}
+
+entity Hecho_Usuario {
+    * hecho_id: integer(11)
+    * usuario_id: integer(11)
+    --
+}
+
+entity Usuario {
+    * id: integer(11)
+    --
+    * email: varchar(64)
+    * contrasenia: varchar(32)
+    * nombre: varchar(64)
+    fechaNacimiento: date
+    * tipoUsuario: enum
+}
+
+HechoDinamica ||--o{ Etiqueta_Hecho
+Etiqueta ||--o{ Etiqueta_Hecho
+
+HechoDinamica ||--o{ Multimedia
+
+HechoDinamica ||--|{ Categoria_Hecho
+Categoria ||--o{ Categoria_Hecho
+
+Ciudad }|--|| Pais
+
+HechoDinamica ||--|| Ciudad_Hecho
+Ciudad ||--o{ Ciudad_Hecho
+
+HechoDinamica ||--o| Hecho_Usuario
+Usuario ||--o{ Hecho_Usuario
+
+note left of HechoDinamica
+CargaOrigen:
+DINAMICA
+end note
+
+note right of Usuario
+TipoUsuario:
+REGISTRADO,
+CONTRIBUYENTE,
+ADMINISTRADOR
+end note
+
+@enduml

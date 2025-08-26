@@ -12,6 +12,7 @@ public class Usuario {
     private Long id;
     private String nombre;
     private String email;
+    private String contrasenia;
     private Integer edad;
     private Rol rol;
 
@@ -36,16 +37,14 @@ public class Usuario {
     static public class Builder {
         private String nombre;
         private String email;
+        private String contrasenia;
         private Integer edad;
         private Boolean esAdmin = false;
 
-        public Builder(String nombre) {
+        public Builder(String nombre, String email,  String contrasenia) {
             this.nombre = nombre;
-        }
-
-        public Builder email(String email) {
             this.email = email;
-            return this;
+            this.contrasenia = contrasenia;
         }
 
         public Builder edad(Integer edad) {

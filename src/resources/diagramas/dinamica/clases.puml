@@ -1,0 +1,101 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+' Diagrama de clases para la aplicación Dinámica '
+package "Fuente Dinamica" {
+    class UsuarioDinamica {
+        - Long id
+        - String nombre
+        - String email
+        - String contrasenia
+        - Integer edad
+        - TipoUsuario tipoUsuario
+    }
+
+    enum TipoUsuario {
+        REGISTRADO
+        ADMINISTRADOR
+        CONTRIBUYENTE
+    }
+
+    class HechoDinamica {
+        - Long id
+        - String titulo
+        - String descripcion
+        - Categoria categoria
+        - Ciudad ciudad
+        - Date fechaAcontecimiento
+        - Date fechaCarga
+        - List<Etiqueta> etiquetas
+        - UsuarioDinamica usuarioCreador
+        - Boolean usuarioAnonimo
+        - List<Multimedia> multimedia
+        - CargaOrigen cargaOrigen
+        - Boolean sePuedeModificar
+
+        + void agregarEtiqueta(Etiqueta etiqueta)
+        + void eliminarEtiqueta(Etiqueta etiqueta)
+    }
+
+    class Categoria {
+        - Long id
+        - String nombre
+    }
+
+    class Pais {
+        - Long id
+        - String nombre
+    }
+
+    class Ciudad {
+        - Long id
+        - Pais paisOrigen
+        - String nombre
+    }
+
+    class Etiqueta {
+        - String nombre
+    }
+
+    class Multimedia {
+        - String url
+        - String nombre
+    }
+
+    enum CargaOrigen {
+        DINAMICA
+        ESTATICA
+        PROXY
+    }
+
+    class SolicitudCambio {
+        - Long id
+        - Long idHecho
+        - String titulo
+        - String descripcion
+        - Categoria categoria
+        - Ciudad ciudad
+        - Date fechaAcontecimiento
+        - List<Etiqueta> etiquetas
+        - List<Multimedia> multimedia
+        - Boolean resuelta
+    }
+
+    UsuarioDinamica --> TipoUsuario
+
+    HechoDinamica --> UsuarioDinamica
+    HechoDinamica --> Categoria
+    HechoDinamica --> Ciudad
+    HechoDinamica --> Etiqueta
+    HechoDinamica --> Multimedia
+    HechoDinamica --> CargaOrigen
+
+    Ciudad --> Pais
+
+    SolicitudCambio --> HechoDinamica
+    SolicitudCambio --> Categoria
+    SolicitudCambio --> Ciudad
+    SolicitudCambio --> Etiqueta
+}
+
+@enduml

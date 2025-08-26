@@ -1,0 +1,54 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+package "Fuente Estatica" {
+    class HechoEstatica {
+        - Long id
+        - String titulo
+        - String descripcion
+        - Categoria categoria
+        - Coordenadas coordenadas
+        - Date fechaAcontecimiento
+        - Date fechaCarga
+        - CargaOrigen cargaOrigen
+    }
+
+    class Coordenadas {
+        - Double latitud
+        - Double longitud
+    }
+
+    class Categoria {
+        - Long id
+        - String nombre
+    }
+
+    enum CargaOrigen {
+        DINAMICA
+        ESTATICA
+        PROXY
+    }
+
+    interface AdapterImportadorDeHechos {
+        + List<HechoEstatica> importarHechos(String fuente)
+    }
+
+    class ImportadorHecho {
+        - AdapterImportadorDeHechos importador
+
+        + List<HechoEstatica> importar(String fuente)
+    }
+
+    class ImportadorHechoCsv implements AdapterImportadorDeHechos {
+        + List<HechoEstatica> importarHechos(String fuente)
+    }
+
+    HechoEstatica --> Categoria
+    HechoEstatica --> Coordenadas
+    HechoEstatica --> CargaOrigen
+
+    ImportadorHecho ..> HechoEstatica
+    ImportadorHecho --> AdapterImportadorDeHechos
+}
+
+@enduml

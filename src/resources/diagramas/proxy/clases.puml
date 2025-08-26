@@ -1,0 +1,72 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+package "Fuente Proxy" {
+    class HechoProxy {
+        - Long id
+        - String titulo
+        - String descripcion
+        - Categoria categoria
+        - Coordenadas coordenadas
+        - Date fechaHecho
+        - Date fechaCarga
+        - Date fechaModificacion
+        - CargaOrigen cargaOrigen
+    }
+
+    class Categoria {
+        - Long id
+        - String nombre
+    }
+
+    class Coordenadas {
+        - Double latitud
+        - Double longitud
+    }
+
+    enum CargaOrigen {
+        DINAMICA
+        ESTATICA
+        PROXY
+    }
+
+    interface AdapterProxy {
+        + HechoProxy obtenerHecho(Long id)
+        + List<HechoProxy> obtenerHechos()
+    }
+
+    class SwaggerAdapter implements AdapterProxy {
+        + HechoProxy obtenerHecho(Long id)
+        + List<HechoProxy> obtenerHechos()
+    }
+
+    class UsuarioProxy {
+        - Long id
+        - String nombre
+        - String email
+        - Token token
+        - AdapterProxy adapterProxy
+    }
+
+    class Token {
+        - String tokenAccesso
+        - TipoToken tipoToken
+    }
+
+    enum TipoToken {
+        BEARER
+        JWT
+    }
+
+    AdapterProxy ..> HechoProxy
+
+    HechoProxy --> Categoria
+    HechoProxy --> Coordenadas
+    HechoProxy --> CargaOrigen
+
+    UsuarioProxy --> Token
+    Token --> TipoToken
+    UsuarioProxy --> AdapterProxy
+}
+
+@enduml

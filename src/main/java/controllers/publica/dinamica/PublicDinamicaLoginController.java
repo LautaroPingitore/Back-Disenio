@@ -26,6 +26,6 @@ public class PublicDinamicaLoginController {
     @PostMapping
     public Mono<UsuarioOutputDTO> login(@Valid @RequestBody UsuarioInputDTO usuarioInputDTO
     ) {
-        return this.usuarioService.login(usuarioInputDTO);
+        return this.usuarioService.signIn(usuarioInputDTO);
     }
 }

@@ -21,7 +21,7 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
     }
 
     @Override
-    public Mono<UsuarioOutputDTO> login(UsuarioInputDTO usuarioInputDTO) {
+    public Mono<UsuarioOutputDTO> signIn(UsuarioInputDTO usuarioInputDTO) {
         Usuario usuarioExistete = this.usuarioRepository.getByName(usuarioInputDTO.getNombre());
         if(usuarioExistete != null) {
             throw new ResponseStatusException(
@@ -30,8 +30,15 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
             );
         }
 
-        var nuevoUsuario = new Usuario.Builder(usuarioInputDTO.getNombre())
-                .email(usuarioInputDTO.getEmail())
+        // TODO
+        // if(!this.validador.validarContrasenia(usuarioInputDTO.getContrasenia())) {
+        //  throw new ResponseStatusException(
+        //          HttpStatus.BAD_REQUEST,
+        //          "La contrasenia debe tener...."
+        //   );
+        // }
+
+        var nuevoUsuario = new Usuario.Builder(usuarioInputDTO.getNombre(), usuarioInputDTO.getEmail(), usuarioInputDTO.getContrasenia())
                 .edad(usuarioInputDTO.getEdad())
                 .admin(usuarioInputDTO.getAdmin())
                 .build();

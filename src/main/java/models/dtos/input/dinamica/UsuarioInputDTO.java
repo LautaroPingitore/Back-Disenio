@@ -13,6 +13,10 @@ public class UsuarioInputDTO {
     @Email(message = "El email debe tener un formato valido")
     private String email;
 
+    // TODO: Se puede agregar una forma para validar contrasenia (mas de 8 caracteres, un especial, etc)
+    @NotBlank
+    private String contrasenia;
+
     @Min(value = 0, message = "La edad no puede ser menor a 0")
     @Max(value = 120, message = "La edad no puede ser mayor a 120")
     private Integer edad;
