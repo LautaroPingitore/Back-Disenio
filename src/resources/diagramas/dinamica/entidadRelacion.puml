@@ -11,7 +11,6 @@ entity HechoDinamica {
     * fechaAcontecimiento: date
     * fechaCarga: date
     * usuarioAnonimo: bool
-    * cargaOrigen: enum
     * sePuedeModificar: bool
 }
 
@@ -28,8 +27,6 @@ entity Etiqueta {
 }
 
 entity Multimedia {
-    * id: integer(11)
-    --
     * hecho_id: integer(11) <<FK>>
     * url: varchar(256)
     descripcion: varchar(128)
@@ -97,11 +94,6 @@ Ciudad ||--o{ Ciudad_Hecho
 
 HechoDinamica ||--o| Hecho_Usuario
 Usuario ||--o{ Hecho_Usuario
-
-note left of HechoDinamica
-CargaOrigen:
-DINAMICA
-end note
 
 note right of Usuario
 TipoUsuario:

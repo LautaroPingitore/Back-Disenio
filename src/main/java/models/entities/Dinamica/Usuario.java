@@ -1,5 +1,7 @@
 package models.entities.Dinamica;
 
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,6 +16,8 @@ public class Usuario {
     private String email;
     private String contrasenia;
     private Integer edad;
+
+    // @Enumerated(EnumType.STRING)
     private Rol rol;
 
     public void creoHecho() {

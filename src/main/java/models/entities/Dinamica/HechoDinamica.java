@@ -1,6 +1,9 @@
 package models.entities.Dinamica;
 
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import models.entities.Commons.*;
 
 import java.util.ArrayList;
@@ -8,15 +11,37 @@ import java.util.Date;
 import java.util.List;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
+// CLASE 27/08 - Implementar luego en las demas
+// @Entity @Table(name = "Hecho")
 public class HechoDinamica {
+    // Id Autoincremental de a uno
+    // @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    // ------
+
+    // @Column(name = "titulo", unique = true, nullable = false, columnDefinition = "VARCHAR", length = 64)
     private String titulo;
+
+
     private String descripcion;
+    // @OneToOne
     private Categoria categoria;
+    // @OneToOne
     private Ciudad ciudad;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
+
+    // Nombre del atributo de la otra clase
+    // EAGER te guarda las tareas al momento
+    // LAZY te obtiene solo las tareas cuando se las necesita, si no no se guardan
+    // @OneToMany(mappedBy = "hecho", fetch = FetchType.EAGER)
+    private List<EtiquetaHecho> etiquetasDB;
+
     private List<Etiqueta> etiquetas;
+
     private Usuario usuario;
     private Boolean usuarioAnonimo;
     private List<Multimedia> multimedia;
