@@ -1,90 +1,56 @@
 package models.entities.Dinamica;
 
+import jakarta.persistence.*;
 import lombok.*;
 import models.entities.Commons.*;
+import models.entities.Dinamica.clasesComunes.CategoriaD;
+import models.entities.Dinamica.clasesComunes.CiudadD;
+import models.entities.Dinamica.clasesComunes.EtiquetaD;
+import models.entities.Dinamica.clasesComunes.MultimediaD;
 
 import java.util.Date;
 import java.util.List;
 
-@Data
+@Getter @Setter
+@AllArgsConstructor @NoArgsConstructor
+@Entity @Table(name = "solicitud_cambio")
 public class SolicitudCambio {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long idHecho;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "hecho_id", nullable = false)
+    private HechoDinamica hecho;
+
+    @Column(name = "nuevo_titulo")
     private String titulo;
+
+    @Column(name = "nueva_descripcion")
     private String descripcion;
-    private Categoria categoria;
-    private Ciudad ciudad;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "nueva_categoria")
+    private CategoriaD categoria;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "nueva_ciudad")
+    private CiudadD ciudad;
+
+    @Column(name = "nueva_fecha_hecho")
     private Date fechaAcontecimiento;
-    private List<Etiqueta> etiquetas;
-    private List<Multimedia> multimedia;
 
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "etiqueta_solicitud",
+            joinColumns = @JoinColumn(name = "solicitud_id", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "etiqueta_id", referencedColumnName = "id")
+    )
+    private List<EtiquetaD> etiquetas;
+
+    @ElementCollection
+    @CollectionTable(name = "multimedia_solicitud", joinColumns = @JoinColumn(name = "solicitud_id"))
+    private List<MultimediaD> multimedia;
+
+    @Column(name = "resuelta")
     private Boolean resuelta;
-
-    private SolicitudCambio(Builder builder) {
-        this.idHecho = builder.idHecho;
-        this.titulo = builder.titulo;
-        this.descripcion = builder.descripcion;
-        this.categoria = builder.categoria;
-        this.ciudad = builder.ciudad;
-        this.fechaAcontecimiento = builder.fechaAcontecimiento;
-        this.etiquetas = builder.etiquetas;
-        this.multimedia = builder.multimedia;
-
-        this.resuelta = false;
-    }
-
-    public static class Builder {
-        private Long idHecho;
-        private String titulo;
-        private String descripcion;
-        private Categoria categoria;
-        private Ciudad ciudad;
-        private Date fechaAcontecimiento;
-        private List<Etiqueta> etiquetas;
-        private List<Multimedia> multimedia;
-
-        public Builder(Long idHecho) {
-            this.idHecho = idHecho;
-        }
-
-        public Builder titulo(String titulo) {
-            this.titulo = titulo;
-            return this;
-        }
-
-        public Builder descripcion(String descripcion) {
-            this.descripcion = descripcion;
-            return this;
-        }
-
-        public Builder categoria(Categoria categoria) {
-            this.categoria = categoria;
-            return this;
-        }
-
-        public Builder ciudad(Ciudad ciudad) {
-            this.ciudad = ciudad;
-            return this;
-        }
-
-        public Builder fechaAcontecimiento(Date fechaAcontecimiento) {
-            this.fechaAcontecimiento = fechaAcontecimiento;
-            return this;
-        }
-
-        public Builder etiquetas(List<Etiqueta> etiquetas) {
-            this.etiquetas = etiquetas;
-            return this;
-        }
-
-        public Builder multimedia(List<Multimedia> multimedia) {
-            this.multimedia = multimedia;
-            return this;
-        }
-
-        public SolicitudCambio build() {
-            return new SolicitudCambio(this);
-        }
-    }
-
 }

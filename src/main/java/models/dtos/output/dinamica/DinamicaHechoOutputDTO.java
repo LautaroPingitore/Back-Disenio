@@ -6,6 +6,7 @@ import models.dtos.MultimediaDTO;
 import models.dtos.output.CiudadOutputDTO;
 import models.entities.Commons.Etiqueta;
 import models.entities.Dinamica.HechoDinamica;
+import models.entities.Dinamica.clasesComunes.EtiquetaD;
 
 import java.util.Date;
 import java.util.List;
@@ -29,10 +30,13 @@ public class DinamicaHechoOutputDTO {
         output.setTitulo(hecho.getTitulo());
         output.setDescripcion(hecho.getDescripcion());
         output.setCategoria(hecho.getCategoria().getNombre());
-        output.setCiudad(CiudadOutputDTO.toOutputDTO(hecho.getCiudad()));
+        var ciudadDto = new CiudadOutputDTO();
+        ciudadDto.setId(hecho.getCiudad().getId());
+        ciudadDto.setNombre(hecho.getCiudad().getNombre());
+        output.setCiudad(ciudadDto);
         output.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
         output.setFechaCarga(hecho.getFechaCarga());
-        output.setEtiquetas(hecho.getEtiquetas().stream().map(Etiqueta::getNombre).toList());
+        output.setEtiquetas(hecho.getEtiquetas().stream().map(EtiquetaD::getNombre).toList());
         if(hecho.getUsuario() != null) {
             output.setUsuario(UsuarioOutputDTO.toOutputDTO(hecho.getUsuario()));
         } else {

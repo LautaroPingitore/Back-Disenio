@@ -32,22 +32,10 @@ entity Multimedia {
     descripcion: varchar(128)
 }
 
-entity Categoria_Hecho {
-    * hecho_id: integer(11) <<FK>>
-    * categoria_id: integer(11) <<FK>
-    --
-}
-
 entity Categoria {
     * id: integer(11)
     --
     * nombre: varchar(64)
-}
-
-entity Ciudad_Hecho {
-    * hecho_id: integer(11) <<FK>>
-    * ciudad_id: integer(11) <<FK>>
-    --
 }
 
 entity Ciudad {
@@ -63,20 +51,33 @@ entity Pais {
     * nombre: varchar(32)
 }
 
-entity Hecho_Usuario {
-    * hecho_id: integer(11)
-    * usuario_id: integer(11)
-    --
-}
-
 entity Usuario {
     * id: integer(11)
     --
     * email: varchar(64)
     * contrasenia: varchar(32)
     * nombre: varchar(64)
+    apellido: varchar
     fechaNacimiento: date
     * tipoUsuario: enum
+}
+
+entity SolicitudCambio {
+    * id: long
+    --
+    * hecho_id: long <<FK>>
+    titulo: varchar
+    descripcion: varchar
+    categoria_id: long <<FK>>
+    ciudad_id: long <<FK>>
+    fechaAcontecimiento: date
+    * resuelta: bool
+}
+
+entity Etiqueta_Solicitud {
+    * solicitud_id: integer(11) <<FK>>
+    * etiqueta_id: integer(11) <<FK>>
+    --
 }
 
 HechoDinamica ||--o{ Etiqueta_Hecho
@@ -84,16 +85,21 @@ Etiqueta ||--o{ Etiqueta_Hecho
 
 HechoDinamica ||--o{ Multimedia
 
-HechoDinamica ||--|{ Categoria_Hecho
-Categoria ||--o{ Categoria_Hecho
+HechoDinamica ||--|{ Categoria
 
 Ciudad }|--|| Pais
 
-HechoDinamica ||--|| Ciudad_Hecho
-Ciudad ||--o{ Ciudad_Hecho
+HechoDinamica }|--|| Ciudad
 
-HechoDinamica ||--o| Hecho_Usuario
-Usuario ||--o{ Hecho_Usuario
+HechoDinamica }|--o| Usuario
+
+SolicitudCambio }o--o| Categoria
+SolicitudCambio }o--o| Ciudad
+
+SolicitudCambio ||--o{ Etiqueta_Solicitud
+Etiqueta ||--o{ Etiqueta_Solicitud
+
+SolicitudCambio |o--o{ Multimedia
 
 note right of Usuario
 TipoUsuario:

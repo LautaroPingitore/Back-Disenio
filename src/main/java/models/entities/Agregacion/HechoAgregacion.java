@@ -5,6 +5,7 @@ import models.entities.Commons.*;
 import models.entities.Dinamica.HechoDinamica;
 import models.entities.Estatica.HechoEstatica;
 import models.entities.Proxy.HechoProxy;
+import org.springframework.context.annotation.Profile;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -41,21 +42,21 @@ public class HechoAgregacion {
         this.estaDisponible = false;
     }
 
-    public static HechoAgregacion fromDinamica(HechoDinamica hecho) {
-        return new Builder(
-                hecho.getId(),
-                hecho.getTitulo(),
-                hecho.getDescripcion(),
-                hecho.getCategoria(),
-                hecho.getFechaAcontecimiento(),
-                hecho.getFechaCarga(),
-                hecho.getCargaOrigen()
-        )
-                .ciudad(hecho.getCiudad())
-                .etiquetas(hecho.getEtiquetas())
-                .multimedia(hecho.getMultimedia())
-                .build();
-    }
+//    public static HechoAgregacion fromDinamica(HechoDinamica hecho) {
+//        return new Builder(
+//                hecho.getId(),
+//                hecho.getTitulo(),
+//                hecho.getDescripcion(),
+//                hecho.getCategoria(),
+//                hecho.getFechaAcontecimiento(),
+//                hecho.getFechaCarga(),
+//                CargaOrigen.DINAMICA
+//        )
+//                .ciudad(hecho.getCiudad())
+//                .etiquetas(hecho.getEtiquetas())
+//                .multimedia(hecho.getMultimedia())
+//                .build();
+//    }
 
     public static HechoAgregacion fromEstatica(HechoEstatica hecho) {
         return new Builder(

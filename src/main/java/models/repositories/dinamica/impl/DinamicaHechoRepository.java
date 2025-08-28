@@ -15,44 +15,9 @@ import java.util.concurrent.atomic.AtomicLong;
 @Profile("Dinamica")
 @Repository
 public class DinamicaHechoRepository implements IDinamicaHechoRepository {
-    private final Map<Long, HechoDinamica> hechos = new HashMap<>();
-    private final Map<String, Long> hechoToId = new HashMap<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
-
-
-    @Override
-    public HechoDinamica save(HechoDinamica hecho) {
-        if(hecho.getId() == null) {
-            Long id = idGenerator.getAndIncrement();
-            hecho.setId(id);
-            this.hechos.put(id, hecho);
-            this.hechoToId.put(hecho.getTitulo(), id);
-        } else {
-            this.hechos.put(hecho.getId(), hecho);
-            this.hechoToId.put(hecho.getTitulo(), hecho.getId());
-        }
-        return hecho;
-    }
-
-    @Override
-    public HechoDinamica getById(Long id) {
-        return this.hechos.get(id);
-    }
-
-    @Override
-    public HechoDinamica getByTitulo(String titulo) {
-        Long id = this.hechoToId.get(titulo);
-        return this.hechos.get(id);
-    }
-
-    @Override
-    public List<HechoDinamica> getAll() {
-        return new ArrayList<>(this.hechos.values());
-    }
-
     @Override
     public List<HechoDinamica> getAllByPage(PageInputDTO paginacion) {
-        List<HechoDinamica> hechos = new ArrayList<>(this.hechos.values());
+        List<HechoDinamica> hechos = this.findAll();
 
         int starIndex = (paginacion.getPage() - 1) * paginacion.getLimit();
         int endIndex = Math.min(starIndex + paginacion.getLimit(), hechos.size());
@@ -60,15 +25,14 @@ public class DinamicaHechoRepository implements IDinamicaHechoRepository {
         return hechos.subList(starIndex, endIndex);
     }
 
-    @Override
-    public List<HechoDinamica> getHechosEditables() {
-        List<HechoDinamica> hechos = new ArrayList<>(this.hechos.values());
-
-        return hechos.stream().filter(HechoDinamica::getSePuedeModificar).toList();
+    private List<HechoDinamica> findAll() {
+        return null;
     }
 
     @Override
-    public Integer countAll() {
-        return this.hechos.size();
+    public List<HechoDinamica> getHechosEditables() {
+        List<HechoDinamica> hechos = this.findAll();
+
+        return hechos.stream().filter(HechoDinamica::getSePuedeModificar).toList();
     }
 }

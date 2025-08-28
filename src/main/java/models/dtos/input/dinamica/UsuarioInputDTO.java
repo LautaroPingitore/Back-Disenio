@@ -5,11 +5,17 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+import models.dtos.validadores.FormatoFecha;
+
+import java.sql.Date;
 
 @Data
 public class UsuarioInputDTO {
     @NotBlank(message = "El nombre no puede estar vacio")
     private String nombre;
+
+    private String apellido;
+
     @Email(message = "El email debe tener un formato valido")
     private String email;
 
@@ -17,9 +23,8 @@ public class UsuarioInputDTO {
     @NotBlank
     private String contrasenia;
 
-    @Min(value = 0, message = "La edad no puede ser menor a 0")
-    @Max(value = 120, message = "La edad no puede ser mayor a 120")
-    private Integer edad;
+    @FormatoFecha
+    private String fechaNacimiento;
 
     private Boolean admin = false;
 }

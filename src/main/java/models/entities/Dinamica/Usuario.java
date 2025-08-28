@@ -1,23 +1,35 @@
 package models.entities.Dinamica;
 
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 
+import java.sql.Date;
 import java.util.Optional;
 
-@Data
+@Getter @Setter
+@AllArgsConstructor @NoArgsConstructor
+@Entity @Table(name = "usuario")
 public class Usuario {
-
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String nombre;
-    private String email;
-    private String contrasenia;
-    private Integer edad;
 
-    // @Enumerated(EnumType.STRING)
+    @Column(name = "nombre", nullable = false)
+    private String nombre;
+
+    @Column(name = "apellido")
+    private String apellido;
+
+    @Column(name = "email", nullable = false)
+    private String email;
+
+    @Column(name = "contrasenia", nullable = false)
+    private String contrasenia;
+
+    @Column(name = "fecha_nacimiento")
+    private Date fechaNacimiento;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "rol", nullable = false)
     private Rol rol;
 
     public void creoHecho() {
@@ -29,7 +41,7 @@ public class Usuario {
     private Usuario (Builder builder) {
         this.nombre = builder.nombre;
         this.email = builder.email;
-        this.edad = builder.edad;
+        this.fechaNacimiento = builder.fechaNacimiento;
 
         if(builder.esAdmin) {
             this.rol = Rol.ADMINISTRADOR;
@@ -42,7 +54,7 @@ public class Usuario {
         private String nombre;
         private String email;
         private String contrasenia;
-        private Integer edad;
+        private Date fechaNacimiento;
         private Boolean esAdmin = false;
 
         public Builder(String nombre, String email,  String contrasenia) {
@@ -51,8 +63,8 @@ public class Usuario {
             this.contrasenia = contrasenia;
         }
 
-        public Builder edad(Integer edad) {
-            this.edad = edad;
+        public Builder fechaNacimiento(Date fechaNacimiento) {
+            this.fechaNacimiento = fechaNacimiento;
             return this;
         }
 
