@@ -11,7 +11,7 @@ import lombok.Setter;
 @Entity @Table(name = "pais")
 public class PaisD {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     @Column(name = "nombre")
     private String nombre;

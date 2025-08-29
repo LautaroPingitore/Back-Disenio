@@ -9,7 +9,8 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface IDinamicaHechoRepository {//extends JpaRepository<HechoDinamica, Long> {
+public interface IDinamicaHechoRepository extends JpaRepository<HechoDinamica, Long> {
+    public HechoDinamica findByTitulo(String titulo);
     public List<HechoDinamica> getAllByPage(PageInputDTO page);
     public List<HechoDinamica> getHechosEditables();
 }
