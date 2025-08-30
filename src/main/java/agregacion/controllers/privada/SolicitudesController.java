@@ -1,0 +1,52 @@
+package agregacion.controllers.privada;
+
+
+import Z_deprecados.dto.input.PageInputDTO;
+import Z_deprecados.dto.output.PageOutputDTO;
+import agregacion.models.dto.output.SolicitudOutputDTO;
+import org.springframework.context.annotation.Profile;
+import org.springframework.web.bind.annotation.*;
+import agregacion.services.ISolicitudesEliminacionService;
+
+
+@RestController
+@RequestMapping("/agre/priv/solicitudes")
+public class SolicitudesController {
+    private ISolicitudesEliminacionService solicitudesEliminacionService;
+
+    public SolicitudesController(ISolicitudesEliminacionService solicitudesEliminacionService) {
+        this.solicitudesEliminacionService = solicitudesEliminacionService;
+    }
+
+    @GetMapping("/health")
+    public String health() {
+        return "Coleccion Controller is up and running!";
+    }
+
+    @GetMapping
+    public PageOutputDTO getAllSolicitudes(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer limit
+    ) {
+        PageInputDTO paginacion = new PageInputDTO(page, limit);
+        return this.solicitudesEliminacionService.getAllSolicitudes(paginacion);
+    }
+
+    @GetMapping("/{idHecho}")
+    public PageOutputDTO getAllByHecho(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer limit,
+            @PathVariable Long idHecho
+    ) {
+        PageInputDTO paginacion = new PageInputDTO(page, limit);
+        return this.solicitudesEliminacionService.getAllByHecho(paginacion, idHecho);
+    }
+
+    @PutMapping("/{idSolicitud}/{aceptada}")
+    public SolicitudOutputDTO manejarSolicitud(
+            @PathVariable Long idSolicitud,
+            @PathVariable Boolean aceptada
+    ) {
+        return this.solicitudesEliminacionService.manejarSolicitud(idSolicitud, aceptada);
+    }
+}
