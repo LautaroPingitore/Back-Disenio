@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface ISolicitudCambioRepository extends JpaRepository<SolicitudCambio, Long> {
     public List<SolicitudCambio> getAllByHecho_Id(Long idHecho);
+    void deleteAllByHecho_Id(Long idHecho);
 }

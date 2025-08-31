@@ -16,7 +16,6 @@ public class SignUsuarioInputDTO {
     @NotBlank(message = "El email no puede estar vacio")
     private String email;
 
-    // TODO: Se puede agregar una forma para validar contrasenia (mas de 8 caracteres, un especial, etc)
     @NotBlank
     private String contrasenia;
 

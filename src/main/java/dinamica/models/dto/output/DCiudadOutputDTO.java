@@ -7,13 +7,13 @@ import lombok.Data;
 public class DCiudadOutputDTO {
     private Long id;
     private String ciudad;
-    private String paisOrigen;
+    private DProvinciaOutputDTO provincia;
 
     public static DCiudadOutputDTO from(CiudadD ciudad) {
         DCiudadOutputDTO dto = new DCiudadOutputDTO();
         dto.setId(ciudad.getId());
         dto.setCiudad(ciudad.getNombre());
-        dto.setPaisOrigen(ciudad.getPaisOrigen().getNombre());
+        dto.setProvincia(DProvinciaOutputDTO.from(ciudad.getProvincia()));
         return dto;
     }
 }

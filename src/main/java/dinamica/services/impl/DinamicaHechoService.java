@@ -1,21 +1,18 @@
 package dinamica.services.impl;
 
+import Z_deprecados.entities.Lugar;
 import agregacion.models.entities.CargaOrigen;
+import dinamica.models.dto.input.DLugarInputDTO;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.input.SolicitudCambioInputDTO;
 import dinamica.models.dto.output.DinamicaHechoOutputDTO;
 import dinamica.models.dto.output.SolicitudCambioOutputDTO;
 import agregacion.models.entities.HechoAgregacion;
 import dinamica.models.entities.*;
+import dinamica.models.repositories.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import utils.ParseFecha;
 import agregacion.models.repositories.IAgregacionHechoRepository;
-import dinamica.models.repositories.IDinamicaHechoRepository;
-import dinamica.models.repositories.ISolicitudCambioRepository;
-import dinamica.models.repositories.IUsuarioRepository;
-import dinamica.models.repositories.IDCategoriaRepository;
-import dinamica.models.repositories.IDCiudadRepository;
-import dinamica.models.repositories.IDEtiquetaRepository;
-import dinamica.models.repositories.IDPaisRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
@@ -37,116 +34,81 @@ import java.util.List;
 public class DinamicaHechoService implements IDinamicaHechoService {
     private static final Logger logger = LoggerFactory.getLogger(DinamicaHechoService.class);
     //private IAgregacionHechoRepository agregacionHechosRepository;
+    @Autowired
     private IDinamicaHechoRepository hechosRepository;
+    @Autowired
     private IDCategoriaRepository categoriaRepository;
+    @Autowired
+    private IDLugarRepository lugarRepository;
+    @Autowired
     private IDCiudadRepository ciudadRepository;
+    @Autowired
+    private IDProvinciaRepository provinciaRepository;
+    @Autowired
     private IDPaisRepository paisRepository;
+    @Autowired
     private IUsuarioRepository usuarioRepository;
+    @Autowired
     private ISolicitudCambioRepository solicitudCambioRepository;
+    @Autowired
     private IDEtiquetaRepository etiquetaRepository;
-
-    public DinamicaHechoService(//IAgregacionHechoRepository agregacionHechosRepository,
-                                IDinamicaHechoRepository hechosRepository,
-                                IDCategoriaRepository coleccionRepository,
-                                IDCiudadRepository ciudadRepository,
-                                IDPaisRepository paisRepository,
-                                IUsuarioRepository usuarioRepository,
-                                ISolicitudCambioRepository solicitudCambioRepository,
-                                IDEtiquetaRepository etiquetaRepository) {
-
-        //this.agregacionHechosRepository = agregacionHechosRepository;
-        this.hechosRepository = hechosRepository;
-        this.categoriaRepository = coleccionRepository;
-        this.ciudadRepository = ciudadRepository;
-        this.paisRepository = paisRepository;
-        this.usuarioRepository = usuarioRepository;
-        this.solicitudCambioRepository = solicitudCambioRepository;
-        this.etiquetaRepository = etiquetaRepository;
-    }
 
     @Override
     public Mono<DinamicaHechoOutputDTO> create(DinamicaHechoInputDTO hechoInputDTO, Long idUsuario) {
-        var hechoExistente = this.hechosRepository.findByTitulo(hechoInputDTO.getTitulo());
+        HechoDinamica hechoExistente = this.hechosRepository.findByTitulo(hechoInputDTO.getTitulo());
         if(hechoExistente != null) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
+                    HttpStatus.CONFLICT,
                     "Ya existe un hecho con el título: " + hechoInputDTO.getTitulo()
             );
         }
 
-        var categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria().toLowerCase());
+        CategoriaD categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria().toLowerCase());
         if (categoria == null) {
             categoria = new CategoriaD();
             categoria.setNombre(hechoInputDTO.getCategoria().toLowerCase());
             categoria = this.categoriaRepository.save(categoria);
         }
 
-        var pais = this.paisRepository.findByNombre(hechoInputDTO.getCiudad().getPais());
-        if(pais == null) {
-            pais = new PaisD();
-            pais.setNombre(hechoInputDTO.getCiudad().getPais());
-            pais = this.paisRepository.save(pais);
+        LugarD lugar = this.manejarLugar(hechoInputDTO.getLugar());
+
+        List<EtiquetaD> etiquetas = null;
+        if(hechoInputDTO.getEtiquetas() != null && !hechoInputDTO.getEtiquetas().isEmpty()) {
+            etiquetas = this.manejarEtiquetas(hechoInputDTO.getEtiquetas());
         }
 
-        var ciudad = this.ciudadRepository.findByNombreAndPaisOrigen_Id(hechoInputDTO.getCiudad().getNombre(), pais.getId());
-        if(ciudad == null) {
-            ciudad = new CiudadD();
-            ciudad.setNombre(hechoInputDTO.getCiudad().getNombre());
-            ciudad.setPaisOrigen(pais);
-            ciudad = this.ciudadRepository.save(ciudad);
-        }
+        List<MultimediaD> multimedias = null;
+        hechoInputDTO.getMultimedia().forEach(m -> {
+            MultimediaD multimedia = new MultimediaD(m.getDescripcion(), m.getUrl());
+            multimedias.add(multimedia);
+        });
 
-        HechoDinamica hecho = new HechoDinamica();
-        hecho.setTitulo(hechoInputDTO.getTitulo());
-        hecho.setDescripcion(hechoInputDTO.getDescripcion());
-        hecho.setCategoria(categoria);
-        hecho.setCiudad(ciudad);
-        hecho.setFechaAcontecimiento(ParseFecha.parseFecha(hechoInputDTO.getFecha()));
-        hecho.setFechaCarga(new Date());
+        Usuario usuario = this.usuarioRepository.findById(idUsuario).orElse(null);
+        if(usuario == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Usuario inexistente con el id: " + idUsuario
+            );
+        };
 
-        if(hechoInputDTO.getEtiquetas() != null) {
-            hechoInputDTO.getEtiquetas().forEach(e -> {
-                var etiqueta = this.etiquetaRepository.findByNombre(e);
-                if(etiqueta == null) {
-                    etiqueta = new EtiquetaD();
-                    etiqueta.setNombre(e);
-                    etiqueta = this.etiquetaRepository.save(etiqueta);
-                }
-                if(!hecho.getEtiquetas().contains(etiqueta)) {
-                    hecho.getEtiquetas().add(etiqueta);
-                }
-            });
-        }
+        var hechoNuevo = new HechoDinamica.Builder(
+                hechoInputDTO.getTitulo(),
+                hechoInputDTO.getDescripcion(),
+                categoria,
+                lugar,
+                ParseFecha.parseFecha(hechoInputDTO.getFecha())
+        )
+                .etiquetas(etiquetas)
+                .multimedia(multimedias)
+                .usuario(usuario)
+                .esAnonimo(hechoInputDTO.getPublicadoAnonimo())
+                .build();
 
-        if(idUsuario != null) {
-            Usuario usuario = this.usuarioRepository.findById(idUsuario).orElse(null);
-            if(usuario == null) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Usuario inexistente con el id: " + idUsuario
-                );
-            }
-            if(usuario.getRol().equals(Rol.REGISTRADO)) {
-                usuario.creoHecho();
-                this.usuarioRepository.save(usuario);
-            }
-            hecho.setUsuario(usuario);
-            hecho.setUsuarioAnonimo(hechoInputDTO.getPublicadoAnonimo());
-        }
+        this.hechosRepository.save(hechoNuevo);
 
-        if(hechoInputDTO.getMultimedia() != null) {
-            hechoInputDTO.getMultimedia().forEach(m -> {
-                MultimediaD multimedia = new MultimediaD(m.getDescripcion(), m.getUrl());
-                if(!hecho.getMultimedia().contains(multimedia)) {
-                    hecho.getMultimedia().add(multimedia);
-                }
-            });
-        }
-
-        this.hechosRepository.save(hecho);
         //this.agregacionHechosRepository.save(HechoAgregacion.fromDinamica(hecho));
 
-        return Mono.just(DinamicaHechoOutputDTO.toOutputDTO((hecho)));
+        return Mono.just(DinamicaHechoOutputDTO.from((hechoNuevo)));
     }
 
     @Override
@@ -154,117 +116,62 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         Usuario usuario = this.usuarioRepository.findById(idUsuario).orElse(null);
         if(usuario == null || usuario.getRol() != Rol.CONTRIBUYENTE) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
+                    HttpStatus.NOT_FOUND,
                     "Usuario no encontrado"
             );
         }
         
-        HechoDinamica hecho = this.hechosRepository.getById(idHecho);
-        if(hecho == null || hecho.getUsuarioAnonimo()) {
+        HechoDinamica hecho = this.hechosRepository.findById(idHecho).orElse(null);
+        if(hecho == null || hecho.getUsuarioAnonimo() || hecho.getUsuario().getId() != idUsuario) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Hecho no encontrado"
             );
         }
 
-        SolicitudCambio solicitud = new SolicitudCambio();
-        solicitud.setHecho(hecho);
-        solicitud.setResuelta(false);
-
-        if(solicitudInput.getTitulo() != null) solicitud.setTitulo(solicitudInput.getTitulo());
-        if(solicitudInput.getDescripcion() != null) solicitud.setDescripcion(solicitudInput.getDescripcion());
-
-        if(solicitudInput.getCategoria() != null) {
-            var categoria = this.categoriaRepository.findByNombre(solicitudInput.getCategoria());
+        CategoriaD categoria = null;
+        if(solicitudInput.getCategoria() != null && !solicitudInput.getCategoria().isEmpty()) {
+            categoria = this.categoriaRepository.findByNombre(solicitudInput.getCategoria());
             if(categoria == null) {
                 categoria = new CategoriaD();
                 categoria.setNombre(solicitudInput.getCategoria());
                 this.categoriaRepository.save(categoria);
             }
-            solicitud.setCategoria(categoria);
         }
 
-        if(solicitudInput.getCiudad() != null) {
-            var pais = this.paisRepository.findByNombre(solicitudInput.getCiudad().getPais());
-            if(pais == null) {
-                pais = new PaisD();
-                pais.setNombre(solicitudInput.getCiudad().getPais());
-                pais = this.paisRepository.save(pais);
-            }
-
-            var ciudad = this.ciudadRepository.findByNombreAndPaisOrigen_Id(solicitudInput.getCiudad().getNombre(), pais.getId());
-            if(ciudad == null) {
-                ciudad = new CiudadD();
-                ciudad.setNombre(solicitudInput.getCiudad().getNombre());
-                ciudad.setPaisOrigen(pais);
-                ciudad = this.ciudadRepository.save(ciudad);
-            }
-
-            solicitud.setCiudad(ciudad);
+        LugarD lugarNuevo = null;
+        if(solicitudInput.getLugar() != null) {
+            lugarNuevo = this.manejarLugar(solicitudInput.getLugar());
         }
 
-        if(solicitudInput.getFechaAcontecimiento() != null) {
-            solicitud.setFechaAcontecimiento(ParseFecha.parseFecha(solicitudInput.getFechaAcontecimiento()));
-        }
-
+        List<EtiquetaD> etiquetas = null;
         if(solicitudInput.getEtiquetas() != null && !solicitudInput.getEtiquetas().isEmpty()) {
-            var etiquetas = solicitudInput.getEtiquetas().stream();
-            etiquetas.forEach(e -> {
-               var eti = this.etiquetaRepository.findByNombre(e);
-               if(eti == null) {
-                   eti = new EtiquetaD();
-                   eti.setNombre(e);
-                   eti = this.etiquetaRepository.save(eti);
-               }
-               solicitud.getEtiquetas().add(eti);
+            etiquetas = this.manejarEtiquetas(solicitudInput.getEtiquetas());
+        }
+
+        List<MultimediaD> multimedias = null;
+        if(solicitudInput.getArchivosMultimedia() != null && !solicitudInput.getArchivosMultimedia().isEmpty()) {
+            solicitudInput.getArchivosMultimedia().forEach(m -> {
+                MultimediaD multimedia = new MultimediaD(m.getDescripcion(), m.getUrl());
+                multimedias.add(multimedia);
             });
         }
 
-        if(solicitudInput.getArchivosMultimedia() != null && !solicitudInput.getArchivosMultimedia().isEmpty()) {
-            var archivos = solicitudInput.getArchivosMultimedia().stream();
-            archivos.forEach(a -> {
-               var archivo = new MultimediaD(a.getDescripcion(), a.getUrl());
-               solicitud.getMultimedia().add(archivo);
-            });
-        }
+        SolicitudCambio solicitud = new SolicitudCambio.Builder(
+                hecho
+        )
+                .titulo(solicitudInput.getTitulo())
+                .descripcion(solicitudInput.getDescripcion())
+                .categoria(categoria)
+                .lugar(lugarNuevo)
+                .fechaAcontecimiento(ParseFecha.parseFecha(solicitudInput.getFechaAcontecimiento()))
+                .etiquetas(etiquetas)
+                .multimedia(multimedias)
+                .build();
 
         this.solicitudCambioRepository.save(solicitud);
 
-        return Mono.just(SolicitudCambioOutputDTO.toOutputDTO((solicitud)));
-    }
-
-    @Override
-    public Mono<Boolean> manejarSolicitudCambio(Long idSolicitud, boolean aceptado) {
-        SolicitudCambio solicitud = this.solicitudCambioRepository.findById(idSolicitud).orElse(null);
-        if(solicitud == null)  {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Solicitud no encontrada"
-            );
-        }
-
-        if(aceptado) {
-            this.solicitudCambioRepository.deleteById(idSolicitud);
-            HechoDinamica hecho = this.hechosRepository.findById(solicitud.getHecho().getId()).orElse(null);
-
-            hecho.actualizarHecho(solicitud);
-            this.hechosRepository.save(hecho);
-
-            //this.agregacionHechosRepository.save(HechoAgregacion.fromDinamica(hecho));
-
-            return Mono.just(true);
-        } else {
-            this.solicitudCambioRepository.deleteById(idSolicitud);
-            return Mono.just(true);
-        }
-    }
-
-    @Override
-    public Mono<Void> actualizarEdicion(HechoDinamica hecho) {
-        hecho.setSePuedeModificar(false);
-        this.hechosRepository.save(hecho);
-        //this.agregacionHechosRepository.save(HechoAgregacion.fromDinamica(hecho));
-        return Mono.empty();
+        return Mono.just(SolicitudCambioOutputDTO.from((solicitud)));
     }
 
     @Override
@@ -272,7 +179,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         var admin = this.usuarioRepository.findById(idAdmin).orElse(null);
         if(admin == null || !admin.getRol().equals(Rol.ADMINISTRADOR)) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
+                    HttpStatus.NOT_FOUND,
                     "Administrador no existente"
             );
         }
@@ -280,7 +187,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         var solicitud = this.solicitudCambioRepository.findById(idSolicitud).orElse(null);
         if(solicitud == null) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
+                    HttpStatus.NOT_FOUND,
                     "Solicitud no existente"
             );
         }
@@ -293,11 +200,11 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
         var hechoAModificar = this.hechosRepository.findById(solicitud.getHecho().getId()).orElse(null);
         if(hechoAModificar == null) {
+            this.solicitudCambioRepository.deleteAllByHecho_Id(solicitud.getHecho().getId());
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
+                    HttpStatus.NOT_FOUND,
                     "El hecho se encuentra eliminado"
             );
-            // TODO: Funcion en el repo de solicitud para eliminar las solicitudes en base a un idHecho
         }
 
         var nuevoHecho = hechoAModificar.actualizarHecho(solicitud);
@@ -312,10 +219,11 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 //                hechoAgregacion.getId(),
 //                CargaOrigen.DINAMICA
 //        );
+
         solicitud.setResuelta(true);
         this.solicitudCambioRepository.save(solicitud);
 
-        return Mono.just(DinamicaHechoOutputDTO.toOutputDTO(nuevoHecho));
+        return Mono.just(DinamicaHechoOutputDTO.from(nuevoHecho));
     }
 
     @Override
@@ -343,5 +251,62 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         });
 
         return Mono.just("Se importaron correctamente los hechos");
+    }
+
+    public LugarD manejarLugar(DLugarInputDTO lugar) {
+        PaisD pais = null;
+        if(lugar.getCiudad().getPais() != null && !lugar.getCiudad().getPais().isEmpty()) {
+            pais = this.paisRepository.findByNombre(lugar.getCiudad().getPais());
+            if(pais == null) {
+                pais = new PaisD();
+                pais.setNombre(lugar.getCiudad().getPais());
+                pais = this.paisRepository.save(pais);
+            }
+        }
+
+        ProvinciaD provincia = null;
+        if(lugar.getCiudad().getProvincia() != null && !lugar.getCiudad().getProvincia().isEmpty()) {
+            provincia = this.provinciaRepository.findByNombreAndPaisOrigen_Id(lugar.getCiudad().getProvincia(), pais.getId());
+            if(provincia == null) {
+                provincia = new ProvinciaD();
+                provincia.setNombre(lugar.getCiudad().getProvincia());
+                provincia.setPaisOrigen(pais);
+                provincia = this.provinciaRepository.save(provincia);
+            }
+        }
+
+        CiudadD ciudad = null;
+        if(lugar.getCiudad().getNombre() != null && !lugar.getCiudad().getNombre().isEmpty()) {
+            ciudad = this.ciudadRepository.findByNombreAndProvincia_Id(lugar.getCiudad().getNombre(), provincia.getId());
+            if(ciudad == null) {
+                ciudad = new CiudadD();
+                ciudad.setNombre(lugar.getCiudad().getNombre());
+                ciudad.setProvincia(provincia);
+                ciudad = this.ciudadRepository.save(ciudad);
+            }
+        }
+
+        LugarD lugarNuevo = new LugarD();
+        lugarNuevo.setLatitud(lugar.getLatitud());
+        lugarNuevo.setLongitud(lugar.getLongitud());
+        lugarNuevo.setCiudad(ciudad);
+        this.lugarRepository.save(lugarNuevo);
+
+        return lugarNuevo;
+    }
+
+    public List<EtiquetaD> manejarEtiquetas(List<String> etiquetas) {
+        List<EtiquetaD> lista = List.of();
+        etiquetas.forEach(etiqueta -> {
+            EtiquetaD e = this.etiquetaRepository.findByNombre(etiqueta);
+            if(e == null) {
+                e = new EtiquetaD();
+                e.setNombre(etiqueta);
+                e = this.etiquetaRepository.save(e);
+            }
+            lista.add(e);
+        });
+
+        return lista;
     }
 }

@@ -39,22 +39,19 @@ public class Usuario {
 
     private Usuario (Builder builder) {
         this.nombre = builder.nombre;
+        this.apellido = builder.apellido;
         this.email = builder.email;
+        this.contrasenia = builder.contrasenia;
         this.fechaNacimiento = builder.fechaNacimiento;
-
-        if(builder.esAdmin) {
-            this.rol = Rol.ADMINISTRADOR;
-        } else {
-            this.rol = Rol.REGISTRADO;
-        }
+        this.rol = Rol.REGISTRADO;
     }
 
     static public class Builder {
         private String nombre;
         private String email;
         private String contrasenia;
-        private Date fechaNacimiento;
-        private Boolean esAdmin = false;
+        private String apellido = null;
+        private Date fechaNacimiento = null;
 
         public Builder(String nombre, String email,  String contrasenia) {
             this.nombre = nombre;
@@ -62,13 +59,15 @@ public class Usuario {
             this.contrasenia = contrasenia;
         }
 
-        public Builder fechaNacimiento(Date fechaNacimiento) {
-            this.fechaNacimiento = fechaNacimiento;
+        public Builder apellido(String apellido) {
+            if(apellido == null || apellido.isBlank()) return this;
+            this.apellido = apellido;
             return this;
         }
 
-        public Builder admin(Boolean admin) {
-            if(admin) this.esAdmin = true;
+        public Builder fechaNacimiento(Date fechaNacimiento) {
+            if(fechaNacimiento == null) return this;
+            this.fechaNacimiento = fechaNacimiento;
             return this;
         }
 

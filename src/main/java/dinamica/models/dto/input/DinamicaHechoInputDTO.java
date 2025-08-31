@@ -22,18 +22,18 @@ public class DinamicaHechoInputDTO {
     @NotBlank(message = "La categoria no puede estar vacio")
     private String categoria;
 
-    @NotNull(message = "La ciuadad no puede estar vacio")
     @Valid
-    private DCiudadInputDTO ciudad;
+    @NotNull(message = "El lugar no puede estar vacio")
+    private DLugarInputDTO lugar;
 
     @NotBlank(message = "La fecha no puede estar vacio")
     @FormatoFecha
     private String fecha;
 
-    private Boolean publicadoAnonimo;
+    private Boolean publicadoAnonimo = true;
 
-    private List<String> etiquetas;
+    private List<String> etiquetas = List.of();
 
     @Valid
-    private List<DMultimediaDTO> multimedia;
+    private List<DMultimediaDTO> multimedia = List.of();
 }

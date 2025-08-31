@@ -1,6 +1,7 @@
 package dinamica.models.dto.input;
 
 import dinamica.models.dto.DMultimediaDTO;
+import jakarta.validation.Valid;
 import lombok.Data;
 import _exceptions.validators.AlMenosUnAtributo;
 import _exceptions.validators.FormatoFecha;
@@ -15,7 +16,8 @@ public class SolicitudCambioInputDTO {
     private String titulo = null;
     private String descripcion = null;
     private String categoria = null;
-    private DCiudadInputDTO ciudad = null;
+    @Valid
+    private DLugarInputDTO lugar = null;
     @FormatoFecha
     private String fechaAcontecimiento = null;
 

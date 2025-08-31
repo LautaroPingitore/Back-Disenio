@@ -16,20 +16,20 @@ public class SolicitudCambioOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private DCiudadOutputDTO ciudad;
+    private DLugarOutputDTO lugar;
     private Date fechaAcontecimiento;
     private List<String> etiquetas;
     private List<DMultimediaDTO> multimedia;
     private Boolean resuelta;
 
-    public static SolicitudCambioOutputDTO toOutputDTO(SolicitudCambio solicitud) {
+    public static SolicitudCambioOutputDTO from(SolicitudCambio solicitud) {
         SolicitudCambioOutputDTO dto = new SolicitudCambioOutputDTO();
         dto.setId(solicitud.getId());
         dto.setIdHecho(solicitud.getHecho().getId());
         dto.setTitulo(solicitud.getTitulo());
         dto.setDescripcion(solicitud.getDescripcion());
         dto.setCategoria(solicitud.getCategoria().getNombre());
-        dto.setCiudad(DCiudadOutputDTO.from(solicitud.getCiudad()));
+        dto.setLugar(DLugarOutputDTO.from(solicitud.getLugar()));
         dto.setFechaAcontecimiento(solicitud.getFechaAcontecimiento());
         dto.setEtiquetas(solicitud.getEtiquetas().stream()
                 .map(EtiquetaD::getNombre)
