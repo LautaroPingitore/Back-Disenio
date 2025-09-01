@@ -1,0 +1,55 @@
+@startuml
+'https://plantuml.com/ie-diagram
+
+entity HechoEstatica {
+    * id: bigint
+    --
+    * titulo: varchar(64)
+    * descripcion: varchar(max)
+    * categoria_id: bigint <<FK>>
+    * lugar_id: bigint <<FK>>
+    * fecha_hecho: date
+    * fecha_creacion: date
+}
+
+entity Categoria {
+    * id: bigint
+    --
+    * nombre: varchar(64)
+}
+
+entity Lugar {
+    * id: integer(11)
+    --
+    * latitud: float
+    * longitud: float
+    * localidad_id: integer(11) <<FK>>
+}
+
+entity Ciudad {
+    * id: integer(11)
+    --
+    * provincia_id: integer(11) <<FK>>
+    * nombre: varchar(32)
+}
+
+entity Provincia {
+    * id: integer(11)
+    --
+    * nombre: varchar(32)
+}
+
+entity Localidad {
+    * id: integer(11)
+    --
+    * nombre: varchar(32)
+    * ciudad_id: integer(11) <<FK>>
+}
+
+HechoEstatica }o--|| Categoria
+
+Lugar }|--|| Localidad
+Localidad }|--|| Ciudad
+Ciudad }|--|| Provincia
+
+@enduml

@@ -15,7 +15,4 @@ public class ProvinciaD {
 
     @Column(name = "nombre")
     private String nombre;
-
-    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "pais_id")
-    private PaisD paisOrigen;
 }

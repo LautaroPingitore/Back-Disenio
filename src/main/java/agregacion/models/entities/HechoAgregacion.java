@@ -56,19 +56,19 @@ public class HechoAgregacion {
 //                .build();
 //    }
 
-    public static HechoAgregacion fromEstatica(HechoEstatica hecho) {
-        return new Builder(
-                hecho.getId(),
-                hecho.getTitulo(),
-                hecho.getDescripcion(),
-                hecho.getCategoria(),
-                hecho.getFechaAcontecimiento(),
-                hecho.getFechaCarga(),
-                hecho.getCargaOrigen()
-        )
-                .coordenadas(hecho.getCoordenadas())
-                .build();
-    }
+//    public static HechoAgregacion fromEstatica(HechoEstatica hecho) {
+//        return new Builder(
+//                hecho.getId(),
+//                hecho.getTitulo(),
+//                hecho.getDescripcion(),
+//                hecho.getCategoria(),
+//                hecho.getFechaAcontecimiento(),
+//                hecho.getFechaCarga(),
+//                hecho.getCargaOrigen()
+//        )
+//                .coordenadas(hecho.getCoordenadas())
+//                .build();
+//    }
 
     public static HechoAgregacion fromProxy(HechoProxy hecho) {
         return new Builder(

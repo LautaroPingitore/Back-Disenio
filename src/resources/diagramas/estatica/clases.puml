@@ -13,20 +13,32 @@ package "Fuente Estatica" {
         - CargaOrigen cargaOrigen
     }
 
-    class Coordenadas {
+    class Lugar {
         - Double latitud
         - Double longitud
+        - Localidad localidad
+    }
+
+    class Provincia {
+        - Long id
+        - String nombre
+    }
+
+    class Ciudad {
+        - Long id
+        - Provincia provincia
+        - String nombre
+    }
+
+    class Localidad {
+        - Long id
+        - String nombre
+        - Ciudad ciudad
     }
 
     class Categoria {
         - Long id
         - String nombre
-    }
-
-    enum CargaOrigen {
-        DINAMICA
-        ESTATICA
-        PROXY
     }
 
     interface AdapterImportadorDeHechos {
@@ -44,8 +56,12 @@ package "Fuente Estatica" {
     }
 
     HechoEstatica --> Categoria
-    HechoEstatica --> Coordenadas
+    HechoEstatica --> Lugar
     HechoEstatica --> CargaOrigen
+
+    Lugar --> Localidad
+    Localidad --> Ciuadad
+    Ciudad --> Provincia
 
     ImportadorHecho ..> HechoEstatica
     ImportadorHecho --> AdapterImportadorDeHechos

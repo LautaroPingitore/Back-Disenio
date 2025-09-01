@@ -1,14 +1,10 @@
 package estatica.models.repositories;
 
-import Z_deprecados.dto.input.PageInputDTO;
 import estatica.models.entities.HechoEstatica;
-import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-public interface IEstaticaHechoRepository {
-    public HechoEstatica save(HechoEstatica hecho);
-    public List<HechoEstatica> getAllByPage(PageInputDTO paginacion);
-    public List<HechoEstatica> getAll();
-    public HechoEstatica getByTitulo(String titulo);
-    public HechoEstatica getById(Long id);
-    public Integer countAll();
+@Repository
+public interface IEstaticaHechoRepository extends JpaRepository<HechoEstatica, Long> {
 }
+

@@ -10,10 +10,9 @@ public class EstaticaHechoOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private String coordenadas;
+    private String lugar;
     private String fechaAcontecimiento;
     private String fechaCarga;
-    private CargaOrigen cargaOrigen;
 
     public static EstaticaHechoOutputDTO toOutputDTO(HechoEstatica hecho) {
         EstaticaHechoOutputDTO output = new EstaticaHechoOutputDTO();
@@ -21,10 +20,9 @@ public class EstaticaHechoOutputDTO {
         output.setTitulo(hecho.getTitulo());
         output.setDescripcion(hecho.getDescripcion());
         output.setCategoria(hecho.getCategoria().getNombre());
-        output.setCoordenadas(hecho.getCoordenadas().toString());
+        output.setLugar(hecho.getLugar().toString());
         output.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
         output.setFechaCarga(hecho.getFechaCarga().toString());
-        output.setCargaOrigen(hecho.getCargaOrigen());
         return output;
     }
 }
