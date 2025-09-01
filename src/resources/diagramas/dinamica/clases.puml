@@ -45,24 +45,24 @@ package "Fuente Dinamica" {
     class Lugar {
         - Long latitud
         - Long longitud
-        - Ciudad ciudad
-    }
-
-    class Pais {
-        - Long id
-        - String nombre
+        - Localidad localidad
     }
 
     class Provincia {
         - Long id
         - String nombre
-        - Pais pais
     }
 
     class Ciudad {
         - Long id
         - Provincia provincia
         - String nombre
+    }
+
+    class Localidad {
+        - Long id
+        - String nombre
+        - Ciudad ciudad
     }
 
     class Etiqueta {
@@ -102,9 +102,9 @@ package "Fuente Dinamica" {
     HechoDinamica --> Multimedia
     HechoDinamica --> CargaOrigen
 
-    Lugar --> Ciudad
+    Lugar --> Localidad
+    Localidad --> Ciuadad
     Ciudad --> Provincia
-    Provincia --> Pais
 
     SolicitudCambio --> HechoDinamica
     SolicitudCambio --> Categoria

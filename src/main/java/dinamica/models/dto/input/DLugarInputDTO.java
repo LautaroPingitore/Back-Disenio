@@ -10,6 +10,6 @@ public class DLugarInputDTO {
     private Long longitud;
 
     @Valid
-    @NotBlank(message = "La ciudad no puede estar vacio")
-    private DCiudadInputDTO ciudad;
+    @NotBlank(message = "La localidad no puede estar vacio")
+    private DLocalidadInputDTO localidad;
 }

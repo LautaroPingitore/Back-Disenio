@@ -43,7 +43,7 @@ entity Lugar {
     --
     * latitud: float
     * longitud: float
-    * ciudad_id: integer(11) <<FK>>
+    * localidad_id: integer(11) <<FK>>
 }
 
 entity Ciudad {
@@ -57,13 +57,13 @@ entity Provincia {
     * id: integer(11)
     --
     * nombre: varchar(32)
-    * pais_id: integer(11) <<FK>>
 }
 
-entity Pais {
+entity Localidad {
     * id: integer(11)
     --
     * nombre: varchar(32)
+    * ciudad_id: integer(11) <<FK>>
 }
 
 entity Usuario {
@@ -102,9 +102,9 @@ HechoDinamica ||--o{ Multimedia
 
 HechoDinamica ||--|{ Categoria
 
-Lugar }|--|| Ciudad
+Lugar }|--|| Localidad
+Localidad }|--|| Ciudad
 Ciudad }|--|| Provincia
-Provincia }|--|| Pais
 
 HechoDinamica }|--|| Lugar
 

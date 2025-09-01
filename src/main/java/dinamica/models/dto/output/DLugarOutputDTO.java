@@ -8,14 +8,14 @@ public class DLugarOutputDTO {
     private Long id;
     private Long latitud;
     private Long longitud;
-    private DCiudadOutputDTO ciudad;
+    private DLocalidadOutputDTO localidad;
 
     public static DLugarOutputDTO from(LugarD lugar) {
         DLugarOutputDTO dto = new DLugarOutputDTO();
         dto.setId(lugar.getId());
         dto.setLatitud(lugar.getLatitud());
         dto.setLongitud(lugar.getLongitud());
-        dto.setCiudad(DCiudadOutputDTO.from(lugar.getCiudad()));
+        dto.setLocalidad(DLocalidadOutputDTO.from(lugar.getLocalidad()));
         return dto;
     }
 }

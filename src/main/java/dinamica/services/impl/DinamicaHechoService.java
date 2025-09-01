@@ -45,7 +45,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     @Autowired
     private IDProvinciaRepository provinciaRepository;
     @Autowired
-    private IDPaisRepository paisRepository;
+    private IDLocalidadRepository localidadRepository;
     @Autowired
     private IUsuarioRepository usuarioRepository;
     @Autowired
@@ -254,42 +254,45 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     public LugarD manejarLugar(DLugarInputDTO lugar) {
-        PaisD pais = null;
-        if(lugar.getCiudad().getPais() != null && !lugar.getCiudad().getPais().isEmpty()) {
-            pais = this.paisRepository.findByNombre(lugar.getCiudad().getPais());
-            if(pais == null) {
-                pais = new PaisD();
-                pais.setNombre(lugar.getCiudad().getPais());
-                pais = this.paisRepository.save(pais);
-            }
-        }
+        var ciudad = lugar.getLocalidad().getCiudad();
 
         ProvinciaD provincia = null;
-        if(lugar.getCiudad().getProvincia() != null && !lugar.getCiudad().getProvincia().isEmpty()) {
-            provincia = this.provinciaRepository.findByNombreAndPaisOrigen_Id(lugar.getCiudad().getProvincia(), pais.getId());
+        if(ciudad.getProvincia() != null && !ciudad.getProvincia().isEmpty()) {
+            provincia = this.provinciaRepository.findByNombre(ciudad.getProvincia());
             if(provincia == null) {
-                provincia = new ProvinciaD();
-                provincia.setNombre(lugar.getCiudad().getProvincia());
-                provincia.setPaisOrigen(pais);
-                provincia = this.provinciaRepository.save(provincia);
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Provincia no encontrada"
+                );
             }
         }
 
-        CiudadD ciudad = null;
-        if(lugar.getCiudad().getNombre() != null && !lugar.getCiudad().getNombre().isEmpty()) {
-            ciudad = this.ciudadRepository.findByNombreAndProvincia_Id(lugar.getCiudad().getNombre(), provincia.getId());
+        CiudadD ciudadNueva = null;
+        if(ciudad.getNombre() != null && !ciudad.getNombre().isEmpty()) {
+            ciudadNueva = this.ciudadRepository.findByNombreAndProvincia_Id(ciudad.getNombre(), provincia.getId());
             if(ciudad == null) {
-                ciudad = new CiudadD();
-                ciudad.setNombre(lugar.getCiudad().getNombre());
-                ciudad.setProvincia(provincia);
-                ciudad = this.ciudadRepository.save(ciudad);
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Ciudad no encontrada"
+                );
+            }
+        }
+
+        LocalidadD localidad = null;
+        if(lugar.getLocalidad().getNombre() != null && !lugar.getLocalidad().getNombre().isEmpty()){
+            localidad = this.localidadRepository.findByNombreAndCiudad_Id(lugar.getLocalidad().getNombre(), ciudadNueva.getId());
+            if(localidad == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Localidad no encontrada"
+                );
             }
         }
 
         LugarD lugarNuevo = new LugarD();
         lugarNuevo.setLatitud(lugar.getLatitud());
         lugarNuevo.setLongitud(lugar.getLongitud());
-        lugarNuevo.setCiudad(ciudad);
+        lugarNuevo.setLocalidad(localidad);
         this.lugarRepository.save(lugarNuevo);
 
         return lugarNuevo;

@@ -21,8 +21,8 @@ public class LugarD {
     @Column(name = "longitud")
     private Long longitud;
 
-    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "ciudad_id")
-    private CiudadD ciudad;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "localidad_id")
+    private LocalidadD localidad;
 
     @OneToMany(mappedBy = "lugar", fetch = FetchType.LAZY)
     private List<HechoDinamica> hechos;
