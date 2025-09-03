@@ -9,8 +9,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity @Table(name = "localidad")
 public class LocalidadD {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Id @Column(length = 10) // La api devuelve un id tipo string
+    private String id;
 
     @Column(name = "nombre")
     private String nombre;

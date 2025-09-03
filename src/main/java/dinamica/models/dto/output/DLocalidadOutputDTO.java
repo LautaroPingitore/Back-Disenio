@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 public class DLocalidadOutputDTO {
-    private Long id;
+    private String id;
     private String nombre;
     private DCiudadOutputDTO ciudad;
 

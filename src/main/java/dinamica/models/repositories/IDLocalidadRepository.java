@@ -8,5 +8,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface IDLocalidadRepository extends JpaRepository<LocalidadD, Long> {
-    LocalidadD findByNombreAndCiudad_Id(String nombre, Long ciudad_id);
+    LocalidadD findByNombreAndCiudad_Id(String nombre, String ciudad_id);
 }

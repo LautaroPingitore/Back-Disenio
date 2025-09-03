@@ -53,7 +53,7 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
 
         nuevoUsuario = this.usuarioRepository.save(nuevoUsuario);
 
-        return Mono.just(UsuarioOutputDTO.toOutputDTO(nuevoUsuario));
+        return Mono.just(UsuarioOutputDTO.from(nuevoUsuario));
     }
 
     @Override
@@ -66,7 +66,7 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
             );
         }
 
-        return Mono.just(UsuarioOutputDTO.toOutputDTO(usuarioExistete));
+        return Mono.just(UsuarioOutputDTO.from(usuarioExistete));
     }
 
     @Override

@@ -20,18 +20,18 @@ package "Fuente Estatica" {
     }
 
     class Provincia {
-        - Long id
+        - String id
         - String nombre
     }
 
     class Ciudad {
-        - Long id
+        - String id
         - Provincia provincia
         - String nombre
     }
 
     class Localidad {
-        - Long id
+        - String id
         - String nombre
         - Ciudad ciudad
     }

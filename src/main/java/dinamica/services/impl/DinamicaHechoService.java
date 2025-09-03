@@ -34,24 +34,36 @@ import java.util.List;
 public class DinamicaHechoService implements IDinamicaHechoService {
     private static final Logger logger = LoggerFactory.getLogger(DinamicaHechoService.class);
     //private IAgregacionHechoRepository agregacionHechosRepository;
-    @Autowired
     private IDinamicaHechoRepository hechosRepository;
-    @Autowired
     private IDCategoriaRepository categoriaRepository;
-    @Autowired
     private IDLugarRepository lugarRepository;
-    @Autowired
     private IDCiudadRepository ciudadRepository;
-    @Autowired
     private IDProvinciaRepository provinciaRepository;
-    @Autowired
     private IDLocalidadRepository localidadRepository;
-    @Autowired
     private IUsuarioRepository usuarioRepository;
-    @Autowired
     private ISolicitudCambioRepository solicitudCambioRepository;
-    @Autowired
     private IDEtiquetaRepository etiquetaRepository;
+
+    public DinamicaHechoService(IDinamicaHechoRepository hechosRepository,
+                                IDCategoriaRepository categoriaRepository,
+                                IDLugarRepository lugarRepository,
+                                IDCiudadRepository ciudadRepository,
+                                IDProvinciaRepository provinciaRepository,
+                                IDLocalidadRepository localidadRepository,
+                                IUsuarioRepository usuarioRepository,
+                                ISolicitudCambioRepository solicitudCambioRepository,
+                                IDEtiquetaRepository etiquetaRepository
+    ) {
+        this.hechosRepository = hechosRepository;
+        this.categoriaRepository = categoriaRepository;
+        this.lugarRepository = lugarRepository;
+        this.ciudadRepository = ciudadRepository;
+        this.provinciaRepository = provinciaRepository;
+        this.localidadRepository = localidadRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.solicitudCambioRepository = solicitudCambioRepository;
+        this.etiquetaRepository = etiquetaRepository;
+    }
 
     @Override
     public Mono<DinamicaHechoOutputDTO> create(DinamicaHechoInputDTO hechoInputDTO, Long idUsuario) {
@@ -257,37 +269,34 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         var ciudad = lugar.getLocalidad().getCiudad();
 
         ProvinciaD provincia = null;
-        if(ciudad.getProvincia() != null && !ciudad.getProvincia().isEmpty()) {
-            provincia = this.provinciaRepository.findByNombre(ciudad.getProvincia());
-            if(provincia == null) {
-                throw new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Provincia no encontrada"
-                );
-            }
+        provincia = this.provinciaRepository.findByNombre(ciudad.getProvincia());
+        if(provincia == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Provincia no encontrada"
+            );
         }
+
 
         CiudadD ciudadNueva = null;
-        if(ciudad.getNombre() != null && !ciudad.getNombre().isEmpty()) {
-            ciudadNueva = this.ciudadRepository.findByNombreAndProvincia_Id(ciudad.getNombre(), provincia.getId());
-            if(ciudad == null) {
-                throw new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Ciudad no encontrada"
-                );
-            }
+        ciudadNueva = this.ciudadRepository.findByNombreAndProvincia_Id(ciudad.getNombre(), provincia.getId());
+        if(ciudad == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Ciudad no encontrada"
+            );
         }
 
+
         LocalidadD localidad = null;
-        if(lugar.getLocalidad().getNombre() != null && !lugar.getLocalidad().getNombre().isEmpty()){
-            localidad = this.localidadRepository.findByNombreAndCiudad_Id(lugar.getLocalidad().getNombre(), ciudadNueva.getId());
-            if(localidad == null) {
-                throw new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Localidad no encontrada"
-                );
-            }
+        localidad = this.localidadRepository.findByNombreAndCiudad_Id(lugar.getLocalidad().getNombre(), ciudadNueva.getId());
+        if(localidad == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Localidad no encontrada"
+            );
         }
+
 
         LugarD lugarNuevo = new LugarD();
         lugarNuevo.setLatitud(lugar.getLatitud());

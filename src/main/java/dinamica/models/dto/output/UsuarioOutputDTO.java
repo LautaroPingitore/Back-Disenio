@@ -15,7 +15,7 @@ public class UsuarioOutputDTO {
     private Date fechaNacimiento;
     private Boolean admin;
 
-    static public UsuarioOutputDTO toOutputDTO(Usuario usuario) {
+    static public UsuarioOutputDTO from(Usuario usuario) {
         UsuarioOutputDTO usuarioOutputDTO = new UsuarioOutputDTO();
         usuarioOutputDTO.setId(usuario.getId());
         usuarioOutputDTO.setNombre(usuario.getNombre());

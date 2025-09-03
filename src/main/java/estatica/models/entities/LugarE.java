@@ -1,7 +1,6 @@
 package estatica.models.entities;
 
 import dinamica.models.entities.HechoDinamica;
-import dinamica.models.entities.LocalidadD;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -21,7 +20,7 @@ public class LugarE {
     @Column(name = "longitud")
     private Long longitud;
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "localidad_id")
-    private LocalidadD localidad;
+    private LocalidadE localidad;
     @OneToMany(mappedBy = "lugar", fetch = FetchType.LAZY)
     private List<HechoDinamica> hechos;
 }

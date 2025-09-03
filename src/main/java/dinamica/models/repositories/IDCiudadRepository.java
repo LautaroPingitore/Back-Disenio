@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface IDCiudadRepository extends JpaRepository<CiudadD, Long> {
-    CiudadD findByNombreAndProvincia_Id(String nombre, Long provinciaId);
+    CiudadD findByNombreAndProvincia_Id(String nombre, String provinciaId);
 }

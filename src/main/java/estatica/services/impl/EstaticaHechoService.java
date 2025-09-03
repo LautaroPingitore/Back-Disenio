@@ -71,8 +71,8 @@ public class EstaticaHechoService implements IEstaticaHechoService {
 
                 ResultadoImportacionDTO resultado = this.importador.importarHechos(link, sets);
 
-
                 this.categoriaRepository.saveAll(resultado.getCategoriaImport());
+                this.lugarRepository.saveAll(resultado.getLugarImport());
                 this.hechoRepository.saveAll(resultado.getHechosImport());
 
                 return Mono.just(new PageOutputDTO(

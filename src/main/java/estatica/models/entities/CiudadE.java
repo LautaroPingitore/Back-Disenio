@@ -1,16 +1,17 @@
 package estatica.models.entities;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter @Setter
-@NoArgsConstructor
+@NoArgsConstructor @AllArgsConstructor
 @Entity @Table(name = "ciudad")
 public class CiudadE {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Id @Column(length = 10) // Uso los ids que me da la api
+    private String id;
 
     @Column(name = "nombre")
     private String nombre;
