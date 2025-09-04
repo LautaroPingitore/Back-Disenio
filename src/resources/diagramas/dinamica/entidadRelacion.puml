@@ -27,10 +27,10 @@ entity Etiqueta {
 }
 
 entity Multimedia {
-    * hecho_id: integer(11) <<FK>>
-    * url: varchar(256)
-    descripcion: varchar(128)
-}
+     * hecho_id: integer(11) <<FK>>
+     * url: varchar(256)
+     descripcion: varchar(128)
+ }
 
 entity Categoria {
     * id: integer(11)

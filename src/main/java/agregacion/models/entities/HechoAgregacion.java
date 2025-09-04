@@ -1,32 +1,74 @@
 package agregacion.models.entities;
 
 import Z_deprecados.entities.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import estatica.models.entities.HechoEstatica;
+import lombok.NoArgsConstructor;
 import proxy.models.entities.HechoProxy;
+import jakarta.persistence.*;
+
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity @Table(name = "hecho")
 public class HechoAgregacion {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    //todo
     private Long idFuente;
+
+    @Column(name = "titulo", unique = true, nullable = false, columnDefinition = "VARCHAR(64)")
     private String titulo;
+
+    @Column(name = "descripcion", nullable = false, columnDefinition = "TEXT")
     private String descripcion;
+
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;
-    private Coordenadas coordenadas;
-    private Ciudad ciudad;
+
+
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "lugar_id", nullable = false)
+    private LugarA lugar;
+
+    @Column(name = "fecha_hecho", nullable = false)
     private Date fechaAcontecimiento;
+
+    @Column(name = "fecha_creacion", updatable = false, nullable = false)
     private Date fechaCarga;
+
+    @Column(name = "fecha_actualizacion", updatable = false, nullable = false)
     private Date fechaActualizacion;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "etiqueta_hecho",
+            joinColumns = @JoinColumn(name = "hecho_id", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "etiqueta_id", referencedColumnName = "id")
+    )
     private List<Etiqueta> etiquetas;
+
+
+    @ElementCollection
+    @CollectionTable(name = "multimedia_hecho", joinColumns = @JoinColumn(name = "hecho_id"))
     private List<Multimedia> multimedia;
+    
+    //todo
     private CargaOrigen cargaOrigen;
 
+    @Column(name = "esta_disponible")
     private Boolean estaDisponible = true;
+
+    //todo
     private List<String> coleccionesEnLasQueEsta = new ArrayList<>();
+
+    @Column(name = "esta_consensuado")
     private Boolean estaConsensuado = false;
 
     public void agregarColeccion(String id) {
@@ -80,7 +122,6 @@ public class HechoAgregacion {
                 hecho.getFechaCarga(),
                 hecho.getCargaOrigen()
         )
-                .coordenadas(hecho.getCoordenadas())
                 .fechaActualizacion(hecho.getFechaActualizacion())
                 .build();
     }
@@ -94,8 +135,7 @@ public class HechoAgregacion {
         this.fechaCarga = builder.fechaCarga;
         this.cargaOrigen = builder.cargaOrigen;
 
-        this.coordenadas = builder.coordenadas;
-        this.ciudad = builder.ciudad;
+        this.lugar = builder.lugar;
         this.fechaActualizacion = builder.fechaActualizacion;
 
         this.etiquetas = builder.etiquetas;
@@ -113,8 +153,7 @@ public class HechoAgregacion {
         private CargaOrigen cargaOrigen;
 
         // Tiene que haber uno por lo menos
-        private Coordenadas coordenadas;
-        private Ciudad ciudad;
+        private LugarA lugar;
 
         // Opcionales
         private List<Etiqueta> etiquetas;
@@ -131,13 +170,8 @@ public class HechoAgregacion {
             this.cargaOrigen = cargaOrigen;
         }
 
-        public Builder coordenadas(Coordenadas coordenadas) {
-            this.coordenadas = coordenadas;
-            return this;
-        }
-
-        public Builder ciudad(Ciudad ciudad) {
-            this.ciudad = ciudad;
+        public Builder lugar(LugarA lugar){
+            this.lugar = lugar;
             return this;
         }
 
@@ -157,8 +191,8 @@ public class HechoAgregacion {
         }
 
         public HechoAgregacion build() {
-            if(this.ciudad == null && this.coordenadas == null) {
-                throw new IllegalArgumentException("Debe especificar al menos una coordenada o una ciudad.");
+            if(this.lugar == null) {
+                throw new IllegalArgumentException("Debe especificar un lugar.");
             }
             return new HechoAgregacion(this);
         }

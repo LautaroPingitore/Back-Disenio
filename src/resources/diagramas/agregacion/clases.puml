@@ -38,19 +38,26 @@ package "Servicio de Agregacion" {
 
     class Lugar {
         - Long id
-        - Ciudad ciudad
+        - Localidad localidad
     }
+
+    class Localidad {
+            - Long id
+            - Ciudad ciudadOrigen
+            - String nombre
+        }
 
     class Ciudad {
         - Long id
-        - Pais paisOrigen
+        - Provincia provinciaOrigen
         - String nombre
     }
 
-    class Pais {
+    class Provincia {
         - Long id
         - String nombre
     }
+
 
     class Etiqueta {
         - Long id
@@ -206,6 +213,10 @@ package "Servicio de Agregacion" {
     CriterioSegunLugar --> Lugar
 
     FiltroHecho --> ModoNavegacion
+
+    Lugar --> Localidad
+    Localidad --> Ciuadad
+    Ciudad --> Provincia
 
 }
 
