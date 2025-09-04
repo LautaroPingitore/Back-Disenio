@@ -65,7 +65,7 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public Mono<ColeccionOutputDTO> create(ColeccionInputDTO coleccionInputDTO) {
-        var tituloExistente = this.coleccionRepository.getByTitulo(coleccionInputDTO.getTitulo());
+        var tituloExistente = this.coleccionRepository.findByTitulo(coleccionInputDTO.getTitulo());
         if(tituloExistente != null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Titulo existente"
@@ -115,8 +115,8 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public Mono<ColeccionOutputDTO> getColeccionById(String id) {
-        Coleccion coleccion = this.coleccionRepository.getById(id);
+    public Mono<ColeccionOutputDTO> getColeccionById(Long id) {
+        Coleccion coleccion = this.coleccionRepository.findById(id).orElse(null);
         if (coleccion == null || coleccion.getEliminado()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -127,20 +127,13 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public Mono<Void> deleteById(String id) {
-        Coleccion coleccion = this.coleccionRepository.getById(id);
-        Boolean eliminado = this.coleccionRepository.deleteById(id);
-
-        if (!eliminado) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Coleccion no existente"
-            );
-        }
+    public Mono<Void> deleteById(Long id) {
+        Coleccion coleccion = this.coleccionRepository.findById(id).orElse(null);
+        this.coleccionRepository.deleteById(id);
 
         coleccion.getHechos().forEach(h -> {
             h.eliminarColeccion(coleccion.getId());
-            this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+            this.hechosRepository.save(h);
         });
 
         return Mono.empty();
@@ -148,23 +141,24 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public Mono<PageOutputDTO> getAllColecciones(PageInputDTO paginacion) {
-        List<ColeccionOutputDTO> colecciones = this.coleccionRepository
-                .getAllByPage(paginacion)
-                .stream()
-                .map(ColeccionOutputDTO::toOutputDTO)
-                .toList();
-
-        return Mono.just(new PageOutputDTO(
-                paginacion.getPage(),
-                paginacion.getLimit(),
-                this.coleccionRepository.countAll(),
-                new ArrayList<>(colecciones)
-        ));
+//        List<ColeccionOutputDTO> colecciones = this.coleccionRepository
+//                .getAllByPage(paginacion)
+//                .stream()
+//                .map(ColeccionOutputDTO::toOutputDTO)
+//                .toList();
+//
+//        return Mono.just(new PageOutputDTO(
+//                paginacion.getPage(),
+//                paginacion.getLimit(),
+//                this.coleccionRepository.countAll(),
+//                new ArrayList<>(colecciones)
+//        ));
+        return Mono.empty();
     }
 
     @Override
-    public Mono<ColeccionOutputDTO> update(String id, UpdateColeccionInputDTO coleccion) {
-        var coleccionExistente = this.coleccionRepository.getById(id);
+    public Mono<ColeccionOutputDTO> update(Long id, UpdateColeccionInputDTO coleccion) {
+        var coleccionExistente = this.coleccionRepository.findById(id).orElse(null);
         if(coleccionExistente == null){
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -173,7 +167,7 @@ public class ColeccionService implements IColeccionService {
         }
 
         if(coleccion.getTitulo() != null) {
-            var tituloExistente = this.coleccionRepository.getByTitulo(coleccion.getTitulo());
+            var tituloExistente = this.coleccionRepository.findByTitulo(coleccion.getTitulo());
             if(tituloExistente != null) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
@@ -204,7 +198,7 @@ public class ColeccionService implements IColeccionService {
                                 && !coleccionExistente.estaEnColeccion(h.getId())) {
                             h.agregarColeccion(coleccionExistente.getId());
                             coleccionExistente.agregarHecho(h);
-                            this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+                            this.hechosRepository.save(h);
                         }
                     });
             this.coleccionRepository.save(coleccionExistente);
@@ -242,7 +236,7 @@ public class ColeccionService implements IColeccionService {
                                 && !coleccionExistente.estaEnColeccion(h.getId())) {
                             h.agregarColeccion(coleccionExistente.getId());
                             coleccionExistente.agregarHecho(h);
-                            this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+                            this.hechosRepository.save(h);
                         }
                     });
             this.coleccionRepository.save(coleccionExistente);
@@ -269,8 +263,8 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public Mono<PageOutputDTO> getAllHechosColeccion(String id, PageInputDTO paginacion, FiltroInputDTO filtroDTO) {
-        Coleccion coleccion = this.coleccionRepository.getById(id);
+    public Mono<PageOutputDTO> getAllHechosColeccion(Long id, PageInputDTO paginacion, FiltroInputDTO filtroDTO) {
+        Coleccion coleccion = this.coleccionRepository.findById(id).orElse(null);
         if(coleccion == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -294,13 +288,13 @@ public class ColeccionService implements IColeccionService {
                 .map(HechoAgregacionOutputDTO::toOutputDTO)
                 .toList();
 
-        return Mono.just(new PageOutputDTO(
-                paginacion.getPage(),
-                paginacion.getLimit(),
-                this.coleccionRepository.countAll(),
-                new ArrayList<>(hechosOutputDTO)
-        ));
-
+//        return Mono.just(new PageOutputDTO(
+//                paginacion.getPage(),
+//                paginacion.getLimit(),
+//                this.coleccionRepository.count(),
+//                new ArrayList<>(hechosOutputDTO)
+//        ));
+        return Mono.empty();
     }
 
     @Override
@@ -316,7 +310,7 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public Mono<Void> refactorizarHechosColeccion() {
-        return Flux.fromIterable(this.coleccionRepository.getAll())
+        return Flux.fromIterable(this.coleccionRepository.findAll())
                 .flatMap(c -> {
                     var hechosViejos = c.getHechos();
                     c.refactorizarHechosQueCumplenCriterios();
@@ -331,7 +325,7 @@ public class ColeccionService implements IColeccionService {
                                         && !c.estaEnColeccion(h.getId())) {
                                     h.agregarColeccion(c.getId());
                                     c.agregarHecho(h);
-                                    this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+                                    this.hechosRepository.save(h);
                                 }
                             });
                     this.coleccionRepository.save(c);
@@ -379,7 +373,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     private void agregarHechos(Coleccion coleccion) {
-        List<HechoAgregacion> hechos = this.hechosRepository.getAllHechos();
+        List<HechoAgregacion> hechos = this.hechosRepository.findAll();
         List<HechoAgregacion> hechosColeccion = hechos.stream()
                 .filter(h -> {
                     return coleccion.getFuentes().contains(h.getCargaOrigen());
@@ -387,7 +381,7 @@ public class ColeccionService implements IColeccionService {
                 .filter(coleccion::cumpleTodosLosCriterios)
                 .peek(h -> {
                     h.agregarColeccion(coleccion.getId());
-                    this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+                    this.hechosRepository.save(h);
                     coleccion.agregarHecho(h);
                 })
                 .toList();
@@ -396,21 +390,22 @@ public class ColeccionService implements IColeccionService {
     private void actualizarHechosEliminados(List<HechoAgregacion> hechosRemovidos, String idColeccion) {
         hechosRemovidos.forEach(h -> {
             h.eliminarColeccion(idColeccion);
-            this.hechosRepository.update(h, h.getId(), h.getCargaOrigen());
+            this.hechosRepository.save(h);
         });
     }
 
     // Para tests
     @Override
     public Mono<PageOutputDTO> getHechosTotales(PageInputDTO paginacion) {
-        var data = this.hechosRepository.getAllByPage(paginacion, null);
-        PageOutputDTO pag = new PageOutputDTO(
-                paginacion.getPage(),
-                paginacion.getLimit(),
-                this.hechosRepository.countAll(),
-                new ArrayList<>(data)
-        );
-
-        return Mono.just(pag);
+//        var data = this.hechosRepository.getAllByPage(paginacion, null);
+//        PageOutputDTO pag = new PageOutputDTO(
+//                paginacion.getPage(),
+//                paginacion.getLimit(),
+//                this.hechosRepository.countAll(),
+//                new ArrayList<>(data)
+//        );
+//
+//        return Mono.just(pag);
+        return Mono.empty();
     }
 }

@@ -39,7 +39,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
     @Override
     public SolicitudOutputDTO create(SolicitudInputDTO solicitudInputDTO) {
-        HechoAgregacion hecho = this.hechosRepositorio.getById(solicitudInputDTO.getIdHecho());
+        HechoAgregacion hecho = this.hechosRepositorio.findById(solicitudInputDTO.getIdHecho()).orElse(null);
         if(hecho == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -67,34 +67,36 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
     @Override
     public PageOutputDTO getAllSolicitudes(PageInputDTO paginacion) {
-        List<SolicitudOutputDTO> solicitudes = this.solicitudesRepositorio
-                .getAllByPage(paginacion)
-                .stream()
-                .map(SolicitudOutputDTO::toOutputDTOSolicitud)
-                .toList();
-
-        return new PageOutputDTO(
-                paginacion.getPage(),
-                paginacion.getLimit(),
-                this.solicitudesRepositorio.countAll(),
-                new ArrayList<>(solicitudes)
-        );
+//        List<SolicitudOutputDTO> solicitudes = this.solicitudesRepositorio
+//                .getAllByPage(paginacion)
+//                .stream()
+//                .map(SolicitudOutputDTO::toOutputDTOSolicitud)
+//                .toList();
+//
+//        return new PageOutputDTO(
+//                paginacion.getPage(),
+//                paginacion.getLimit(),
+//                this.solicitudesRepositorio.countAll(),
+//                new ArrayList<>(solicitudes)
+//        );
+        return null;
     }
 
     @Override
     public PageOutputDTO getAllByHecho(PageInputDTO paginacion, Long idHecho) {
-        List<SolicitudOutputDTO> solicitudes = this.solicitudesRepositorio
-                .getByIdHecho(paginacion, idHecho)
-                .stream()
-                .map(SolicitudOutputDTO::toOutputDTOSolicitud)
-                .toList();
-
-        return new PageOutputDTO(
-                paginacion.getPage(),
-                paginacion.getLimit(),
-                solicitudes.size(),
-                new ArrayList<>(solicitudes)
-        );
+//        List<SolicitudOutputDTO> solicitudes = this.solicitudesRepositorio
+//                .getByIdHecho(paginacion, idHecho)
+//                .stream()
+//                .map(SolicitudOutputDTO::toOutputDTOSolicitud)
+//                .toList();
+//
+//        return new PageOutputDTO(
+//                paginacion.getPage(),
+//                paginacion.getLimit(),
+//                solicitudes.size(),
+//                new ArrayList<>(solicitudes)
+//        );
+        return null;
     }
 
     @Override
@@ -115,17 +117,17 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
         solicitud.manejarSolicitud(aceptada);
         if(aceptada) {
-            this.hechosRepositorio.update(solicitud.getHecho(), solicitud.getHecho().getId(), solicitud.getHecho().getCargaOrigen());
+            this.hechosRepositorio.save(solicitud.getHecho());
             var idColecciones = solicitud.getHecho().getColeccionesEnLasQueEsta();
-            idColecciones.forEach(id -> {
-                var coleccion = this.collectionRepositorio.getById(id);
+            idColecciones.forEach( id -> {
+                var coleccion = this.collectionRepositorio.findById(id).orElse(null);
                 if(coleccion != null) {
                     coleccion.eliminarHecho(solicitud.getHecho().getId());
                     this.collectionRepositorio.save(coleccion);
                 }
             });
 
-            var solicitudesHecho = this.solicitudesRepositorio.getAllByIdHecho(solicitud.getHecho().getId());
+            var solicitudesHecho = this.solicitudesRepositorio.findAllByIdHecho(solicitud.getHecho().getId());
             solicitudesHecho.forEach(s -> {
                 if(s.getEstado().equals(EstadoSolicitud.PENDIENTE)) {
                     s.setEstado(EstadoSolicitud.TERMINADA);
