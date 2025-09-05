@@ -355,12 +355,14 @@ public class ColeccionService implements IColeccionService {
             coleccion.agregarCriterio(criterio);
         }
 
-        if(c.getPais() != null) {
-            var pais = this.paisRepository.getByName(c.getPais());
-            if (pais == null) {
-                pais = this.paisRepository.save(new Pais(c.getPais()));
+
+        // TODO: CORREGIR ESTO, NO DEBERIA SER getPais()
+        if(c.getLugar() != null) {
+            var lugar = this.IALugarARepository.getByName(c.getPais());
+            if (lugar == null) {
+                lugar = this.LugarRepository.save(new Pais(c.getPais()));
             }
-            CriterioSegunLugar criterio = new CriterioSegunLugar(pais);
+            CriterioSegunLugar criterio = new CriterioSegunLugar(lugar);
             coleccion.agregarCriterio(criterio);
         }
 
@@ -387,7 +389,7 @@ public class ColeccionService implements IColeccionService {
                 .toList();
     }
 
-    private void actualizarHechosEliminados(List<HechoAgregacion> hechosRemovidos, String idColeccion) {
+    private void actualizarHechosEliminados(List<HechoAgregacion> hechosRemovidos, Long idColeccion) {
         hechosRemovidos.forEach(h -> {
             h.eliminarColeccion(idColeccion);
             this.hechosRepository.save(h);

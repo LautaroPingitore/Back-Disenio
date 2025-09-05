@@ -2,19 +2,21 @@ package agregacion.models.entities.Criterios;
 
 import lombok.Data;
 import agregacion.models.entities.HechoAgregacion;
-import Z_deprecados.entities.Pais;
+import agregacion.models.entities.LugarA;
 
 @Data
 public class CriterioSegunLugar implements CriterioDePertenencia {
-    private Pais pais;
+    private LugarA lugar;
 
-    public CriterioSegunLugar(Pais pais) {
-        this.pais = pais;
+    public CriterioSegunLugar(LugarA lugar) {
+        this.lugar = lugar;
     }
+
+    //TODO : Ver si comparar por localidad.
     @Override
     public boolean cumpleConElCriterio(HechoAgregacion hecho) {
-        return hecho.getCiudad()
-                .getPaisOrigen()
-                .equals(pais);
+        return hecho.getLugar().getLocalidad()
+                .equals(lugar.getLocalidad());
     }
 }
+

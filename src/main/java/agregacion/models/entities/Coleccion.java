@@ -9,7 +9,7 @@ import java.util.List;
 
 @Data
 public class Coleccion {
-    private String id;
+    private Long id;
     private String titulo;
     private String descripcion;
     private List<CargaOrigen> fuentes;

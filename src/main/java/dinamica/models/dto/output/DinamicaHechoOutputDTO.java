@@ -32,7 +32,7 @@ public class DinamicaHechoOutputDTO {
         output.setFechaCarga(hecho.getFechaCarga());
         output.setEtiquetas(hecho.getEtiquetas().stream().map(EtiquetaD::getNombre).toList());
         if(hecho.getUsuario() != null && !hecho.getUsuarioAnonimo()) {
-            output.setUsuario(UsuarioOutputDTO.toOutputDTO(hecho.getUsuario()));
+            output.setUsuario(UsuarioOutputDTO.from(hecho.getUsuario()));
         } else {
             output.setUsuario(null);
         }

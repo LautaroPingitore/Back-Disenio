@@ -28,7 +28,6 @@ public class FiltroHecho {
         return categoria.map(cat -> hecho.getCategoria().getNombre().equals(cat.getNombre())).orElse(true) &&
                 fechaInicio.map(fi -> hecho.getFechaAcontecimiento().after(fi)).orElse(true) &&
                 fechaFin.map(ff -> hecho.getFechaAcontecimiento().before(ff)).orElse(true) &&
-                pais.map(p -> hecho.getCiudad().getPaisOrigen().equals(p)).orElse(true) &&
                 cargaOrigen.map(c -> hecho.getCargaOrigen().equals(c)).orElse(true) &&
                 modoNavegacion.map(m -> {
                     if (m.equals(ModoNavegacion.CURADA)) {

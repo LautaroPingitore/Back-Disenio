@@ -21,7 +21,7 @@ public class PublicColeccionController {
 
     @GetMapping("/{idColeccion}/hechos")
     public Mono<PageOutputDTO> getHechosColeccion(
-            @PathVariable String idColeccion,
+            @PathVariable Long idColeccion,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit,
             @RequestParam(required = false) String categoria,

@@ -31,8 +31,7 @@ public class HechoAgregacion {
     private String descripcion;
 
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "categoria_id", nullable = false)
-    private Categoria categoria;
-
+    private CategoriaA categoria;
 
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "lugar_id", nullable = false)
     private LugarA lugar;
@@ -52,12 +51,12 @@ public class HechoAgregacion {
             joinColumns = @JoinColumn(name = "hecho_id", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "etiqueta_id", referencedColumnName = "id")
     )
-    private List<Etiqueta> etiquetas;
+    private List<EtiquetaA> etiquetas;
 
 
     @ElementCollection
     @CollectionTable(name = "multimedia_hecho", joinColumns = @JoinColumn(name = "hecho_id"))
-    private List<Multimedia> multimedia;
+    private List<MultimediaA> multimedia;
     
     //todo
     private CargaOrigen cargaOrigen;
@@ -66,18 +65,18 @@ public class HechoAgregacion {
     private Boolean estaDisponible = true;
 
     //todo
-    private List<String> coleccionesEnLasQueEsta = new ArrayList<>();
+    private List<Long> coleccionesEnLasQueEsta = new ArrayList<>(); // IDs de colecciones
 
     @Column(name = "esta_consensuado")
     private Boolean estaConsensuado = false;
 
-    public void agregarColeccion(String id) {
-        if(id != null && !id.trim().isEmpty()) {
+    public void agregarColeccion(Long id) {
+        if(id != null) {
             this.coleccionesEnLasQueEsta.add(id);
         }
     }
 
-    public void eliminarColeccion(String id) { this.coleccionesEnLasQueEsta.remove(id); }
+    public void eliminarColeccion(Long id) { this.coleccionesEnLasQueEsta.remove(id); }
     public void eliminarHecho() {
         this.estaDisponible = false;
     }
@@ -112,19 +111,19 @@ public class HechoAgregacion {
 //                .build();
 //    }
 
-    public static HechoAgregacion fromProxy(HechoProxy hecho) {
-        return new Builder(
-                hecho.getId(),
-                hecho.getTitulo(),
-                hecho.getDescripcion(),
-                hecho.getCategoria(),
-                hecho.getFechaHecho(),
-                hecho.getFechaCarga(),
-                hecho.getCargaOrigen()
-        )
-                .fechaActualizacion(hecho.getFechaActualizacion())
-                .build();
-    }
+//    public static HechoAgregacion fromProxy(HechoProxy hecho) {
+//        return new Builder(
+//                hecho.getId(),
+//                hecho.getTitulo(),
+//                hecho.getDescripcion(),
+//                hecho.getCategoria(),
+//                hecho.getFechaHecho(),
+//                hecho.getFechaCarga(),
+//                hecho.getCargaOrigen()
+//        )
+//                .fechaActualizacion(hecho.getFechaActualizacion())
+//                .build();
+//    }
 
     private HechoAgregacion(Builder builder) {
         this.idFuente = builder.idFuente;
@@ -147,7 +146,7 @@ public class HechoAgregacion {
         private Long idFuente;
         private String titulo;
         private String descripcion;
-        private Categoria categoria;
+        private CategoriaA categoria;
         private Date fechaAcontecimiento;
         private Date fechaCarga;
         private CargaOrigen cargaOrigen;
@@ -156,11 +155,11 @@ public class HechoAgregacion {
         private LugarA lugar;
 
         // Opcionales
-        private List<Etiqueta> etiquetas;
-        private List<Multimedia> multimedia;
+        private List<EtiquetaA> etiquetas;
+        private List<MultimediaA> multimedia;
         private Date fechaActualizacion;
 
-        public Builder(Long idFuente, String titulo, String descripcion, Categoria categoria, Date fechaAcontecimiento, Date fechaCarga, CargaOrigen cargaOrigen) {
+        public Builder(Long idFuente, String titulo, String descripcion, CategoriaA categoria, Date fechaAcontecimiento, Date fechaCarga, CargaOrigen cargaOrigen) {
             this.idFuente = idFuente;
             this.titulo = titulo;
             this.descripcion = descripcion;
@@ -175,12 +174,12 @@ public class HechoAgregacion {
             return this;
         }
 
-        public Builder etiquetas(List<Etiqueta> etiquetas) {
+        public Builder etiquetas(List<EtiquetaA> etiquetas) {
             this.etiquetas = etiquetas;
             return this;
         }
 
-        public Builder multimedia(List<Multimedia> multimedia) {
+        public Builder multimedia(List<MultimediaA> multimedia) {
             this.multimedia = multimedia;
             return this;
         }

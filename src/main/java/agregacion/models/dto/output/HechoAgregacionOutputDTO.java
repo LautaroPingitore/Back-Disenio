@@ -2,10 +2,10 @@ package agregacion.models.dto.output;
 
 import lombok.Data;
 import Z_deprecados.dto.CoordenadasDTO;
-import Z_deprecados.dto.MultimediaDTO;
+import agregacion.models.dto.AMultimediaDTO;
 import Z_deprecados.dto.output.CiudadOutputDTO;
 import agregacion.models.entities.HechoAgregacion;
-import Z_deprecados.entities.Etiqueta;
+import agregacion.models.entities.EtiquetaA;
 
 import java.util.Date;
 import java.util.List;
@@ -16,14 +16,13 @@ public class HechoAgregacionOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private CoordenadasDTO coordenadas;
-    private CiudadOutputDTO ciudad;
+    private ALugarOutputDTO lugar;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
     private List<String> etiquetas;
-    private List<MultimediaDTO> multimedia;
+    private List<AMultimediaDTO> multimedia;
     private String cargaOrigen;
-    private List<String> coleccionesEnLasQueEsta;
+    private List<Long> coleccionesEnLasQueEsta;
 
     public static HechoAgregacionOutputDTO toOutputDTO(HechoAgregacion hecho) {
         HechoAgregacionOutputDTO hechoAgregacionOutputDTO = new HechoAgregacionOutputDTO();
@@ -32,21 +31,18 @@ public class HechoAgregacionOutputDTO {
         hechoAgregacionOutputDTO.setDescripcion(hecho.getDescripcion());
         hechoAgregacionOutputDTO.setCategoria(hecho.getCategoria().getNombre());
 
-        if(hecho.getCoordenadas() != null) {
-            hechoAgregacionOutputDTO.setCoordenadas(CoordenadasDTO.toDTO(hecho.getCoordenadas()));
-        }
-        if(hecho.getCiudad() != null) {
-            hechoAgregacionOutputDTO.setCiudad(CiudadOutputDTO.toOutputDTO(hecho.getCiudad()));
+        if(hecho.getLugar() != null) {
+            hechoAgregacionOutputDTO.setLugar(ALugarOutputDTO.from(hecho.getLugar()));
         }
 
         hechoAgregacionOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
         hechoAgregacionOutputDTO.setFechaCarga(hecho.getFechaCarga());
 
         if(hecho.getEtiquetas() != null && !hecho.getEtiquetas().isEmpty()) {
-            hechoAgregacionOutputDTO.setEtiquetas(hecho.getEtiquetas().stream().map(Etiqueta::getNombre).toList());
+            hechoAgregacionOutputDTO.setEtiquetas(hecho.getEtiquetas().stream().map(EtiquetaA::getNombre).toList());
         }
         if(hecho.getMultimedia() != null && !hecho.getMultimedia().isEmpty()) {
-            hechoAgregacionOutputDTO.setMultimedia(hecho.getMultimedia().stream().map(MultimediaDTO::toOutputDTO).toList());
+            hechoAgregacionOutputDTO.setMultimedia(hecho.getMultimedia().stream().map(AMultimediaDTO::from).toList());
         }
 
         hechoAgregacionOutputDTO.setCargaOrigen(hecho.getCargaOrigen().toString());

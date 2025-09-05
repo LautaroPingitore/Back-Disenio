@@ -14,7 +14,7 @@ import java.text.SimpleDateFormat;
 public class CriterioPertenenciaOutputDTO {
     private String categoria;
     private RangoFechasDTO fecha;
-    private String pais;
+    private String localidad;
 
     public static CriterioPertenenciaOutputDTO toOutputDTO(Coleccion coleccion) {
         CriterioPertenenciaOutputDTO dto = new CriterioPertenenciaOutputDTO();
@@ -31,7 +31,7 @@ public class CriterioPertenenciaOutputDTO {
                 dto.setFecha(rango);
             }
             if(criterio instanceof CriterioSegunLugar) {
-                dto.setPais(((CriterioSegunLugar)criterio).getPais().getNombre());
+                dto.setLocalidad(((CriterioSegunLugar)criterio).getLugar().getLocalidad().getNombre());
             }
         }
 

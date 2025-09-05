@@ -38,7 +38,7 @@ public class ColeccionController {
 
     @GetMapping("/{idColeccion}")
     public Mono<ColeccionOutputDTO> getColeccionById(
-            @PathVariable String idColeccion
+            @PathVariable Long idColeccion
     ) {
         return this.coleccionService.getColeccionById(idColeccion);
     }
@@ -55,7 +55,7 @@ public class ColeccionController {
 
     @PutMapping("/{idColeccion}")
     public Mono<ColeccionOutputDTO> updateColeccion(
-            @PathVariable String idColeccion,
+            @PathVariable Long idColeccion,
             @Valid @RequestBody UpdateColeccionInputDTO coleccionInputDTO
     ) {
         return this.coleccionService.update(idColeccion, coleccionInputDTO);
@@ -63,7 +63,7 @@ public class ColeccionController {
 
     @DeleteMapping("/{idColeccion}")
     public Mono<Void> deleteColeccion(
-            @PathVariable String idColeccion
+            @PathVariable Long idColeccion
     ) {
         return this.coleccionService.deleteById(idColeccion);
     }
