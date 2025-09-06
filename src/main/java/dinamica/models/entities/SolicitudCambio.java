@@ -34,14 +34,6 @@ public class SolicitudCambio {
     @Column(name = "nueva_fecha_hecho")
     private Date fechaAcontecimiento;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "etiqueta_solicitud",
-            joinColumns = @JoinColumn(name = "solicitud_id", referencedColumnName = "id"),
-            inverseJoinColumns = @JoinColumn(name = "etiqueta_id", referencedColumnName = "id")
-    )
-    private List<EtiquetaD> etiquetas;
-
     @ElementCollection
     @CollectionTable(name = "multimedia_solicitud", joinColumns = @JoinColumn(name = "solicitud_id"))
     private List<MultimediaD> multimedia;
@@ -56,7 +48,6 @@ public class SolicitudCambio {
         this.categoria = b.categoria;
         this.lugar = b.lugar;
         this.fechaAcontecimiento = b.fechaAcontecimiento;
-        this.etiquetas = b.etiquetas;
         this.multimedia = b.multimedia;
         this.resuelta = b.resuelta;
     }
@@ -71,7 +62,6 @@ public class SolicitudCambio {
         private CategoriaD categoria = null;
         private LugarD lugar = null;
         private Date fechaAcontecimiento = null;
-        private List<EtiquetaD> etiquetas = List.of();
         private List<MultimediaD> multimedia = List.of();
 
         // Base
@@ -108,12 +98,6 @@ public class SolicitudCambio {
         public Builder fechaAcontecimiento(Date fechaAcontecimiento) {
             if(fechaAcontecimiento == null) return this;
             this.fechaAcontecimiento = fechaAcontecimiento;
-            return this;
-        }
-
-        public Builder etiquetas(List<EtiquetaD> etiquetas) {
-            if(etiquetas == null || etiquetas.isEmpty()) return this;
-            this.etiquetas = etiquetas;
             return this;
         }
 

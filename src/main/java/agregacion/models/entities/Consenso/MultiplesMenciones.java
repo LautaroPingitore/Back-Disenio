@@ -1,61 +1,22 @@
 package agregacion.models.entities.Consenso;
 
-import agregacion.models.entities.Coleccion;
 import agregacion.models.entities.HechoAgregacion;
 
 import java.util.List;
 
 public class MultiplesMenciones extends ConsensoBasico {
 
+    public MultiplesMenciones(Integer cantFuentes) {
+        super(cantFuentes);
+    }
+
     @Override
-    protected void metodoVerificacion(List<HechoAgregacion> lista, Coleccion coleccion) {
-        if (lista.size() >= 2) {
-            lista.forEach(h -> h.setEstaConsensuado(true));
-        }
+    protected Boolean metodoVerificacion(List<HechoAgregacion> lista) {
+        return lista.size() >= 2;
     }
 
     @Override
     public String getString() {
-        return "Multiples Menciones";
+        return "Curacion Multiples Menciones";
     }
 }
-
-//public class MultiplesMenciones implements Consenso {
-//    @Override
-//    public void consensuarColeccion(Coleccion coleccion) {
-//        var hechos = coleccion.getHechosDisponibles();
-//        coleccion.reiniciarConsenso();
-//
-//        for (HechoAgregacion hecho : hechos) {
-//            if(hecho.getEstaConsensuado()) continue; //verifica si ya está consensuado
-//            String titulo = hecho.getTitulo();
-//
-//            List<HechoAgregacion> hechosMismoTitulo = coleccion.getHechosPorTitulo(titulo);
-//
-//            for (HechoAgregacion h : hechosMismoTitulo) {
-//                if(h.getEstaConsensuado()) continue; //verifica si ya está consensuado el otro hecho
-//
-//                LocalDate fecha1 = hecho.getFechaAcontecimiento()
-//                        .toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-//                LocalDate fecha2 = h.getFechaAcontecimiento()
-//                        .toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-//
-//                Boolean distintoHecho = !hecho.equals(h);
-//                Boolean mismoTitulo = hecho.getTitulo().trim().equalsIgnoreCase(h.getTitulo().trim());
-//                Boolean mismaFecha = fecha1.equals(fecha2);
-//
-//                // Si el hecho actual no tiene los mismos atributos que h
-//                if (distintoHecho && mismoTitulo && mismaFecha
-//                ) {
-//                    hecho.setEstaConsensuado(true); //asigno que el hecho actual está consensuado
-//                    h.setEstaConsensuado(true);
-//                }
-//            }
-//        }
-//    }
-//
-//    @Override
-//    public String getString() {
-//        return "Multiples Menciones";
-//    }
-//}

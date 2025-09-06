@@ -67,9 +67,6 @@ public class HechoAgregacion {
     //todo
     private List<Long> coleccionesEnLasQueEsta = new ArrayList<>(); // IDs de colecciones
 
-    @Column(name = "esta_consensuado")
-    private Boolean estaConsensuado = false;
-
     public void agregarColeccion(Long id) {
         if(id != null) {
             this.coleccionesEnLasQueEsta.add(id);
@@ -79,6 +76,18 @@ public class HechoAgregacion {
     public void eliminarColeccion(Long id) { this.coleccionesEnLasQueEsta.remove(id); }
     public void eliminarHecho() {
         this.estaDisponible = false;
+    }
+    public void agregarEtiqueta(EtiquetaA etiqueta) {
+        if(!this.etiquetas.contains(etiqueta)) {
+            this.etiquetas.add(etiqueta);
+        }
+    }
+    public void eliminarEtiqueta(EtiquetaA etiqueta) {
+        this.etiquetas.remove(etiqueta);
+    }
+
+    public boolean estaCurado() {
+        return this.etiquetas.stream().anyMatch(e -> e.getNombre().contains("Curacion"));
     }
 
 //    public static HechoAgregacion fromDinamica(HechoDinamica hecho) {
@@ -137,7 +146,7 @@ public class HechoAgregacion {
         this.lugar = builder.lugar;
         this.fechaActualizacion = builder.fechaActualizacion;
 
-        this.etiquetas = builder.etiquetas;
+        this.etiquetas = List.of();
         this.multimedia = builder.multimedia;
     }
 
@@ -155,7 +164,6 @@ public class HechoAgregacion {
         private LugarA lugar;
 
         // Opcionales
-        private List<EtiquetaA> etiquetas;
         private List<MultimediaA> multimedia;
         private Date fechaActualizacion;
 
@@ -171,11 +179,6 @@ public class HechoAgregacion {
 
         public Builder lugar(LugarA lugar){
             this.lugar = lugar;
-            return this;
-        }
-
-        public Builder etiquetas(List<EtiquetaA> etiquetas) {
-            this.etiquetas = etiquetas;
             return this;
         }
 

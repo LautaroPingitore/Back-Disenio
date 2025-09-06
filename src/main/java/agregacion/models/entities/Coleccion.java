@@ -9,7 +9,7 @@ import java.util.List;
 
 @Data
 public class Coleccion {
-    private Long id;
+    private String id;
     private String titulo;
     private String descripcion;
     private List<CargaOrigen> fuentes;
@@ -72,20 +72,6 @@ public class Coleccion {
         return hechos.stream()
                 .filter(h -> h.getEstaDisponible() && h.getTitulo().equalsIgnoreCase(titulo))
                 .toList();
-    }
-
-    public void consensuar() {
-        this.getMetodoConsenso().consensuarColeccion(this);
-    }
-
-    public void reiniciarConsenso() {
-        for (HechoAgregacion hecho : hechos) {
-            hecho.setEstaConsensuado(false);
-        }
-    }
-
-    public Integer contarFuentes() {
-        return this.getFuentes().size();
     }
 
     private Coleccion(Builder builder) {

@@ -1,39 +1,33 @@
 package dinamica.services.impl;
 
-import Z_deprecados.entities.Lugar;
-import agregacion.models.entities.CargaOrigen;
 import dinamica.models.dto.input.DLugarInputDTO;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.input.SolicitudCambioInputDTO;
 import dinamica.models.dto.output.DinamicaHechoOutputDTO;
 import dinamica.models.dto.output.SolicitudCambioOutputDTO;
-import agregacion.models.entities.HechoAgregacion;
 import dinamica.models.entities.*;
+import dinamica.models.entities.pub_sub.Publicador;
+import dinamica.models.entities.pub_sub.Subscriptor;
 import dinamica.models.repositories.*;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.reactive.function.client.WebClient;
 import utils.ParseFecha;
-import agregacion.models.repositories.IAgregacionHechoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import dinamica.tasks.HechoScheduler;
 import dinamica.services.IDinamicaHechoService;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.Temporal;
-import java.util.Date;
 import java.util.List;
 
 @Service
 public class DinamicaHechoService implements IDinamicaHechoService {
     private static final Logger logger = LoggerFactory.getLogger(DinamicaHechoService.class);
-    //private IAgregacionHechoRepository agregacionHechosRepository;
     private IDinamicaHechoRepository hechosRepository;
     private IDCategoriaRepository categoriaRepository;
     private IDLugarRepository lugarRepository;
@@ -42,7 +36,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     private IDLocalidadRepository localidadRepository;
     private IUsuarioRepository usuarioRepository;
     private ISolicitudCambioRepository solicitudCambioRepository;
-    private IDEtiquetaRepository etiquetaRepository;
+    private IDSubscriptorRepository subscriptorRepository;
 
     public DinamicaHechoService(IDinamicaHechoRepository hechosRepository,
                                 IDCategoriaRepository categoriaRepository,
@@ -52,7 +46,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                                 IDLocalidadRepository localidadRepository,
                                 IUsuarioRepository usuarioRepository,
                                 ISolicitudCambioRepository solicitudCambioRepository,
-                                IDEtiquetaRepository etiquetaRepository
+                                IDSubscriptorRepository subscriptorRepository
     ) {
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = categoriaRepository;
@@ -62,7 +56,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         this.localidadRepository = localidadRepository;
         this.usuarioRepository = usuarioRepository;
         this.solicitudCambioRepository = solicitudCambioRepository;
-        this.etiquetaRepository = etiquetaRepository;
+        this.subscriptorRepository = subscriptorRepository;
     }
 
     @Override
@@ -83,11 +77,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         }
 
         LugarD lugar = this.manejarLugar(hechoInputDTO.getLugar());
-
-        List<EtiquetaD> etiquetas = null;
-        if(hechoInputDTO.getEtiquetas() != null && !hechoInputDTO.getEtiquetas().isEmpty()) {
-            etiquetas = this.manejarEtiquetas(hechoInputDTO.getEtiquetas());
-        }
 
         List<MultimediaD> multimedias = null;
         hechoInputDTO.getMultimedia().forEach(m -> {
@@ -110,15 +99,13 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                 lugar,
                 ParseFecha.parseFecha(hechoInputDTO.getFecha())
         )
-                .etiquetas(etiquetas)
                 .multimedia(multimedias)
                 .usuario(usuario)
                 .esAnonimo(hechoInputDTO.getPublicadoAnonimo())
                 .build();
 
         this.hechosRepository.save(hechoNuevo);
-
-        //this.agregacionHechosRepository.save(HechoAgregacion.fromDinamica(hecho));
+        this.notificar(hechoNuevo);
 
         return Mono.just(DinamicaHechoOutputDTO.from((hechoNuevo)));
     }
@@ -156,11 +143,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             lugarNuevo = this.manejarLugar(solicitudInput.getLugar());
         }
 
-        List<EtiquetaD> etiquetas = null;
-        if(solicitudInput.getEtiquetas() != null && !solicitudInput.getEtiquetas().isEmpty()) {
-            etiquetas = this.manejarEtiquetas(solicitudInput.getEtiquetas());
-        }
-
         List<MultimediaD> multimedias = null;
         if(solicitudInput.getArchivosMultimedia() != null && !solicitudInput.getArchivosMultimedia().isEmpty()) {
             solicitudInput.getArchivosMultimedia().forEach(m -> {
@@ -177,7 +159,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                 .categoria(categoria)
                 .lugar(lugarNuevo)
                 .fechaAcontecimiento(ParseFecha.parseFecha(solicitudInput.getFechaAcontecimiento()))
-                .etiquetas(etiquetas)
                 .multimedia(multimedias)
                 .build();
 
@@ -220,17 +201,9 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         }
 
         var nuevoHecho = hechoAModificar.actualizarHecho(solicitud);
-        this.hechosRepository.save(nuevoHecho);
 
-//        HechoAgregacion hechoAgregacion = this.agregacionHechosRepository.getByOrigen(
-//                CargaOrigen.DINAMICA,
-//                nuevoHecho.getId()
-//        );
-//        this.agregacionHechosRepository.update(
-//                HechoAgregacion.fromDinamica(nuevoHecho),
-//                hechoAgregacion.getId(),
-//                CargaOrigen.DINAMICA
-//        );
+        this.hechosRepository.save(nuevoHecho);
+        this.notificar(nuevoHecho);
 
         solicitud.setResuelta(true);
         this.solicitudCambioRepository.save(solicitud);
@@ -297,7 +270,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             );
         }
 
-
         LugarD lugarNuevo = new LugarD();
         lugarNuevo.setLatitud(lugar.getLatitud());
         lugarNuevo.setLongitud(lugar.getLongitud());
@@ -307,18 +279,40 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         return lugarNuevo;
     }
 
-    public List<EtiquetaD> manejarEtiquetas(List<String> etiquetas) {
-        List<EtiquetaD> lista = List.of();
-        etiquetas.forEach(etiqueta -> {
-            EtiquetaD e = this.etiquetaRepository.findByNombre(etiqueta);
-            if(e == null) {
-                e = new EtiquetaD();
-                e.setNombre(etiqueta);
-                e = this.etiquetaRepository.save(e);
-            }
-            lista.add(e);
+    // Metodos del Patron Publicacion Subscripcion
+    @Override
+    public void notificar(HechoDinamica h) {
+        List<Subscriptor> subscriptores = this.subscriptorRepository.findAll();
+        subscriptores.forEach(s -> {
+            WebClient webClient = WebClient.create(s.getUrl());
+            webClient.post()
+                    .header("X-ADMIN-TOKEN", s.getToken())
+                    // TODO: Agregar un header personalizado para identificar el publicador o podes mandar la url del publicador
+                    .header("PUBLISHER", "DinamicaHechoService")
+                    .body(Mono.just(DinamicaHechoOutputDTO.from(h)), DinamicaHechoOutputDTO.class)
+                    .retrieve()
+                    .bodyToMono(Void.class)
+                    .doOnError(error -> logger.error("Error notificando al subscriptor {}: {}", s.getUrl(), error.getMessage()))
+                    .subscribe();
         });
+    }
 
-        return lista;
+    @Override
+    public Mono<Boolean> suscribir(String url, String token) {
+        Subscriptor subscriptor = new Subscriptor();
+        subscriptor.setUrl(url);
+        subscriptor.setToken(token);
+        this.subscriptorRepository.save(subscriptor);
+        return Mono.just(true);
+    }
+
+    @Override
+    public Mono<Boolean>  desuscribir(String url) {
+        Subscriptor subscriptor = this.subscriptorRepository.findByUrl(url);
+        if(subscriptor != null) {
+            this.subscriptorRepository.deleteById(subscriptor.getId());
+            return Mono.just(true);
+        }
+        return Mono.just(false);
     }
 }

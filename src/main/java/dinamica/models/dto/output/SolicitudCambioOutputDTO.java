@@ -1,7 +1,6 @@
 package dinamica.models.dto.output;
 
 import dinamica.models.dto.DMultimediaDTO;
-import dinamica.models.entities.EtiquetaD;
 import lombok.Data;
 import dinamica.models.entities.SolicitudCambio;
 
@@ -18,7 +17,6 @@ public class SolicitudCambioOutputDTO {
     private String categoria;
     private DLugarOutputDTO lugar;
     private Date fechaAcontecimiento;
-    private List<String> etiquetas;
     private List<DMultimediaDTO> multimedia;
     private Boolean resuelta;
 
@@ -31,9 +29,6 @@ public class SolicitudCambioOutputDTO {
         dto.setCategoria(solicitud.getCategoria().getNombre());
         dto.setLugar(DLugarOutputDTO.from(solicitud.getLugar()));
         dto.setFechaAcontecimiento(solicitud.getFechaAcontecimiento());
-        dto.setEtiquetas(solicitud.getEtiquetas().stream()
-                .map(EtiquetaD::getNombre)
-                .collect(Collectors.toList()));
         dto.setMultimedia(solicitud.getMultimedia().stream()
                 .map(DMultimediaDTO::from)
                 .collect(Collectors.toList()));

@@ -1,4 +1,4 @@
-package agregacion.models.entities;
+package agregacion.models.entities.Spam;
 
 import java.util.*;
 import java.util.stream.Collectors;

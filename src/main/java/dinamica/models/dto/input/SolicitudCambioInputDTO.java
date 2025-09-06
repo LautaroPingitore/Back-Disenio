@@ -21,6 +21,5 @@ public class SolicitudCambioInputDTO {
     @FormatoFecha
     private String fechaAcontecimiento = null;
 
-    private List<String> etiquetas = new ArrayList<>();
     private List<DMultimediaDTO> archivosMultimedia = new ArrayList<>();
 }

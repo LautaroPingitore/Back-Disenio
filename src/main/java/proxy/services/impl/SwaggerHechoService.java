@@ -5,36 +5,35 @@ import Z_deprecados.dto.output.PageOutputDTO;
 import proxy.models.dto.output.SwaggerHechoOutputDTO;
 import proxy.models.dto.output.response.SwaggerHechoResponseDTO;
 import proxy.models.dto.output.response.SwaggerResponse;
-import agregacion.models.entities.HechoAgregacion;
 import Z_deprecados.entities.Categoria;
 import Z_deprecados.entities.Coordenadas;
 import proxy.models.entities.HechoProxy;
-import agregacion.models.repositories.IAgregacionHechoRepository;
 import Z_deprecados.repositories.ICategoriaRepository;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import proxy.services.ISwaggerHechoService;
+import utils.ParseFecha;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 
 @Service
 public class SwaggerHechoService implements ISwaggerHechoService {
     private WebClient webClient;
-    private IAgregacionHechoRepository agregacionHechoRepository;
     private ICategoriaRepository categoriaRepository;
+    private WebClient webClientAgregacion;
 
     public SwaggerHechoService(WebClient.Builder webClientBuilder,
-                               IAgregacionHechoRepository agregacionHechoRepository,
-                               ICategoriaRepository categoriaRepository
+                               ICategoriaRepository categoriaRepository,
+                                 WebClient.Builder webClientAgregacionBuilder
     ) {
         this.webClient = webClientBuilder.baseUrl("https://api-ddsi.disilab.ar/public").build();
-        this.agregacionHechoRepository = agregacionHechoRepository;
         this.categoriaRepository = categoriaRepository;
+        this.webClientAgregacion = webClientBuilder.baseUrl("https://api-ddsi.disilab.ar/agre/priv").build();
     }
 
     @Override
@@ -74,7 +73,8 @@ public class SwaggerHechoService implements ISwaggerHechoService {
     }
 
     @Override
-    public Mono<Void> actualizarHechos(String token) {
+    public Mono<Void> actualizarHechos(String token, String f) {
+        Date fechaFiltro = ParseFecha.parseFecha(f);
         int LIMITE = 100;
 
         PageInputDTO primeraPagina = new PageInputDTO(1, LIMITE);
@@ -93,22 +93,10 @@ public class SwaggerHechoService implements ISwaggerHechoService {
                     return this.getAllHechos(siguientePagina, token);
                 })
                 .flatMapIterable(PageOutputDTO::getData)
-                .doOnNext(hecho -> {
-                    HechoProxy hechoProxy = this.convertToHechoProxy((SwaggerHechoOutputDTO) hecho);
-                    var hechoExistente = agregacionHechoRepository.getById(hechoProxy.getId());
-                    if(hechoExistente != null &&
-                            !hechoExistente.getFechaActualizacion().equals(hechoProxy.getFechaActualizacion())) {
-                        this.agregacionHechoRepository.update(
-                                HechoAgregacion.fromProxy(hechoProxy),
-                                hechoProxy.getId(),
-                                hechoProxy.getCargaOrigen()
-                        );
-                    } else {
-                        this.agregacionHechoRepository.save(HechoAgregacion.fromProxy(hechoProxy));
-                    }
-                })
-                .then();
-
+                .map(hecho -> this.convertToHechoProxy((SwaggerHechoOutputDTO) hecho))
+                .filter(hechoProxy -> hechoProxy.getFechaActualizacion().after(fechaFiltro))
+                .collectList()
+                .flatMap(this::enviarHechosAgregacion);
     }
 
     @Override
@@ -119,19 +107,7 @@ public class SwaggerHechoService implements ISwaggerHechoService {
                             .map(hecho -> this.convertToHechoProxy((SwaggerHechoOutputDTO) hecho))
                             .toList();
 
-                    hechos.forEach(h -> {
-                        var existente = this.agregacionHechoRepository.getByOrigen(h.getCargaOrigen(), h.getId());
-                        if(existente != null &&
-                                !existente.getFechaActualizacion().equals(h.getFechaActualizacion())) {
-                            this.agregacionHechoRepository.update(
-                                    HechoAgregacion.fromProxy(h),
-                                    h.getId(),
-                                    h.getCargaOrigen()
-                            );
-                        } else {
-                            this.agregacionHechoRepository.save(HechoAgregacion.fromProxy(h));
-                        }
-                    });
+                    this.enviarHechosAgregacion(hechos);
 
                     return Mono.empty();
                 });
@@ -156,5 +132,15 @@ public class SwaggerHechoService implements ISwaggerHechoService {
         hecho.setFechaCarga(swaggerHecho.getCreated_at());
         hecho.setFechaActualizacion(swaggerHecho.getUpdated_at());
         return hecho;
+    }
+
+    private Mono<Void> enviarHechosAgregacion(List<HechoProxy> hechos) {
+        return webClientAgregacion
+                .post()
+                .uri("/hechos/proxy")
+                .header("X-ADMIN-TOKEN", "GRUPO-28")
+                .bodyValue(hechos)
+                .retrieve()
+                .bodyToMono(Void.class);
     }
 }

@@ -7,18 +7,14 @@ import agregacion.models.dto.output.SolicitudOutputDTO;
 import agregacion.models.entities.EstadoSolicitud;
 import agregacion.models.entities.HechoAgregacion;
 import agregacion.models.entities.SolicitudEliminacion;
-import agregacion.models.entities.DetectorSpamTFIDF;
+import agregacion.models.entities.Spam.DetectorSpamTFIDF;
 import agregacion.models.repositories.IColeccionRepository;
 import agregacion.models.repositories.ISolicitudEliminacioRepository;
 import agregacion.models.repositories.IAgregacionHechoRepository;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import agregacion.services.ISolicitudesEliminacionService;
-
-import java.util.ArrayList;
-import java.util.List;
 
 
 @Service

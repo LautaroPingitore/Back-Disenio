@@ -1,10 +1,12 @@
 package dinamica.controllers.publica;
 
+import dinamica.models.dto.input.SubscriptorInputDTO;
 import jakarta.validation.Valid;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.input.SolicitudCambioInputDTO;
 import dinamica.models.dto.output.DinamicaHechoOutputDTO;
 import dinamica.models.dto.output.SolicitudCambioOutputDTO;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
@@ -42,6 +44,20 @@ public class PublicHechoDinamicaController {
             @RequestBody SolicitudCambioInputDTO solicitudCambioInputDTO
     ) {
         return this.hechoService.update(idHecho, solicitudCambioInputDTO, idUsuario);
+    }
+
+    @PostMapping("/subscribe")
+    public Mono<Boolean> subscribe(
+            @Valid @RequestBody SubscriptorInputDTO subscriptor
+    ) {
+        return this.hechoService.suscribir(subscriptor.getUrl(), subscriptor.getToken());
+    }
+
+    @PostMapping("/unsubscribe")
+    public Mono<Boolean> unsubscribe(
+            @NotEmpty @RequestBody String url
+    ) {
+        return this.hechoService.desuscribir(url);
     }
 }
 

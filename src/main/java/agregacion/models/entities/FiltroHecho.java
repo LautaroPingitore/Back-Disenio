@@ -31,7 +31,7 @@ public class FiltroHecho {
                 cargaOrigen.map(c -> hecho.getCargaOrigen().equals(c)).orElse(true) &&
                 modoNavegacion.map(m -> {
                     if (m.equals(ModoNavegacion.CURADA)) {
-                        return hecho.getEstaConsensuado();
+                        return hecho.estaCurado();
                     } else {
                         return true;
                     }

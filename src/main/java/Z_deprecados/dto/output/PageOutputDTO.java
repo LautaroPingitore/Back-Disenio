@@ -8,11 +8,11 @@ import java.util.List;
 public class PageOutputDTO {
     private Integer page;
     private Integer per_page;
-    private long total;
+    private Integer total;
     private Integer total_pages;
     private List<Object> data;
 
-    public PageOutputDTO(Integer page, Integer per_page, long total, List<Object> data) {
+    public PageOutputDTO(Integer page, Integer per_page, Integer total, List<Object> data) {
         this.page = page;
         this.per_page = per_page;
         this.total = total;

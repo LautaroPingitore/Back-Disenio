@@ -32,8 +32,6 @@ public class DinamicaHechoInputDTO {
 
     private Boolean publicadoAnonimo = true;
 
-    private List<String> etiquetas = List.of();
-
     @Valid
     private List<DMultimediaDTO> multimedia = List.of();
 }

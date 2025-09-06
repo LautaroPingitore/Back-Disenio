@@ -1,67 +1,55 @@
 package agregacion.models.entities.Consenso;
 
-import agregacion.models.entities.Coleccion;
 import agregacion.models.entities.HechoAgregacion;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public abstract class ConsensoBasico {
-    public void consensuarColeccion(Coleccion coleccion) {
-        coleccion.reiniciarConsenso();
+    protected Integer cantFuentes;
 
-        var hechos = coleccion.getHechosDisponibles();
+    public ConsensoBasico(Integer cantFuentes) {
+        this.cantFuentes = cantFuentes;
+    }
 
-        for(HechoAgregacion h : hechos) {
-            if(h.getEstaConsensuado()) continue;
+    public List<HechoAgregacion> consensuarHechos(List<HechoAgregacion> hechos) {
+        List<HechoAgregacion> consensuados = new ArrayList<>();
+        List<HechoAgregacion> consensosFallidos = new ArrayList<>();
 
-            List<HechoAgregacion> consensuados = this.hechosMismoTitulo(coleccion, h);
-            for(HechoAgregacion h2 : consensuados) {
-                if(h2.getEstaConsensuado()) continue;
-                this.verificarYAgregar(consensuados, h, h2);
+        for(HechoAgregacion h: hechos) {
+            if(consensuados.contains(h)) continue;
+
+            var hechosSimilares = this.primerFiltrado(hechos, h);
+
+            // HechosSimilares tiene una lista de hechos que tienen la misma categoria, fecha y localidad
+            // TODO: Implementar una libreria o algoritmo mas robusto para comparar los titulos
+            hechosSimilares = hechosSimilares.stream().filter(hc -> hc.getTitulo().trim().equalsIgnoreCase(h.getTitulo().trim())).collect(Collectors.toList());
+
+            if(this.metodoVerificacion(hechosSimilares)) {
+                consensuados.addAll(hechosSimilares);
+            } else {
+                consensosFallidos.addAll(hechosSimilares);
             }
-
-            this.metodoVerificacion(consensuados, coleccion);
-        }
-    }
-
-    protected List<HechoAgregacion> hechosMismoTitulo(Coleccion coleccion, HechoAgregacion hecho) {
-        var hechosMismoTitulo = coleccion.getHechosPorTitulo(hecho.getTitulo());
-        var listaHechosConsensuados = new ArrayList<HechoAgregacion>();
-        listaHechosConsensuados.add(hecho);
-
-        for(HechoAgregacion h : hechosMismoTitulo) {
-            if(h.getEstaConsensuado()) continue;
-
-            this.verificarYAgregar(listaHechosConsensuados, hecho, h);
         }
 
-        return listaHechosConsensuados;
+        return consensuados;
     }
 
-    protected void verificarYAgregar(List<HechoAgregacion> lista, HechoAgregacion hechoBase, HechoAgregacion hechoMismoTitulo) {
-        LocalDate fecha1 = hechoBase.getFechaAcontecimiento()
-                .toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-        LocalDate fecha2 = hechoMismoTitulo.getFechaAcontecimiento()
-                .toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+    protected List<HechoAgregacion> primerFiltrado(List<HechoAgregacion> hechos, HechoAgregacion hecho) {
+        var hechosSimilares = hechos.stream().filter(hc -> hc.getCategoria().equals(hecho.getCategoria())).toList();
+        hechosSimilares = hechosSimilares.stream().filter(hc -> hc.getFechaAcontecimiento().equals(hecho.getFechaAcontecimiento())).toList();
+        hechosSimilares = hechosSimilares.stream().filter(hc -> hc.getLugar().getLocalidad().equals(hecho.getLugar().getLocalidad())).toList();
 
-        Boolean distintoHecho = !hechoBase.equals(hechoMismoTitulo);
-        Boolean mismoTitulo = hechoBase.getTitulo().trim().equalsIgnoreCase(hechoMismoTitulo.getTitulo().trim());
-        Boolean mismaFecha = fecha1.equals(fecha2);
-
-        // Si el hecho actual no tiene los mismos atributos que h
-        if (distintoHecho && mismoTitulo && mismaFecha) {
-            lista.add(hechoMismoTitulo); //si el hecho actual y h son iguales, los agrego a la lista de consensuados
-        }
+        // HechosSimilares tiene una lista de hechos que tienen la misma categoria, fecha y localidad
+        return hechosSimilares;
     }
 
-    protected void metodoVerificacion(List<HechoAgregacion> lista, Coleccion coleccion) {
-        lista.forEach(h -> h.setEstaConsensuado(true));
+    protected Boolean metodoVerificacion(List<HechoAgregacion> lista) {
+        return true;
     }
 
     public String getString() {
-        return "Basica";
+        return "Curacion Basica";
     }
 }

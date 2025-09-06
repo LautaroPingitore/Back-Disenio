@@ -35,17 +35,6 @@ public class HechoDinamica {
     @Column(name = "fecha_creacion", updatable = false, nullable = false)
     private Date fechaCarga;
 
-    // Nombre del atributo de la otra clase
-    // EAGER te guarda las tareas al momento
-    // LAZY te obtiene solo las tareas cuando se las necesita, si no no se guardan
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "etiqueta_hecho",
-            joinColumns = @JoinColumn(name = "hecho_id", referencedColumnName = "id"),
-            inverseJoinColumns = @JoinColumn(name = "etiqueta_id", referencedColumnName = "id")
-    )
-    private List<EtiquetaD> etiquetas;
-
     @ManyToOne(fetch = FetchType.LAZY)
     private Usuario usuario;
 
@@ -59,26 +48,12 @@ public class HechoDinamica {
     @Column(name = "modificable")
     private Boolean sePuedeModificar;
 
-    public void agregarEtiqueta(EtiquetaD etiqueta) {
-        if (etiquetas == null) {
-            etiquetas = new ArrayList<>();
-        }
-        etiquetas.add(etiqueta);
-    }
-
-    public void eliminarEtiqueta(EtiquetaD etiqueta) {
-        if (etiquetas != null) {
-            etiquetas.remove(etiqueta);
-        }
-    }
-
     public HechoDinamica actualizarHecho(SolicitudCambio solicitudCambio) {
         if(solicitudCambio.getTitulo() != null) this.setTitulo(solicitudCambio.getTitulo());
         if(solicitudCambio.getDescripcion() != null) this.setDescripcion(solicitudCambio.getDescripcion());
         if(solicitudCambio.getCategoria() != null) this.setCategoria(solicitudCambio.getCategoria());
         if(solicitudCambio.getLugar() != null) this.setLugar(solicitudCambio.getLugar());
         if(solicitudCambio.getFechaAcontecimiento() != null) this.setFechaAcontecimiento(solicitudCambio.getFechaAcontecimiento());
-        if(solicitudCambio.getEtiquetas() != null) this.setEtiquetas(solicitudCambio.getEtiquetas());
         if(solicitudCambio.getMultimedia() != null) this.setMultimedia(solicitudCambio.getMultimedia());
 
         return this;
@@ -92,7 +67,6 @@ public class HechoDinamica {
         this.fechaAcontecimiento = builder.fechaAcontecimiento;
         this.fechaCarga = builder.fechaCarga;
 
-        this.etiquetas = builder.etiquetas;
         this.usuario = builder.usuario;
         this.multimedia = builder.multimedia;
         this.usuarioAnonimo = builder.fueAnonimo;
@@ -110,7 +84,6 @@ public class HechoDinamica {
         private Date fechaCarga = new Date();
 
         // Opcionales
-        private List<EtiquetaD> etiquetas = List.of();
         private Usuario usuario = null;
         private List<MultimediaD> multimedia = List.of();
         private Boolean fueAnonimo = false;
@@ -121,12 +94,6 @@ public class HechoDinamica {
             this.categoria = categoria;
             this.lugar = lugar;
             this.fechaAcontecimiento = fechaAcontecimiento;
-        }
-
-        public Builder etiquetas(List<EtiquetaD> etiquetas) {
-            if(etiquetas == null || etiquetas.isEmpty()) return this;
-            this.etiquetas = etiquetas;
-            return this;
         }
 
         public Builder usuario(Usuario usuario) {

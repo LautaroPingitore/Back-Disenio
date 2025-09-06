@@ -2,6 +2,7 @@ package proxy.controllers;
 
 import Z_deprecados.dto.input.PageInputDTO;
 import Z_deprecados.dto.output.PageOutputDTO;
+import _exceptions.validators.FormatoFecha;
 import proxy.models.dto.output.SwaggerHechoOutputDTO;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
@@ -41,6 +42,14 @@ public class SwaggerHechoController {
             @RequestHeader("Authorization") String token
     ) {
         return this.swaggerHechoService.getHechoById(id, this.extractToken(token));
+    }
+
+    @GetMapping("/actualizarHechos")
+    public Mono<Void> actualizarHechos(
+            @RequestParam @FormatoFecha String ultimaActualizacion,
+            @RequestHeader("Authorization") String token
+    ) {
+        return swaggerHechoService.actualizarHechos(ultimaActualizacion, this.extractToken(token));
     }
 
     @GetMapping("/guardarHechos")

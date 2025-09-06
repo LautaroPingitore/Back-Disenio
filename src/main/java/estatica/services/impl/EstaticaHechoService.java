@@ -31,8 +31,6 @@ public class EstaticaHechoService implements IEstaticaHechoService {
     private IECiudadRepository ciudadRepository;
     private IEProvinciaRepository provinciaRepository;
 
-    //private IAgregacionHechoRepository agregacionHechoRepository;
-
     // TODO: El importador puede ser cambiado a una lista con todos los importadores
     private AdapterImportadorDeHechos importador;
 
@@ -78,7 +76,7 @@ public class EstaticaHechoService implements IEstaticaHechoService {
                 return Mono.just(new PageOutputDTO(
                         1,
                         10,
-                        this.hechoRepository.count(),
+                        (int) this.hechoRepository.count(),
                         new ArrayList<>(resultado.getHechosImport().subList(0, 9))
                 ));
 
@@ -98,5 +96,10 @@ public class EstaticaHechoService implements IEstaticaHechoService {
 //                new ArrayList<>(this.hechoRepository.getAllByPage(paginacion))
 //        ));
         return Mono.empty();
+    }
+
+    @Override
+    public Mono<Boolean> enviarHechos(List<HechoEstatica> hechos) {
+        return null;
     }
 }

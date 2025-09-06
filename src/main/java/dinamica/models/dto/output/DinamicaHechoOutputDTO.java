@@ -3,7 +3,6 @@ package dinamica.models.dto.output;
 import dinamica.models.dto.DMultimediaDTO;
 import lombok.Data;
 import dinamica.models.entities.HechoDinamica;
-import dinamica.models.entities.EtiquetaD;
 
 import java.util.Date;
 import java.util.List;
@@ -17,7 +16,6 @@ public class DinamicaHechoOutputDTO {
     private DLugarOutputDTO lugar;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
-    private List<String> etiquetas;
     private UsuarioOutputDTO usuario;
     private List<DMultimediaDTO> multimedia;
 
@@ -30,7 +28,6 @@ public class DinamicaHechoOutputDTO {
         output.setLugar(DLugarOutputDTO.from(hecho.getLugar()));
         output.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
         output.setFechaCarga(hecho.getFechaCarga());
-        output.setEtiquetas(hecho.getEtiquetas().stream().map(EtiquetaD::getNombre).toList());
         if(hecho.getUsuario() != null && !hecho.getUsuarioAnonimo()) {
             output.setUsuario(UsuarioOutputDTO.from(hecho.getUsuario()));
         } else {
