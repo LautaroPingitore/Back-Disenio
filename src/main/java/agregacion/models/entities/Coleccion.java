@@ -1,20 +1,46 @@
 package agregacion.models.entities;
 
-import lombok.Data;
+import jakarta.persistence.*;
 import agregacion.models.entities.Consenso.ConsensoBasico;
 import agregacion.models.entities.Criterios.CriterioDePertenencia;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Data
+@Getter @Setter
+@NoArgsConstructor
+@Entity @Table(name = "coleccion")
 public class Coleccion {
+    @Id @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
+
+    @Column(name = "titulo", unique = true, nullable = false, columnDefinition = "VARCHAR(64)")
     private String titulo;
+
+    @Column(name = "descripcion", nullable = false, columnDefinition = "TEXT")
     private String descripcion;
+
+    @ElementCollection
+    @CollectionTable(name = "coleccion_fuentes", joinColumns = @JoinColumn(name = "coleccion_id"))
+    @Enumerated(EnumType.STRING)
     private List<CargaOrigen> fuentes;
+
+    @ManyToMany
+    @JoinTable(
+            name = "hecho_coleccion",
+            joinColumns = @JoinColumn(name = "coleccion_id",
+                    referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "hecho_id",
+                    referencedColumnName = "id")
+    )
     private List<HechoAgregacion> hechos;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CriterioDePertenencia> criterios;
+
     private ConsensoBasico metodoConsenso;
     private Boolean eliminado;
 
@@ -31,7 +57,6 @@ public class Coleccion {
     public void agregarCriterio(CriterioDePertenencia criterio) {
         criterios.add(criterio);
     }
-
     public void eliminarCriterio(CriterioDePertenencia criterio) {
         criterios.remove(criterio);
     }

@@ -4,6 +4,7 @@ import agregacion.models.entities.HechoAgregacion;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public abstract class ConsensoBasico {
@@ -13,12 +14,12 @@ public abstract class ConsensoBasico {
         this.cantFuentes = cantFuentes;
     }
 
-    public List<HechoAgregacion> consensuarHechos(List<HechoAgregacion> hechos) {
+    public Map<String, List<HechoAgregacion>> consensuarHechos(List<HechoAgregacion> hechos) {
         List<HechoAgregacion> consensuados = new ArrayList<>();
         List<HechoAgregacion> consensosFallidos = new ArrayList<>();
 
         for(HechoAgregacion h: hechos) {
-            if(consensuados.contains(h)) continue;
+            if(consensuados.contains(h) || consensosFallidos.contains(h)) continue;
 
             var hechosSimilares = this.primerFiltrado(hechos, h);
 
@@ -33,7 +34,11 @@ public abstract class ConsensoBasico {
             }
         }
 
-        return consensuados;
+        Map<String, List<HechoAgregacion>> mapaConsenso = Map.of();
+        mapaConsenso.put("Consensuados", consensuados);
+        mapaConsenso.put("Fallidos", consensosFallidos);
+
+        return mapaConsenso;
     }
 
     protected List<HechoAgregacion> primerFiltrado(List<HechoAgregacion> hechos, HechoAgregacion hecho) {

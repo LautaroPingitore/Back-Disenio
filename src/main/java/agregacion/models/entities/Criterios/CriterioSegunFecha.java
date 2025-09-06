@@ -1,20 +1,20 @@
 package agregacion.models.entities.Criterios;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.Data;
 import agregacion.models.entities.HechoAgregacion;
 import java.util.Date;
 
-@Data
-public class CriterioSegunFecha implements CriterioDePertenencia {
-
+@Entity @DiscriminatorValue("segun_fecha")
+public class CriterioSegunFecha extends CriterioDePertenencia {
+    @Column(name = "fecha_inicio")
     private Date fechaInicio;
+
+    @Column(name = "fecha_fin")
     private Date fechaFin;
-
-
-    public CriterioSegunFecha(Date fechaInicio, Date fechaFin) {
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-    }
 
     @Override
     public boolean cumpleConElCriterio(HechoAgregacion hecho) {

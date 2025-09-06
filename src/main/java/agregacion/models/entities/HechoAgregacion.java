@@ -14,14 +14,13 @@ import java.util.Date;
 import java.util.List;
 
 @Data
-@AllArgsConstructor
-@NoArgsConstructor
+@AllArgsConstructor @NoArgsConstructor
 @Entity @Table(name = "hecho")
 public class HechoAgregacion {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    //todo
+    @Column(name = "id_fuente", nullable = false)
     private Long idFuente;
 
     @Column(name = "titulo", unique = true, nullable = false, columnDefinition = "VARCHAR(64)")
@@ -53,23 +52,23 @@ public class HechoAgregacion {
     )
     private List<EtiquetaA> etiquetas;
 
-
     @ElementCollection
     @CollectionTable(name = "multimedia_hecho", joinColumns = @JoinColumn(name = "hecho_id"))
     private List<MultimediaA> multimedia;
     
-    //todo
+    @Enumerated(EnumType.STRING)
+    @Column(name = "carga_origen", nullable = false)
     private CargaOrigen cargaOrigen;
 
     @Column(name = "esta_disponible")
     private Boolean estaDisponible = true;
 
-    //todo
-    private List<Long> coleccionesEnLasQueEsta = new ArrayList<>(); // IDs de colecciones
+    @ManyToMany(mappedBy = "hechos", fetch = FetchType.LAZY)
+    private List<Coleccion> coleccionesEnLasQueEsta = new ArrayList<>();
 
-    public void agregarColeccion(Long id) {
-        if(id != null) {
-            this.coleccionesEnLasQueEsta.add(id);
+    public void agregarColeccion(Coleccion coleccion) {
+        if(coleccion != null) {
+            this.coleccionesEnLasQueEsta.add(coleccion);
         }
     }
 
