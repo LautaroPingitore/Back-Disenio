@@ -8,5 +8,7 @@ public class SubscriptorInputDTO {
     @NotEmpty
     private String url;
     @NotEmpty
+    private String header;
+    @NotEmpty
     private String token;
 }

@@ -2,13 +2,16 @@ package estatica.services.impl;
 
 import Z_deprecados.dto.input.PageInputDTO;
 import Z_deprecados.dto.output.PageOutputDTO;
+import dinamica.models.dto.output.DinamicaHechoOutputDTO;
 import estatica.models.dto.ResultadoImportacionDTO;
 import estatica.models.dto.SetsImportDTO;
-import estatica.models.dto.output.EstaticaHechoOutputDTO;
+import estatica.models.dto.input.SubscriptorInputDTO;
 import estatica.models.entities.*;
 import estatica.models.entities.ImportadorHechos.AdapterImportadorDeHechos;
+import estatica.models.entities.pub_sub.SubscriptorE;
 import estatica.models.repositories.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import estatica.services.IEstaticaHechoService;
 
@@ -30,11 +33,12 @@ public class EstaticaHechoService implements IEstaticaHechoService {
     private IELocalidadRepository localidadRepository;
     private IECiudadRepository ciudadRepository;
     private IEProvinciaRepository provinciaRepository;
+    private IESubscriptorRepository subscriptorRepository;
 
     // TODO: El importador puede ser cambiado a una lista con todos los importadores
     private AdapterImportadorDeHechos importador;
 
-    public EstaticaHechoService(Logger logger, IEstaticaHechoRepository hechoRepository, IECategoriaRepository categoriaRepository, IELugarRepository lugarRepository, IELocalidadRepository localidadRepository, IECiudadRepository ciudadRepository, IEProvinciaRepository provinciaRepository, AdapterImportadorDeHechos importador) {
+    public EstaticaHechoService(Logger logger, IEstaticaHechoRepository hechoRepository, IECategoriaRepository categoriaRepository, IELugarRepository lugarRepository, IELocalidadRepository localidadRepository, IECiudadRepository ciudadRepository, IEProvinciaRepository provinciaRepository, IESubscriptorRepository subscriptorRepository, AdapterImportadorDeHechos importador) {
         this.logger = logger;
         this.hechoRepository = hechoRepository;
         this.categoriaRepository = categoriaRepository;
@@ -42,6 +46,7 @@ public class EstaticaHechoService implements IEstaticaHechoService {
         this.localidadRepository = localidadRepository;
         this.ciudadRepository = ciudadRepository;
         this.provinciaRepository = provinciaRepository;
+        this.subscriptorRepository = subscriptorRepository;
         this.importador = importador;
     }
 
@@ -99,7 +104,40 @@ public class EstaticaHechoService implements IEstaticaHechoService {
     }
 
     @Override
-    public Mono<Boolean> enviarHechos(List<HechoEstatica> hechos) {
-        return null;
+    public void notificar(List<HechoEstatica> h) {
+        List<SubscriptorE> subs = this.subscriptorRepository.findAll();
+        subs.forEach(s -> {
+            WebClient webClient = WebClient.create(s.getUrl());
+            webClient.post()
+                    .header(s.getHeader(), s.getToken())
+                    // TODO: Agregar un header personalizado para identificar el publicador o podes mandar la url del publicador
+                    .header("PUBLISHER", "DinamicaHechoService")
+                    .body(Mono.just(h), List.class)
+                    .retrieve()
+                    .bodyToMono(Void.class)
+                    .doOnError(error -> logger.warning("Error notifying subscriber at " + s.getUrl() + ": " + error.getMessage()))
+                    .subscribe();
+        });
+    }
+
+    @Override
+    public Mono<Boolean> suscribir(SubscriptorInputDTO input) {
+        SubscriptorE s = new SubscriptorE();
+        s.setUrl(input.getUrl());
+        s.setHeader(input.getHeader());
+        s.setToken(input.getToken());
+        this.subscriptorRepository.save(s);
+        return Mono.just(true);
+    }
+
+    @Override
+    public Mono<Boolean> desuscribir(String url) {
+        SubscriptorE s = this.subscriptorRepository.findByUrl(url);
+        if (s != null) {
+            this.subscriptorRepository.delete(s);
+            return Mono.just(true);
+        } else {
+            return Mono.just(false);
+        }
     }
 }

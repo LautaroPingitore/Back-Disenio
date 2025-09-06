@@ -45,20 +45,6 @@ public class PublicHechoDinamicaController {
     ) {
         return this.hechoService.update(idHecho, solicitudCambioInputDTO, idUsuario);
     }
-
-    @PostMapping("/subscribe")
-    public Mono<Boolean> subscribe(
-            @Valid @RequestBody SubscriptorInputDTO subscriptor
-    ) {
-        return this.hechoService.suscribir(subscriptor.getUrl(), subscriptor.getToken());
-    }
-
-    @PostMapping("/unsubscribe")
-    public Mono<Boolean> unsubscribe(
-            @NotEmpty @RequestBody String url
-    ) {
-        return this.hechoService.desuscribir(url);
-    }
 }
 
 

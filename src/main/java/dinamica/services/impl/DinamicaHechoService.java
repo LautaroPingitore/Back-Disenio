@@ -3,6 +3,7 @@ package dinamica.services.impl;
 import dinamica.models.dto.input.DLugarInputDTO;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.input.SolicitudCambioInputDTO;
+import dinamica.models.dto.input.SubscriptorInputDTO;
 import dinamica.models.dto.output.DinamicaHechoOutputDTO;
 import dinamica.models.dto.output.SolicitudCambioOutputDTO;
 import dinamica.models.entities.*;
@@ -286,7 +287,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         subscriptores.forEach(s -> {
             WebClient webClient = WebClient.create(s.getUrl());
             webClient.post()
-                    .header("X-ADMIN-TOKEN", s.getToken())
+                    .header(s.getHeader(), s.getToken())
                     // TODO: Agregar un header personalizado para identificar el publicador o podes mandar la url del publicador
                     .header("PUBLISHER", "DinamicaHechoService")
                     .body(Mono.just(DinamicaHechoOutputDTO.from(h)), DinamicaHechoOutputDTO.class)
@@ -298,10 +299,11 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     @Override
-    public Mono<Boolean> suscribir(String url, String token) {
+    public Mono<Boolean> suscribir(SubscriptorInputDTO input) {
         Subscriptor subscriptor = new Subscriptor();
-        subscriptor.setUrl(url);
-        subscriptor.setToken(token);
+        subscriptor.setUrl(input.getUrl());
+        subscriptor.setHeader(input.getHeader());
+        subscriptor.setToken(input.getToken());
         this.subscriptorRepository.save(subscriptor);
         return Mono.just(true);
     }

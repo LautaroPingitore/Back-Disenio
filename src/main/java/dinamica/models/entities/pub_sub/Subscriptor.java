@@ -15,6 +15,9 @@ public class Subscriptor {
     @Column(name = "url", nullable = false, unique = true)
     private String url;
 
+    @Column(name = "header", nullable = false)
+    private String header;
+
     @Column(name = "token", nullable = false)
     private String token;
 }
