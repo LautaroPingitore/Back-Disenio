@@ -1,4 +1,4 @@
-package com.tuapp.config;
+package _config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.jdbc.DataSourceBuilder;
