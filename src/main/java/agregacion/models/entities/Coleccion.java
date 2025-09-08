@@ -41,7 +41,11 @@ public class Coleccion {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CriterioDePertenencia> criterios;
 
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @JoinColumn(name = "metodo_consenso_id", referencedColumnName = "id")
     private ConsensoBasico metodoConsenso;
+
+    @Column(name = "eliminado", nullable = false)
     private Boolean eliminado;
 
     public Boolean estaEnColeccion(Long id) {

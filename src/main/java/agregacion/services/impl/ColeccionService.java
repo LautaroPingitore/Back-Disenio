@@ -1,43 +1,36 @@
 package agregacion.services.impl;
 
+import Z_deprecados.dto.input.PageInputDTO;
+import Z_deprecados.dto.output.PageOutputDTO;
 import agregacion.models.dto.input.ColeccionInputDTO;
 import agregacion.models.dto.input.CriterioPertenenciaInputDTO;
 import agregacion.models.dto.input.FiltroInputDTO;
-import Z_deprecados.dto.input.PageInputDTO;
 import agregacion.models.dto.input.UpdateColeccionInputDTO;
 import agregacion.models.dto.output.ColeccionOutputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
 import agregacion.models.dto.output.HechoAgregacionOutputDTO;
-import agregacion.models.entities.Coleccion;
+import agregacion.models.entities.*;
 import agregacion.models.entities.Consenso.*;
 import agregacion.models.entities.Criterios.CriterioSegunCategoria;
 import agregacion.models.entities.Criterios.CriterioSegunFecha;
 import agregacion.models.entities.Criterios.CriterioSegunLugar;
-import agregacion.models.entities.FiltroHecho;
-import agregacion.models.entities.HechoAgregacion;
-import agregacion.models.entities.CargaOrigen;
-import Z_deprecados.entities.Categoria;
-import Z_deprecados.entities.Pais;
-import utils.ParseFecha;
-import utils.StringToCargaOrigen;
-import utils.StringToModoNavegacion;
-import agregacion.models.repositories.IColeccionRepository;
-import agregacion.models.repositories.IAgregacionHechoRepository;
-import Z_deprecados.repositories.ICategoriaRepository;
-import Z_deprecados.repositories.IPaisRepository;
-import org.springframework.context.annotation.Profile;
+import agregacion.models.repositories.*;
+import agregacion.services.IColeccionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import agregacion.services.IColeccionService;
+import utils.ParseFecha;
+import utils.StringToCargaOrigen;
+import utils.StringToModoNavegacion;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 
 @Service
@@ -46,21 +39,29 @@ public class ColeccionService implements IColeccionService {
 
     private IColeccionRepository coleccionRepository;
     private IAgregacionHechoRepository hechosRepository;
-    private ICategoriaRepository categoriaRepository;
-    private IPaisRepository paisRepository;
+    private IACategoriaRepository categoriaRepository;
+    private IAEtiquetaRepository etiquetaRepository;
+
+    private IALugarRepository lugarRepository;
+    private IALocalidadRepository localidadRepository;
+    private IACiudadRepository ciudadRepository;
+    private IAProvinciaRepository provinciaRepository;
+
     private Map<String, ConsensoBasico> estrategiasConsenso = Map.of(
             "MULTIPLESMENCIONES", new MultiplesMenciones(),
             "MAYORIASIMPLE", new MayoriaSimple(),
             "ABSOLUTA", new Absoluta()
     );
 
-
-    public ColeccionService(IColeccionRepository coleccionRepository, IAgregacionHechoRepository hechosRepository,
-            ICategoriaRepository categoriaRepository,IPaisRepository paisRepository) {
+    public ColeccionService(IColeccionRepository coleccionRepository, IAgregacionHechoRepository hechosRepository, IACategoriaRepository categoriaRepository, IAEtiquetaRepository etiquetaRepository, IALugarRepository lugarRepository, IALocalidadRepository localidadRepository, IACiudadRepository ciudadRepository, IAProvinciaRepository provinciaRepository) {
         this.coleccionRepository = coleccionRepository;
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = categoriaRepository;
-        this.paisRepository = paisRepository;
+        this.etiquetaRepository = etiquetaRepository;
+        this.lugarRepository = lugarRepository;
+        this.localidadRepository = localidadRepository;
+        this.ciudadRepository = ciudadRepository;
+        this.provinciaRepository = provinciaRepository;
     }
 
     @Override
@@ -129,6 +130,12 @@ public class ColeccionService implements IColeccionService {
     @Override
     public Mono<Void> deleteById(Long id) {
         Coleccion coleccion = this.coleccionRepository.findById(id).orElse(null);
+        if(coleccion == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Coleccion no existente"
+            );
+        }
         this.coleccionRepository.deleteById(id);
 
         coleccion.getHechos().forEach(h -> {
@@ -196,7 +203,7 @@ public class ColeccionService implements IColeccionService {
                         if (coleccionExistente.getFuentes().contains(h.getCargaOrigen())
                                 && coleccionExistente.cumpleTodosLosCriterios(h)
                                 && !coleccionExistente.estaEnColeccion(h.getId())) {
-                            h.agregarColeccion(coleccionExistente.getId());
+                            h.agregarColeccion(coleccionExistente);
                             coleccionExistente.agregarHecho(h);
                             this.hechosRepository.save(h);
                         }
@@ -234,7 +241,7 @@ public class ColeccionService implements IColeccionService {
                         if (coleccionExistente.getFuentes().contains(h.getCargaOrigen())
                                 && coleccionExistente.cumpleTodosLosCriterios(h)
                                 && !coleccionExistente.estaEnColeccion(h.getId())) {
-                            h.agregarColeccion(coleccionExistente.getId());
+                            h.agregarColeccion(coleccionExistente);
                             coleccionExistente.agregarHecho(h);
                             this.hechosRepository.save(h);
                         }
@@ -271,17 +278,15 @@ public class ColeccionService implements IColeccionService {
                     "Coleccion no existente"
             );
         }
-        Categoria categoria = this.categoriaRepository.getByName(filtroDTO.getCategoria().orElse(null));
+
+        CategoriaA categoria = this.categoriaRepository.findByNombre(filtroDTO.getCategoria().orElse(null));
         Date fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
         Date fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
-        Pais pais = this.paisRepository.getByName(filtroDTO.getPais().orElse(null));
+        LugarA lugarA = new LugarA();
         CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().orElse(null));
         ModoNavegacion modoNavegacion = StringToModoNavegacion.ParsearModoNavegacion(filtroDTO.getModoNavegacion().orElse(null));
 
-        FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, pais, enumOrigen, modoNavegacion);
-        if(modoNavegacion != null && modoNavegacion.equals(ModoNavegacion.CURADA)) {
-            coleccion.consensuar();
-        }
+        FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, lugarA, enumOrigen, modoNavegacion);
 
         List<HechoAgregacion> hechosFiltrados = this.getHechosFiltered(paginacion, coleccion.getHechosDisponibles(), filtro);
         List<HechoAgregacionOutputDTO> hechosOutputDTO = hechosFiltrados.stream()
@@ -323,7 +328,7 @@ public class ColeccionService implements IColeccionService {
                                 if (c.getFuentes().contains(h.getCargaOrigen())
                                         && c.cumpleTodosLosCriterios(h)
                                         && !c.estaEnColeccion(h.getId())) {
-                                    h.agregarColeccion(c.getId());
+                                    h.agregarColeccion(c);
                                     c.agregarHecho(h);
                                     this.hechosRepository.save(h);
                                 }
@@ -347,29 +352,34 @@ public class ColeccionService implements IColeccionService {
         }
 
         if(c.getCategoria() != null) {
-            var categoria = this.categoriaRepository.getByName(c.getCategoria());
+            CategoriaA categoria = this.categoriaRepository.findByNombre(c.getCategoria());
             if (categoria == null) {
-                categoria = this.categoriaRepository.save(new Categoria(c.getCategoria()));
+                categoria = new CategoriaA();
+                categoria.setNombre(c.getCategoria());
+                this.categoriaRepository.save(categoria);
             }
-            CriterioSegunCategoria criterio = new CriterioSegunCategoria(categoria);
+            CriterioSegunCategoria criterio = new CriterioSegunCategoria();
+            criterio.setCategoria(categoria.getNombre());
             coleccion.agregarCriterio(criterio);
         }
 
 
         // TODO: CORREGIR ESTO, NO DEBERIA SER getPais()
         if(c.getLugar() != null) {
-            var lugar = this.IALugarARepository.getByName(c.getPais());
-            if (lugar == null) {
-                lugar = this.LugarRepository.save(new Pais(c.getPais()));
-            }
-            CriterioSegunLugar criterio = new CriterioSegunLugar(lugar);
+            CriterioSegunLugar criterio = new CriterioSegunLugar();
+            criterio.setLocalidad(c.getLugar().getLocalidad());
+            criterio.setCiudad(c.getLugar().getCiudad());
+            criterio.setProvincia(c.getLugar().getProvincia());
+
             coleccion.agregarCriterio(criterio);
         }
 
         if(c.getFecha() != null) {
             Date fechaInicio = ParseFecha.parseFecha(c.getFecha().getFechaInicio());
             Date fechaFin = ParseFecha.parseFecha(c.getFecha().getFechaFin());
-            CriterioSegunFecha criterio = new CriterioSegunFecha(fechaInicio, fechaFin);
+            CriterioSegunFecha criterio = new CriterioSegunFecha();
+            criterio.setFechaInicio(fechaInicio);
+            criterio.setFechaFin(fechaFin);
             coleccion.agregarCriterio(criterio);
         }
     }
@@ -382,14 +392,14 @@ public class ColeccionService implements IColeccionService {
                 })
                 .filter(coleccion::cumpleTodosLosCriterios)
                 .peek(h -> {
-                    h.agregarColeccion(coleccion.getId());
+                    h.agregarColeccion(coleccion);
                     this.hechosRepository.save(h);
                     coleccion.agregarHecho(h);
                 })
                 .toList();
     }
 
-    private void actualizarHechosEliminados(List<HechoAgregacion> hechosRemovidos, Long idColeccion) {
+    private void actualizarHechosEliminados(List<HechoAgregacion> hechosRemovidos, String idColeccion) {
         hechosRemovidos.forEach(h -> {
             h.eliminarColeccion(idColeccion);
             this.hechosRepository.save(h);

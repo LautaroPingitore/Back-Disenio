@@ -22,15 +22,15 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
     private ISolicitudEliminacioRepository solicitudesRepositorio;
     private IAgregacionHechoRepository hechosRepositorio;
-    private IColeccionRepository collectionRepositorio;
+    private IColeccionRepository coleccionRepositorio;
 
     public SolicitudesEliminacionService(ISolicitudEliminacioRepository solicitudesRepositorio,
                                          IAgregacionHechoRepository hechosRepositorio,
-                                         IColeccionRepository collectionRepositorio
+                                         IColeccionRepository coleccionRepositorio
     ) {
         this.solicitudesRepositorio = solicitudesRepositorio;
         this.hechosRepositorio = hechosRepositorio;
-        this.collectionRepositorio = collectionRepositorio;
+        this.coleccionRepositorio = coleccionRepositorio;
     }
 
     @Override
@@ -97,7 +97,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
     @Override
     public SolicitudOutputDTO manejarSolicitud(Long idSolicitud, Boolean aceptada) {
-        var solicitud = this.solicitudesRepositorio.getById(idSolicitud);
+        var solicitud = this.solicitudesRepositorio.findById(idSolicitud).orElse(null);
         if(solicitud == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -114,12 +114,12 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
         solicitud.manejarSolicitud(aceptada);
         if(aceptada) {
             this.hechosRepositorio.save(solicitud.getHecho());
-            var idColecciones = solicitud.getHecho().getColeccionesEnLasQueEsta();
-            idColecciones.forEach( id -> {
-                var coleccion = this.collectionRepositorio.findById(id).orElse(null);
+            var colecciones = solicitud.getHecho().getColeccionesEnLasQueEsta();
+            colecciones.forEach( c -> {
+                var coleccion = this.coleccionRepositorio.findById(c.getId());
                 if(coleccion != null) {
                     coleccion.eliminarHecho(solicitud.getHecho().getId());
-                    this.collectionRepositorio.save(coleccion);
+                    this.coleccionRepositorio.save(coleccion);
                 }
             });
 

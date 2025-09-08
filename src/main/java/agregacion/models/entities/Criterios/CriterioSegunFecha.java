@@ -6,8 +6,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
 import agregacion.models.entities.HechoAgregacion;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.Date;
 
+@Getter @Setter
 @Entity @DiscriminatorValue("segun_fecha")
 public class CriterioSegunFecha extends CriterioDePertenencia {
     @Column(name = "fecha_inicio")

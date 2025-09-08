@@ -1,9 +1,7 @@
 package proxy.models.entities;
 
-import lombok.Data;
 import agregacion.models.entities.CargaOrigen;
-import Z_deprecados.entities.Categoria;
-import Z_deprecados.entities.Coordenadas;
+import lombok.Data;
 
 import java.util.Date;
 
@@ -12,8 +10,8 @@ public class HechoProxy {
     private Long id;
     private String titulo;
     private String descripcion;
-    private Categoria categoria;
-    private Coordenadas coordenadas;
+    private String categoria;
+    private CoordenadasP coordenadas;
     private Date fechaHecho;
     private Date fechaCarga;
     private Date fechaActualizacion;

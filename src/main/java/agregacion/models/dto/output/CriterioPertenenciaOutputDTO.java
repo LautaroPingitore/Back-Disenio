@@ -15,13 +15,15 @@ public class CriterioPertenenciaOutputDTO {
     private String categoria;
     private RangoFechasDTO fecha;
     private String localidad;
+    private String ciudad;
+    private String provincia;
 
     public static CriterioPertenenciaOutputDTO toOutputDTO(Coleccion coleccion) {
         CriterioPertenenciaOutputDTO dto = new CriterioPertenenciaOutputDTO();
 
         for(CriterioDePertenencia criterio : coleccion.getCriterios()) {
             if(criterio instanceof CriterioSegunCategoria) {
-                dto.setCategoria(((CriterioSegunCategoria) criterio).getCategoria().getNombre());
+                dto.setCategoria(((CriterioSegunCategoria) criterio).getCategoria());
             }
             if(criterio instanceof CriterioSegunFecha) {
                 SimpleDateFormat formateador = new SimpleDateFormat("dd/MM/yyyy");
@@ -31,7 +33,9 @@ public class CriterioPertenenciaOutputDTO {
                 dto.setFecha(rango);
             }
             if(criterio instanceof CriterioSegunLugar) {
-                dto.setLocalidad(((CriterioSegunLugar)criterio).getLugar().getLocalidad().getNombre());
+                dto.setLocalidad(((CriterioSegunLugar)criterio).getLocalidad());
+                dto.setCiudad(((CriterioSegunLugar)criterio).getCiudad());
+                dto.setProvincia(((CriterioSegunLugar)criterio).getProvincia());
             }
         }
 

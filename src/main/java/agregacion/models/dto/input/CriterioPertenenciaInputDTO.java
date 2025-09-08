@@ -1,5 +1,6 @@
 package agregacion.models.dto.input;
 
+import Z_deprecados.dto.LugarDTO;
 import jakarta.validation.Valid;
 import lombok.Data;
 import Z_deprecados.dto.RangoFechasDTO;
@@ -11,5 +12,7 @@ public class CriterioPertenenciaInputDTO {
     private String categoria;
     @Valid
     private RangoFechasDTO fecha;
-    private String pais;
+
+    @Valid
+    private LugarDTO lugar;
 }

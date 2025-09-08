@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 public class EstaticaHechoService implements IEstaticaHechoService {
     private Logger logger = Logger.getLogger(EstaticaHechoService.class.getName());
 
+    // TODO: Ver si esta bien que estatica tenga una db, porque en el diagrama de arquitectura no tiene
     private IEstaticaHechoRepository hechoRepository;
     private IECategoriaRepository categoriaRepository;
     private IELugarRepository lugarRepository;
@@ -89,18 +90,6 @@ public class EstaticaHechoService implements IEstaticaHechoService {
                 e.printStackTrace();
                 return null;
             }
-    }
-
-    //todo: no se puede paginar con JPA
-    @Override
-    public Mono<PageOutputDTO> getAllHechos(PageInputDTO paginacion) {
-//        return Mono.just(new PageOutputDTO(
-//                paginacion.getPage(),
-//                paginacion.getLimit(),
-//                this.hechoRepository.count(),
-//                new ArrayList<>(this.hechoRepository.getAllByPage(paginacion))
-//        ));
-        return Mono.empty();
     }
 
     @Override

@@ -1,11 +1,12 @@
 package estatica.controllers;
 
-import Z_deprecados.dto.input.PageInputDTO;
 import Z_deprecados.dto.output.PageOutputDTO;
-import org.springframework.context.annotation.Profile;
-import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Mono;
 import estatica.services.IEstaticaHechoService;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
 
 
 @RestController
@@ -27,14 +28,5 @@ public class EstaticaHechoContoller {
             @PathVariable String link
     ) {
         return this.hechoService.importHechos(link);
-    }
-
-    @GetMapping
-    public Mono<PageOutputDTO> getAllHechos(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int limit
-    ) {
-        PageInputDTO pageInputDTO = new PageInputDTO(page, limit);
-        return this.hechoService.getAllHechos(pageInputDTO);
     }
 }

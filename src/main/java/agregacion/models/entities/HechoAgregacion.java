@@ -1,11 +1,8 @@
 package agregacion.models.entities;
 
-import Z_deprecados.entities.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import estatica.models.entities.HechoEstatica;
 import lombok.NoArgsConstructor;
-import proxy.models.entities.HechoProxy;
 import jakarta.persistence.*;
 
 
@@ -72,7 +69,7 @@ public class HechoAgregacion {
         }
     }
 
-    public void eliminarColeccion(Long id) { this.coleccionesEnLasQueEsta.remove(id); }
+    public void eliminarColeccion(String id) { this.coleccionesEnLasQueEsta.removeIf(c -> c.getId().equals(id)); }
     public void eliminarHecho() {
         this.estaDisponible = false;
     }

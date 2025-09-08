@@ -10,5 +10,4 @@ import java.util.List;
 
 public interface IEstaticaHechoService extends PublicadorE {
     public Mono<PageOutputDTO> importHechos(String link);
-    public Mono<PageOutputDTO> getAllHechos(PageInputDTO paginacion);
 }

@@ -5,12 +5,7 @@ import lombok.Data;
 
 @Data
 public class LugarDTO {
-    @NotNull
-    private double latitud;
-
-    @NotNull
-    private double longitud;
-
-    @NotNull
-    private String pais;
+    private String localidad;
+    private String ciudad;
+    private String provincia;
 }

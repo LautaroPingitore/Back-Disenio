@@ -8,7 +8,7 @@ import java.util.List;
 
 @Data
 public class ColeccionOutputDTO {
-    private Long idColeccion;
+    private String idColeccion;
     private String titulo;
     private String descripcion;
     private List<String> fuentes = new ArrayList<>();

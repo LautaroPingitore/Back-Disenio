@@ -1,11 +1,10 @@
 package estatica.models.entities;
 
 import jakarta.persistence.*;
-import lombok.*;
-
-import jakarta.persistence.Entity;
-import agregacion.models.entities.CargaOrigen;
-import Z_deprecados.entities.Categoria;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.Date;
 

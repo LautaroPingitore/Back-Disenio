@@ -8,9 +8,13 @@ import jakarta.persistence.Table;
 import lombok.Data;
 import agregacion.models.entities.HechoAgregacion;
 import agregacion.models.entities.LugarA;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.Optional;
 
 
+@Getter @Setter
 @Entity @DiscriminatorValue("segun_lugar")
 public class CriterioSegunLugar extends CriterioDePertenencia {
     @Column (name = "localidad")

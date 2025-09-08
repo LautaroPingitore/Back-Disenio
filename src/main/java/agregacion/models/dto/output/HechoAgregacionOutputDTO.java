@@ -1,5 +1,6 @@
 package agregacion.models.dto.output;
 
+import agregacion.models.entities.Coleccion;
 import lombok.Data;
 import Z_deprecados.dto.CoordenadasDTO;
 import agregacion.models.dto.AMultimediaDTO;
@@ -22,7 +23,7 @@ public class HechoAgregacionOutputDTO {
     private List<String> etiquetas;
     private List<AMultimediaDTO> multimedia;
     private String cargaOrigen;
-    private List<Long> coleccionesEnLasQueEsta;
+    private List<String> coleccionesEnLasQueEsta;
 
     public static HechoAgregacionOutputDTO toOutputDTO(HechoAgregacion hecho) {
         HechoAgregacionOutputDTO hechoAgregacionOutputDTO = new HechoAgregacionOutputDTO();
@@ -46,7 +47,7 @@ public class HechoAgregacionOutputDTO {
         }
 
         hechoAgregacionOutputDTO.setCargaOrigen(hecho.getCargaOrigen().toString());
-        hechoAgregacionOutputDTO.setColeccionesEnLasQueEsta(hecho.getColeccionesEnLasQueEsta());
+        hechoAgregacionOutputDTO.setColeccionesEnLasQueEsta(hecho.getColeccionesEnLasQueEsta().stream().map(Coleccion::getId).toList());
 
         return hechoAgregacionOutputDTO;
     }

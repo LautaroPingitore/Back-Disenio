@@ -1,18 +1,27 @@
 package agregacion.models.entities.Consenso;
 
 import agregacion.models.entities.HechoAgregacion;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Getter @Setter
+@NoArgsConstructor
+@Entity @Table(name = "metodo_conseso")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipo_consenso", discriminatorType = DiscriminatorType.STRING)
 public abstract class ConsensoBasico {
-    protected Integer cantFuentes;
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    public ConsensoBasico(Integer cantFuentes) {
-        this.cantFuentes = cantFuentes;
-    }
+    @Column(name = "cant_fuentes")
+    protected Integer cantFuentes;
 
     public Map<String, List<HechoAgregacion>> consensuarHechos(List<HechoAgregacion> hechos) {
         List<HechoAgregacion> consensuados = new ArrayList<>();
