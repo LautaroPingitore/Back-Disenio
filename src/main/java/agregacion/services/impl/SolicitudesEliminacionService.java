@@ -49,7 +49,11 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
             );
         }
 
-        var detectorSpam = new DetectorSpamTFIDF();
+        // tengo que consultarle a la base de datos los textos de spam y no spam para inicializar el detector
+        var textosSpam = this.spamRepository.findAllByEsSpam(true).stream().map(TextoSpam::getTexto).toList();
+        var textosNoSpam = this.spamRepository.findAllByEsSpam(false).stream().map(TextoSpam::getTexto).toList();
+
+        var detectorSpam = new DetectorSpamTFIDF(textosSpam, textosNoSpam);
         if(detectorSpam.esSpam(solicitudInputDTO.getJustificacion())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,

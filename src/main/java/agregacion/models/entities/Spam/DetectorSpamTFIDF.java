@@ -5,33 +5,14 @@ import java.util.stream.Collectors;
 
 public class DetectorSpamTFIDF implements DetectorDeSpam {
 
-    // ESTO SE LO TENDIRAS QUE PEDIR A LA BASE DE DATOS
-    private List<String> corpusSpam = Arrays.asList(
-            "Gana dinero fácil desde casa. Haz clic aquí!",
-            "🔥🔥¡Oferta limitada! Compra ahora y gana premios!",
-            "Hola amigo, te tengo una gran oportunidad, responde ya",
-            "¿Quieres ver algo increíble? Link en la bio",
-            "Lorem ipsum dolor sit amet consectetuer adipiscing elit",
-            "LUKA ES UN BOBO",
-            "¡¡¡SÍGUEME PARA MÁS SORPRESAS!!! 💰💥💯",
-            "Suscríbete y obtén 1000 seguidores gratis",
-            "Visita nuestra web para acceder a beneficios exclusivos",
-            "GANÁ UN IPHONE AHORA! SOLO POR HOY!"
-    );
+    private List<String> corpusSpam;
+    private List<String> corpusNoSpam;
 
-    // TODO: BORRAR
-    private List<String> corpusNoSpam = Arrays.asList(
-            "Se observa una gran columna de humo cerca del parque central. Posible foco de incendio.",
-            "Río contaminado con líquidos oscuros a la altura del puente de la calle 15.",
-            "Última vez visto: 14 de mayo, zona del mercado norte. Llevaba una mochila verde.",
-            "Vecinos reportan olores fuertes y constantes cerca de la fábrica abandonada.",
-            "Se escucharon explosiones en el área sur durante la madrugada del 3 de junio.",
-            "Manchas de petróleo visibles en la costa desde ayer. Se solicita inspección.",
-            "Grupo de personas talando árboles sin autorización en la reserva natural.",
-            "Se solicita colaboración para encontrar a una persona desaparecida. Fue vista por última vez el viernes 10.",
-            "Incendio controlado en zona rural reportado por bomberos. Información confirmada.",
-            "Se reporto una inundacion en el Chaco"
-    );
+    public DetectorSpamTFIDF(List<String> corpusSpam, List<String> corpusNoSpam) {
+        this.corpusSpam = corpusSpam;
+        this.corpusNoSpam = corpusNoSpam;
+    }
+
     private Set<String> vocabulario = construirVocabulario();
 
     @Override
