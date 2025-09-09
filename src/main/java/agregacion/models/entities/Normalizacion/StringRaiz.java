@@ -19,4 +19,13 @@ public class StringRaiz {
 
     @OneToMany(mappedBy = "padre", cascade = CascadeType.ALL, orphanRemoval = true)
     List<StringHijo> hijos;
+
+    public StringHijo getHijoById(Long id) {
+        for(StringHijo hijo : this.hijos) {
+            if(hijo.getId().equals(id)) {
+                return hijo;
+            }
+        }
+        return null;
+    }
 }

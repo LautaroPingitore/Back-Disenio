@@ -1,5 +1,5 @@
 package agregacion.models.entities.Normalizacion;
 
-public interface Normalizar {
+public interface INormalizar {
     String normalizar(String string);
 }
