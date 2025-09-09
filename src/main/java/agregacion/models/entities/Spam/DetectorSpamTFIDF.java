@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 public class DetectorSpamTFIDF implements DetectorDeSpam {
 
+    // ESTO SE LO TENDIRAS QUE PEDIR A LA BASE DE DATOS
     private List<String> corpusSpam = Arrays.asList(
             "Gana dinero fácil desde casa. Haz clic aquí!",
             "🔥🔥¡Oferta limitada! Compra ahora y gana premios!",
@@ -17,6 +18,8 @@ public class DetectorSpamTFIDF implements DetectorDeSpam {
             "Visita nuestra web para acceder a beneficios exclusivos",
             "GANÁ UN IPHONE AHORA! SOLO POR HOY!"
     );
+
+    // TODO: BORRAR
     private List<String> corpusNoSpam = Arrays.asList(
             "Se observa una gran columna de humo cerca del parque central. Posible foco de incendio.",
             "Río contaminado con líquidos oscuros a la altura del puente de la calle 15.",

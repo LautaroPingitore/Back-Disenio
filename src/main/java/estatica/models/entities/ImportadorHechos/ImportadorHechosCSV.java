@@ -1,8 +1,6 @@
 package estatica.models.entities.ImportadorHechos;
 
 import com.opencsv.CSVReader;
-import estatica.models.dto.ResultadoImportacionDTO;
-import estatica.models.dto.SetsImportDTO;
 import estatica.models.dto.output.ApiResponseWrapper;
 import estatica.models.dto.output.RespuestaApiDTO;
 import estatica.models.entities.*;
@@ -12,7 +10,10 @@ import org.springframework.web.server.ResponseStatusException;
 import utils.ParseFecha;
 
 import java.io.FileReader;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
 
@@ -20,10 +21,8 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
     private WebClient webClient = WebClient.builder().baseUrl(apiUrl).build();
 
     @Override
-    public ResultadoImportacionDTO importarHechos(String path, SetsImportDTO sets) {
-        List<HechoEstatica> hechosCsv = new ArrayList<>();
-        List<CategoriaE> categoriasCsv = new ArrayList<>();
-        List<LugarE> lugarCsv = new ArrayList<>();
+    public List<HechoEstatica> importarHechos(String path) {
+        Map<String, HechoEstatica> hechosCsv = Map.of();
 
         try (CSVReader reader = new CSVReader(new FileReader(path))) {
             String[] datos;
@@ -38,7 +37,7 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
                 }
                 
                 String titulo = datos[0];
-                if(sets.getNombresHechos().contains(titulo)) {
+                if(hechosCsv.containsKey(titulo)) {
                     throw new ResponseStatusException(
                             HttpStatus.CONFLICT,
                             "Ya existe un hecho con el nombre " + titulo + ", no se importan los hechos"
@@ -48,12 +47,8 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
                 String descripcion = datos[1];
 
                 String nombreCategoria = datos[2];
-                CategoriaE categoria = sets.getCategorias().get(nombreCategoria);
-                if(categoria == null) {
-                    categoria = new CategoriaE();
-                    categoria.setNombre(nombreCategoria);
-                    categoriasCsv.add(categoria);
-                }
+                CategoriaE categoria = new CategoriaE();
+                categoria.setNombre(nombreCategoria);
 
                 Long latitud = Long.parseLong(datos[3]);
                 Long longitud = Long.parseLong(datos[4]);
@@ -69,8 +64,6 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
                 lugar.setLongitud(longitud);
                 lugar.setLocalidad(localidad);
 
-                lugarCsv.add(lugar);
-
                 Date fechaAcontecimiento = ParseFecha.parseFecha(datos[5]);
 
                 HechoEstatica hecho = new HechoEstatica(
@@ -81,7 +74,7 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
                         fechaAcontecimiento
                 );
 
-                hechosCsv.add(hecho);
+                hechosCsv.put(hecho.getTitulo(), hecho);
             }
 
         } catch (Exception e) {
@@ -89,7 +82,7 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
             return null;
         }
 
-        return new ResultadoImportacionDTO(hechosCsv, categoriasCsv, lugarCsv);
+        return new ArrayList<>(hechosCsv.values());
     }
 
     private RespuestaApiDTO obtenerUbicacion(Long lat, Long lon) {
