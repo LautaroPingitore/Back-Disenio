@@ -1,12 +1,10 @@
 package agregacion.models.dto.output;
 
-import agregacion.models.entities.Coleccion;
-import lombok.Data;
-import Z_deprecados.dto.CoordenadasDTO;
 import agregacion.models.dto.AMultimediaDTO;
-import Z_deprecados.dto.output.CiudadOutputDTO;
-import agregacion.models.entities.HechoAgregacion;
+import agregacion.models.entities.Coleccion;
 import agregacion.models.entities.EtiquetaA;
+import agregacion.models.entities.HechoAgregacion;
+import lombok.Data;
 
 import java.util.Date;
 import java.util.List;
@@ -16,7 +14,7 @@ public class HechoAgregacionOutputDTO {
     private Long idHecho;
     private String titulo;
     private String descripcion;
-    private String categoria;
+    private ACategoriaOutputDTO categoria;
     private ALugarOutputDTO lugar;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
@@ -30,7 +28,7 @@ public class HechoAgregacionOutputDTO {
         hechoAgregacionOutputDTO.setIdHecho(hecho.getId());
         hechoAgregacionOutputDTO.setTitulo(hecho.getTitulo());
         hechoAgregacionOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoAgregacionOutputDTO.setCategoria(hecho.getCategoria().getNombre());
+        hechoAgregacionOutputDTO.setCategoria(ACategoriaOutputDTO.from(hecho.getCategoria()));
 
         if(hecho.getLugar() != null) {
             hechoAgregacionOutputDTO.setLugar(ALugarOutputDTO.from(hecho.getLugar()));

@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ICantSpamRepository extends JpaRepository<CantSpam, Long> {
+    CantSpam findTopByOrderByFechaCalculoDesc();
 }

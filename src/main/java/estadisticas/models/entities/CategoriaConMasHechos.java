@@ -13,6 +13,9 @@ public class CategoriaConMasHechos extends Estadisticas {
     @Column(name = "id_categoria", nullable = false)
     private Long idCategoria;
 
+    @Column(name = "categoria", nullable = false)
+    private String categoria;
+
     @Column(name = "cantidad", nullable = false)
     private Integer cantidad;
 }
