@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface INormalizadorRepository extends JpaRepository<StringRaiz, Long> {
+    StringRaiz findByRaiz(String raiz);
 }

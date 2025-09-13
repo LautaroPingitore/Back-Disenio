@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Fetch;
 
 import java.util.List;
 
@@ -17,7 +18,7 @@ public class StringRaiz {
     @Column(name = "raiz", unique = true, nullable = false, columnDefinition = "VARCHAR(64)")
     private String raiz;
 
-    @OneToMany(mappedBy = "padre", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "padre", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     List<StringHijo> hijos;
 
     public StringHijo getHijoById(Long id) {
