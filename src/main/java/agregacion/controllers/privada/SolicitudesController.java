@@ -42,11 +42,11 @@ public class SolicitudesController {
         return this.solicitudesEliminacionService.getAllByHecho(paginacion, idHecho);
     }
 
-    @PutMapping("/{idSolicitud}/{aceptada}")
+    @PutMapping("/{idSolicitud}/{estado}") // estado: A (aceptar) R (rechazar) S (spam)
     public SolicitudOutputDTO manejarSolicitud(
             @PathVariable Long idSolicitud,
-            @PathVariable Boolean aceptada
+            @PathVariable char estado
     ) {
-        return this.solicitudesEliminacionService.manejarSolicitud(idSolicitud, aceptada);
+        return this.solicitudesEliminacionService.manejarSolicitud(idSolicitud, estado);
     }
 }

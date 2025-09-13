@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ISpamRepository extends JpaRepository<TextoSpam, Long> {
+    java.util.List<TextoSpam> findAllByEsSpam(Boolean esSpam);
 }
