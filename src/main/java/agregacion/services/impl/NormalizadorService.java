@@ -8,10 +8,8 @@ import agregacion.services.INormalizadorService;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 @Service
 public class NormalizadorService implements INormalizadorService {
@@ -56,12 +54,56 @@ public class NormalizadorService implements INormalizadorService {
         }
     }
 
+    // RaizA -> A1, A2, A3
+    // RaizB -> B1, B2, A4
+
+    // CASO 1: Mergear RaizA con A4
+    // - Eliminas A4 de RaizB
+    // - Agregas A4 a RaizA
+
+    // CASO 2: Mergear RaizA con RaizB
+    // - Agregas todos los hijos de RaizB a RaizA
+    // - Eliminás RaizB
+    // - Agregas RaizB como hijo de RaizA
+
     @Override
     public void mergearStrings(String principal, String secundario) {
-        // 1. Buscar el secundario en la bd
-        // 2. Si es hijo hace x
-        // Si es raiz hace y
-        return;
+        StringRaiz raiz = this.normalizadorRepository.findByRaiz(principal);
+        List<StringHijo> hijos = raiz.getHijos();
+
+        StringRaiz raizSecundaria = this.normalizadorRepository.findByRaiz(secundario);
+        if(raizSecundaria == null) {
+            // Significa que es hija de otro
+            String nombreRaizSecundaria = this.cache.get(this.normalizador.limpiar(secundario));
+            raizSecundaria = this.normalizadorRepository.findByRaiz(nombreRaizSecundaria);
+            StringHijo nuevoHijo = raizSecundaria.getHijos()
+                    .stream()
+                    .filter(h -> h.getHijo().equals(secundario))
+                    .findFirst().orElse(null);
+
+            raizSecundaria.getHijos().remove(nuevoHijo);
+            this.normalizadorRepository.save(raizSecundaria);
+            hijos.add(nuevoHijo);
+        } else {
+            // Significa que es raiz
+            raizSecundaria.getHijos().forEach(r -> {
+                r.setPadre(raiz);
+                hijos.add(r);
+                this.cache.put(this.normalizador.limpiar(r.getHijo()), principal);
+            });
+
+            //convierte la raiz secundaria en hijo
+            StringHijo nuevoHijo = new StringHijo();
+            nuevoHijo.setPadre(raiz);
+            nuevoHijo.setHijo(raizSecundaria.getRaiz());
+            hijos.add(nuevoHijo);
+
+            this.normalizadorRepository.deleteById(raizSecundaria.getId()); //elimina raiz secundaria con hijos
+        }
+
+        this.cache.put(this.normalizador.limpiar(secundario), principal);
+        raiz.setHijos(hijos);
+        this.normalizadorRepository.save(raiz);
     }
 
     private void cargarCacheCompleta() {
