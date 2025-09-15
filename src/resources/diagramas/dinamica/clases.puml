@@ -23,7 +23,7 @@ package "Fuente Dinamica" {
         - String titulo
         - String descripcion
         - Categoria categoria
-        - Ciudad ciudad
+        - Lugar lugar
         - Date fechaAcontecimiento
         - Date fechaCarga
         - List<Etiqueta> etiquetas
@@ -42,15 +42,27 @@ package "Fuente Dinamica" {
         - String nombre
     }
 
-    class Pais {
-        - Long id
+    class Lugar {
+        - Long latitud
+        - Long longitud
+        - Localidad localidad
+    }
+
+    class Provincia {
+        - String id
         - String nombre
     }
 
     class Ciudad {
-        - Long id
-        - Pais paisOrigen
+        - String id
+        - Provincia provincia
         - String nombre
+    }
+
+    class Localidad {
+        - String id
+        - String nombre
+        - Ciudad ciudad
     }
 
     class Etiqueta {
@@ -74,7 +86,7 @@ package "Fuente Dinamica" {
         - String titulo
         - String descripcion
         - Categoria categoria
-        - Ciudad ciudad
+        - Lugar lugar
         - Date fechaAcontecimiento
         - List<Etiqueta> etiquetas
         - List<Multimedia> multimedia
@@ -85,16 +97,18 @@ package "Fuente Dinamica" {
 
     HechoDinamica --> UsuarioDinamica
     HechoDinamica --> Categoria
-    HechoDinamica --> Ciudad
+    HechoDinamica --> Lugar
     HechoDinamica --> Etiqueta
     HechoDinamica --> Multimedia
     HechoDinamica --> CargaOrigen
 
-    Ciudad --> Pais
+    Lugar --> Localidad
+    Localidad --> Ciuadad
+    Ciudad --> Provincia
 
     SolicitudCambio --> HechoDinamica
     SolicitudCambio --> Categoria
-    SolicitudCambio --> Ciudad
+    SolicitudCambio --> Lugar
     SolicitudCambio --> Etiqueta
 }
 

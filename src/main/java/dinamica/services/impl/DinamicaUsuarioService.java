@@ -1,0 +1,95 @@
+package dinamica.services.impl;
+
+import dinamica.models.dto.input.LogUsuarioInputDTO;
+import dinamica.models.dto.input.SignUsuarioInputDTO;
+import dinamica.models.dto.output.UsuarioOutputDTO;
+import dinamica.models.entities.Rol;
+import dinamica.models.entities.validators.IValidadorContrasenia;
+import utils.ParseFecha;
+import dinamica.models.entities.Usuario;
+import dinamica.models.repositories.IUsuarioRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import reactor.core.publisher.Mono;
+import dinamica.services.IDinamicaUsuarioService;
+
+
+@Service
+public class DinamicaUsuarioService implements IDinamicaUsuarioService {
+    IUsuarioRepository usuarioRepository;
+    IValidadorContrasenia validador;
+
+    public DinamicaUsuarioService(IUsuarioRepository usuarioRepository, IValidadorContrasenia validador) {
+        this.usuarioRepository = usuarioRepository;
+        this.validador = validador;
+    }
+
+    @Override
+    public Mono<UsuarioOutputDTO> signIn(SignUsuarioInputDTO signUsuarioInputDTO) {
+        Usuario usuarioExistete = this.usuarioRepository.findByEmail(signUsuarioInputDTO.getEmail());
+        if(usuarioExistete != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ya existe un usuario con el nombre: " + signUsuarioInputDTO.getNombre()
+            );
+        }
+
+         if(!this.validador.validarContrasenia(signUsuarioInputDTO.getContrasenia())) {
+          throw new ResponseStatusException(
+                  HttpStatus.BAD_REQUEST,
+                  "La contrasenia debe tener...."
+           );
+         }
+
+        var nuevoUsuario = new Usuario.Builder(
+                signUsuarioInputDTO.getNombre(),
+                signUsuarioInputDTO.getEmail(),
+                signUsuarioInputDTO.getContrasenia()
+        )
+                .apellido(signUsuarioInputDTO.getApellido())
+                .fechaNacimiento(ParseFecha.parseFecha(signUsuarioInputDTO.getFechaNacimiento()))
+                .build();
+
+        nuevoUsuario = this.usuarioRepository.save(nuevoUsuario);
+
+        return Mono.just(UsuarioOutputDTO.from(nuevoUsuario));
+    }
+
+    @Override
+    public Mono<UsuarioOutputDTO> logIn(LogUsuarioInputDTO input) {
+        Usuario usuarioExistete = this.usuarioRepository.findByEmail(input.getEmail());
+        if(usuarioExistete == null || !usuarioExistete.getContrasenia().equals(input.getContrasenia())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Email o contrasenia incorrectos"
+            );
+        }
+
+        return Mono.just(UsuarioOutputDTO.from(usuarioExistete));
+    }
+
+    @Override
+    public Mono<Boolean> darAdmin(Long idAdmin, Long idUsuario) {
+        Usuario admin = this.usuarioRepository.findById(idAdmin).orElse(null);
+        if(admin == null || !admin.getRol().equals(Rol.ADMINISTRADOR)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Solo un admin puede dar rol de admin"
+            );
+        }
+
+        Usuario usuario = this.usuarioRepository.findById(idUsuario).orElse(null);
+        if(usuario == null || usuario.getRol().equals(Rol.ADMINISTRADOR)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "No existe el usuario con id: " + idUsuario
+            );
+        }
+
+        usuario.setRol(Rol.ADMINISTRADOR);
+        this.usuarioRepository.save(usuario);
+
+        return Mono.just(true);
+    }
+}
