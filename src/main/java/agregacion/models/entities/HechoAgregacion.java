@@ -1,5 +1,6 @@
 package agregacion.models.entities;
 
+import agregacion.models.dto.input.hechosInput.HechoDinamicaInputDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -86,50 +87,6 @@ public class HechoAgregacion {
         return this.etiquetas.stream().anyMatch(e -> e.getNombre().contains("Curacion"));
     }
 
-//    public static HechoAgregacion fromDinamica(HechoDinamica hecho) {
-//        return new Builder(
-//                hecho.getId(),
-//                hecho.getTitulo(),
-//                hecho.getDescripcion(),
-//                hecho.getCategoria(),
-//                hecho.getFechaAcontecimiento(),
-//                hecho.getFechaCarga(),
-//                CargaOrigen.DINAMICA
-//        )
-//                .ciudad(hecho.getCiudad())
-//                .etiquetas(hecho.getEtiquetas())
-//                .multimedia(hecho.getMultimedia())
-//                .build();
-//    }
-
-//    public static HechoAgregacion fromEstatica(HechoEstatica hecho) {
-//        return new Builder(
-//                hecho.getId(),
-//                hecho.getTitulo(),
-//                hecho.getDescripcion(),
-//                hecho.getCategoria(),
-//                hecho.getFechaAcontecimiento(),
-//                hecho.getFechaCarga(),
-//                hecho.getCargaOrigen()
-//        )
-//                .coordenadas(hecho.getCoordenadas())
-//                .build();
-//    }
-
-//    public static HechoAgregacion fromProxy(HechoProxy hecho) {
-//        return new Builder(
-//                hecho.getId(),
-//                hecho.getTitulo(),
-//                hecho.getDescripcion(),
-//                hecho.getCategoria(),
-//                hecho.getFechaHecho(),
-//                hecho.getFechaCarga(),
-//                hecho.getCargaOrigen()
-//        )
-//                .fechaActualizacion(hecho.getFechaActualizacion())
-//                .build();
-//    }
-
     private HechoAgregacion(Builder builder) {
         this.idFuente = builder.idFuente;
         this.titulo = builder.titulo;
@@ -146,36 +103,30 @@ public class HechoAgregacion {
         this.multimedia = builder.multimedia;
     }
 
-    private static class Builder {
+    public static class Builder {
         // Obligatorios
         private Long idFuente;
         private String titulo;
         private String descripcion;
         private CategoriaA categoria;
+        private LugarA lugar;
         private Date fechaAcontecimiento;
         private Date fechaCarga;
         private CargaOrigen cargaOrigen;
 
-        // Tiene que haber uno por lo menos
-        private LugarA lugar;
-
         // Opcionales
-        private List<MultimediaA> multimedia;
+        private List<MultimediaA> multimedia = List.of();
         private Date fechaActualizacion;
 
-        public Builder(Long idFuente, String titulo, String descripcion, CategoriaA categoria, Date fechaAcontecimiento, Date fechaCarga, CargaOrigen cargaOrigen) {
+        public Builder(Long idFuente, String titulo, String descripcion, CategoriaA categoria, LugarA lugar,Date fechaAcontecimiento, Date fechaCarga, CargaOrigen cargaOrigen) {
             this.idFuente = idFuente;
             this.titulo = titulo;
             this.descripcion = descripcion;
             this.categoria = categoria;
+            this.lugar = lugar;
             this.fechaAcontecimiento = fechaAcontecimiento;
             this.fechaCarga = fechaCarga;
             this.cargaOrigen = cargaOrigen;
-        }
-
-        public Builder lugar(LugarA lugar){
-            this.lugar = lugar;
-            return this;
         }
 
         public Builder multimedia(List<MultimediaA> multimedia) {
@@ -189,9 +140,6 @@ public class HechoAgregacion {
         }
 
         public HechoAgregacion build() {
-            if(this.lugar == null) {
-                throw new IllegalArgumentException("Debe especificar un lugar.");
-            }
             return new HechoAgregacion(this);
         }
     }

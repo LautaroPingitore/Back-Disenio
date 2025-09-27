@@ -1,13 +1,9 @@
 package agregacion.services.impl;
 
-import Z_deprecados.dto.input.PageInputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
-import agregacion.models.dto.input.ColeccionInputDTO;
-import agregacion.models.dto.input.CriterioPertenenciaInputDTO;
-import agregacion.models.dto.input.FiltroInputDTO;
-import agregacion.models.dto.input.UpdateColeccionInputDTO;
+import agregacion.models.dto.input.*;
 import agregacion.models.dto.output.ColeccionOutputDTO;
 import agregacion.models.dto.output.HechoAgregacionOutputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
 import agregacion.models.entities.*;
 import agregacion.models.entities.Consenso.*;
 import agregacion.models.entities.Criterios.CriterioSegunCategoria;
@@ -40,12 +36,6 @@ public class ColeccionService implements IColeccionService {
     private IColeccionRepository coleccionRepository;
     private IAgregacionHechoRepository hechosRepository;
     private IACategoriaRepository categoriaRepository;
-    private IAEtiquetaRepository etiquetaRepository;
-
-    private IALugarRepository lugarRepository;
-    private IALocalidadRepository localidadRepository;
-    private IACiudadRepository ciudadRepository;
-    private IAProvinciaRepository provinciaRepository;
 
     private Map<String, ConsensoBasico> estrategiasConsenso = Map.of(
             "MULTIPLESMENCIONES", new MultiplesMenciones(),
@@ -53,15 +43,10 @@ public class ColeccionService implements IColeccionService {
             "ABSOLUTA", new Absoluta()
     );
 
-    public ColeccionService(IColeccionRepository coleccionRepository, IAgregacionHechoRepository hechosRepository, IACategoriaRepository categoriaRepository, IAEtiquetaRepository etiquetaRepository, IALugarRepository lugarRepository, IALocalidadRepository localidadRepository, IACiudadRepository ciudadRepository, IAProvinciaRepository provinciaRepository) {
+    public ColeccionService(IColeccionRepository coleccionRepository, IAgregacionHechoRepository hechosRepository, IACategoriaRepository categoriaRepository) {
         this.coleccionRepository = coleccionRepository;
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = categoriaRepository;
-        this.etiquetaRepository = etiquetaRepository;
-        this.lugarRepository = lugarRepository;
-        this.localidadRepository = localidadRepository;
-        this.ciudadRepository = ciudadRepository;
-        this.provinciaRepository = provinciaRepository;
     }
 
     @Override
@@ -363,25 +348,24 @@ public class ColeccionService implements IColeccionService {
             coleccion.agregarCriterio(criterio);
         }
 
-
         // TODO: CORREGIR ESTO, NO DEBERIA SER getPais()
-        if(c.getLugar() != null) {
-            CriterioSegunLugar criterio = new CriterioSegunLugar();
-            criterio.setLocalidad(c.getLugar().getLocalidad());
-            criterio.setCiudad(c.getLugar().getCiudad());
-            criterio.setProvincia(c.getLugar().getProvincia());
-
-            coleccion.agregarCriterio(criterio);
-        }
-
-        if(c.getFecha() != null) {
-            Date fechaInicio = ParseFecha.parseFecha(c.getFecha().getFechaInicio());
-            Date fechaFin = ParseFecha.parseFecha(c.getFecha().getFechaFin());
-            CriterioSegunFecha criterio = new CriterioSegunFecha();
-            criterio.setFechaInicio(fechaInicio);
-            criterio.setFechaFin(fechaFin);
-            coleccion.agregarCriterio(criterio);
-        }
+//        if(c.getLugar() != null) {
+//            CriterioSegunLugar criterio = new CriterioSegunLugar();
+//            criterio.setLocalidad(c.getLugar());
+//            criterio.setCiudad(c.getLugar().getCiudad());
+//            criterio.setProvincia(c.getLugar().getProvincia());
+//
+//            coleccion.agregarCriterio(criterio);
+//        }
+//
+//        if(c.getFecha() != null) {
+//            Date fechaInicio = ParseFecha.parseFecha(c.getFecha().getFechaInicio());
+//            Date fechaFin = ParseFecha.parseFecha(c.getFecha().getFechaFin());
+//            CriterioSegunFecha criterio = new CriterioSegunFecha();
+//            criterio.setFechaInicio(fechaInicio);
+//            criterio.setFechaFin(fechaFin);
+//            coleccion.agregarCriterio(criterio);
+//        }
     }
 
     private void agregarHechos(Coleccion coleccion) {

@@ -2,10 +2,10 @@ package agregacion.services;
 
 import agregacion.models.dto.input.ColeccionInputDTO;
 import agregacion.models.dto.input.FiltroInputDTO;
-import Z_deprecados.dto.input.PageInputDTO;
+import agregacion.models.dto.input.PageInputDTO;
 import agregacion.models.dto.input.UpdateColeccionInputDTO;
 import agregacion.models.dto.output.ColeccionOutputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
 import agregacion.models.entities.FiltroHecho;
 import agregacion.models.entities.HechoAgregacion;
 import reactor.core.publisher.Mono;

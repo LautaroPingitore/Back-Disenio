@@ -1,14 +1,13 @@
 package agregacion.controllers.privada;
 
+import agregacion.models.dto.input.PageInputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
 import jakarta.validation.Valid;
 import agregacion.models.dto.input.ColeccionInputDTO;
 import agregacion.models.dto.input.UpdateColeccionInputDTO;
 import agregacion.models.dto.output.ColeccionOutputDTO;
-import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import Z_deprecados.dto.input.PageInputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import agregacion.services.IColeccionService;

@@ -1,8 +1,10 @@
 package agregacion.services.impl;
 
+import agregacion.models.entities.CategoriaA;
 import agregacion.models.entities.Normalizacion.INormalizador;
 import agregacion.models.entities.Normalizacion.StringHijo;
 import agregacion.models.entities.Normalizacion.StringRaiz;
+import agregacion.models.repositories.IACategoriaRepository;
 import agregacion.models.repositories.INormalizadorRepository;
 import agregacion.services.INormalizadorService;
 import jakarta.annotation.PostConstruct;
@@ -15,6 +17,7 @@ import java.util.Map;
 public class NormalizadorService implements INormalizadorService {
     private INormalizadorRepository normalizadorRepository;
     private INormalizador normalizador;
+    private IACategoriaRepository categoriaRepository;
 
     // Cahce de Map<StringNormalizado, StringRaiz>
     private Map<String, String> cache;
@@ -24,10 +27,10 @@ public class NormalizadorService implements INormalizadorService {
         this.cargarCacheCompleta();
     }
 
-    public NormalizadorService(INormalizadorRepository normalizadorRepository,
-                               INormalizador normalizador) {
+    public NormalizadorService(INormalizadorRepository normalizadorRepository, INormalizador normalizador, IACategoriaRepository categoriaRepository) {
         this.normalizadorRepository = normalizadorRepository;
         this.normalizador = normalizador;
+        this.categoriaRepository = categoriaRepository;
     }
 
     @Override
@@ -40,6 +43,9 @@ public class NormalizadorService implements INormalizadorService {
             this.normalizadorRepository.save(nuevo);
 
             this.cache.put(this.normalizador.limpiar(textoANormalizar), textoANormalizar);
+            CategoriaA nueva = new CategoriaA();
+            nueva.setNombre(textoANormalizar);
+
             return textoANormalizar;
         } else {
             String padre = this.cache.get(normal);

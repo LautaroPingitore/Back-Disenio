@@ -1,13 +1,13 @@
 package proxy.controllers;
 
-import Z_deprecados.dto.input.PageInputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
 import _exceptions.validators.FormatoFecha;
+import proxy.models.dto.input.PPageInputDTO;
+import proxy.models.dto.output.PPageOutputDTO;
 import proxy.models.dto.output.SwaggerHechoOutputDTO;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import proxy.models.entities.Notificador;
 import reactor.core.publisher.Mono;
 import proxy.services.ISwaggerHechoService;
 
@@ -27,12 +27,12 @@ public class SwaggerHechoController {
     }
 
     @GetMapping
-    public Mono<PageOutputDTO> getAllHechos(
+    public Mono<PPageOutputDTO> getAllHechos(
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer limit,
             @RequestHeader("Authorization") String token
     ) {
-        PageInputDTO paginacion = new PageInputDTO(page, limit);
+        PPageInputDTO paginacion = new PPageInputDTO(page, limit);
         return swaggerHechoService.getAllHechos(paginacion, this.extractToken(token));
     }
 
@@ -47,19 +47,25 @@ public class SwaggerHechoController {
     @GetMapping("/actualizarHechos")
     public Mono<Void> actualizarHechos(
             @RequestParam @FormatoFecha String ultimaActualizacion,
-            @RequestHeader("Authorization") String token
+            @RequestHeader("Authorization") String token,
+            @RequestHeader("URL") String url,
+            @RequestHeader("TOKEN") String tokenApi,
+            @RequestHeader("HEADER") String header
     ) {
-        return swaggerHechoService.actualizarHechos(ultimaActualizacion, this.extractToken(token));
+        return swaggerHechoService.actualizarHechos(ultimaActualizacion, this.extractToken(token), new Notificador(url, tokenApi, header));
     }
 
     @GetMapping("/guardarHechos")
     public Mono<Void> guardarHecho(
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer limit,
-            @RequestHeader("Authorization") String token
+            @RequestHeader("Authorization") String token,
+            @RequestHeader("URL") String url,
+            @RequestHeader("TOKEN") String tokenApi,
+            @RequestHeader("HEADER") String header
     ) {
-        PageInputDTO paginacion = new PageInputDTO(page, limit);
-        return swaggerHechoService.guardarHechos(paginacion, this.extractToken(token));
+        PPageInputDTO paginacion = new PPageInputDTO(page, limit);
+        return swaggerHechoService.guardarHechos(paginacion, this.extractToken(token), new Notificador(url, tokenApi, header));
     }
 
 

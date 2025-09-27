@@ -1,0 +1,160 @@
+package agregacion.services.impl;
+
+import agregacion.models.dto.input.hechosInput.HechoDinamicaInputDTO;
+import agregacion.models.dto.input.hechosInput.HechoEstaticaInputDTO;
+import agregacion.models.dto.input.hechosInput.HechoProxyInputDTO;
+import agregacion.models.entities.*;
+import agregacion.models.repositories.IACategoriaRepository;
+import agregacion.models.repositories.IALugarRepository;
+import agregacion.models.repositories.IAgregacionHechoRepository;
+import agregacion.services.IHechoService;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.logging.Logger;
+
+@Service
+public class HechoService implements IHechoService {
+    private Logger logger = Logger.getLogger(HechoService.class.getName());
+    private IAgregacionHechoRepository hechoRepository;
+    private NormalizadorService normalizadorService;
+    private IACategoriaRepository categoriaRepository;
+    private IALugarRepository lugarRepository;
+
+    @Override
+    public void crearHechoDinamica(HechoDinamicaInputDTO hecho) {
+        HechoAgregacion agregacion = this.hechoRepository.findByIdFuenteAndCargaOrigen(hecho.getId(), CargaOrigen.DINAMICA);
+        if(agregacion != null) {
+            if(hecho.getNuevo()) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "El hecho ya existe en la base de datos"
+                );
+            }
+
+        } else {
+            String nombreCat = this.normalizadorService.normalizar(hecho.getCategoria());
+            CategoriaA cat;
+            if(nombreCat.equals(hecho.getCategoria())) {
+                cat = new CategoriaA();
+                cat.setNombre(nombreCat);
+                this.categoriaRepository.save(cat);
+            } else {
+                cat = this.categoriaRepository.findByNombre(nombreCat);
+            }
+
+            LugarA lug = LugarA.fromDTO(hecho.getLugar());
+            this.lugarRepository.save(lug);
+
+            List<MultimediaA> mult = List.of();
+            if(hecho.getMultimedia() != null && !hecho.getMultimedia().isEmpty()) {
+                mult = hecho.getMultimedia().stream().map(MultimediaA::fromDTO).toList();
+            }
+
+            agregacion = new HechoAgregacion.Builder(
+                    hecho.getId(),
+                    hecho.getTitulo(),
+                    hecho.getDescripcion(),
+                    cat,
+                    lug,
+                    hecho.getFechaAcontecimiento(),
+                    hecho.getFechaCarga(),
+                    CargaOrigen.DINAMICA
+            )
+                    .multimedia(mult)
+                    .build();
+        }
+
+        this.hechoRepository.save(agregacion);
+    }
+
+    @Override
+    public void crearHechosEstatica(List<HechoEstaticaInputDTO> hechos) {
+        AtomicReference<Integer> errores = new AtomicReference<>(0);
+
+        hechos.forEach(h -> {
+            HechoAgregacion agregacion = this.hechoRepository.findByIdFuenteAndCargaOrigen(h.getId(), CargaOrigen.ESTATICA);
+            if(agregacion != null) {
+                errores.updateAndGet(v -> v + 1);
+            } else {
+                String nombreCat = this.normalizadorService.normalizar(h.getCategoria());
+                CategoriaA cat;
+                if(nombreCat.equals(h.getCategoria())) {
+                    cat = new CategoriaA();
+                    cat.setNombre(nombreCat);
+                    this.categoriaRepository.save(cat);
+                } else {
+                    cat = this.categoriaRepository.findByNombre(nombreCat);
+                }
+
+                LugarA lug = LugarA.fromDTO(h.getLugar());
+                this.lugarRepository.save(lug);
+
+                agregacion = new HechoAgregacion.Builder(
+                        h.getId(),
+                        h.getTitulo(),
+                        h.getDescripcion(),
+                        cat,
+                        lug,
+                        h.getFechaAcontecimiento(),
+                        h.getFechaCarga(),
+                        CargaOrigen.ESTATICA
+                )
+                        .build();
+
+                this.hechoRepository.save(agregacion);
+            }
+        });
+
+        logger.warning("No se pudieron importar " + errores + " hechos por conflicto de IDs");
+    }
+
+    @Override
+    public void crearHechosProxy(List<HechoProxyInputDTO> hechos) {
+        AtomicReference<Integer> actualizaciones = new AtomicReference<>(0);
+
+        hechos.forEach(h -> {
+            HechoAgregacion agregacion = this.hechoRepository.findByIdFuenteAndCargaOrigen(h.getId(), CargaOrigen.PROXY);
+            if(agregacion != null) {
+                actualizaciones.updateAndGet(a -> a + 1);
+            } else {
+                String nombreCat = this.normalizadorService.normalizar(h.getCategoria());
+                CategoriaA cat;
+                if(nombreCat.equals(h.getCategoria())) {
+                    cat = new CategoriaA();
+                    cat.setNombre(nombreCat);
+                    this.categoriaRepository.save(cat);
+                } else {
+                    cat = this.categoriaRepository.findByNombre(nombreCat);
+                }
+
+                LugarA lug = this.obtenerLugarDesdeAPI(h.getLatitud(), h.getLongitud());
+                this.lugarRepository.save(lug);
+
+                agregacion = new HechoAgregacion.Builder(
+                        h.getId(),
+                        h.getTitulo(),
+                        h.getDescripcion(),
+                        cat,
+                        lug,
+                        h.getFecha_hecho(),
+                        h.getCreated_at(),
+                        CargaOrigen.ESTATICA
+                )
+                        .fechaActualizacion(h.getUpdated_at())
+                        .build();
+
+            }
+
+            this.hechoRepository.save(agregacion);
+            logger.info("Se han actualizado " + actualizaciones + " hechos existentes");
+        });
+    }
+
+    private LugarA obtenerLugarDesdeAPI(Double latitud, Double longitud) {
+        return null;
+    }
+}

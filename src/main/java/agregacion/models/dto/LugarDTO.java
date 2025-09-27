@@ -1,10 +1,12 @@
-package Z_deprecados.dto;
+package agregacion.models.dto;
 
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
 public class LugarDTO {
+    private Long id;
+    private Long latitud;
+    private Long longitud;
     private String localidad;
     private String ciudad;
     private String provincia;

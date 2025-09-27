@@ -1,5 +1,6 @@
 package agregacion.models.entities;
 
+import agregacion.models.dto.LugarDTO;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -21,9 +22,28 @@ public class LugarA {
     @Column(name = "longitud")
     private Long longitud;
 
-    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "localidad_id")
-    private LocalidadA localidad;
+//    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "localidad_id")
+//    private LocalidadA localidad;
+
+    @Column(name = "localidad")
+    private String localidad;
+
+    @Column(name = "ciudad")
+    private String ciudad;
+
+    @Column(name = "provincia")
+    private String provincia;
 
     @OneToMany(mappedBy = "lugar", fetch = FetchType.LAZY)
     private List<HechoAgregacion> hechos;
+
+    public static LugarA fromDTO(LugarDTO l) {
+        LugarA lugar = new LugarA();
+        lugar.setLatitud(l.getLatitud());
+        lugar.setLongitud(l.getLongitud());
+        lugar.setLocalidad(l.getLocalidad());
+        lugar.setCiudad(l.getCiudad());
+        lugar.setProvincia(l.getProvincia());
+        return lugar;
+    }
 }

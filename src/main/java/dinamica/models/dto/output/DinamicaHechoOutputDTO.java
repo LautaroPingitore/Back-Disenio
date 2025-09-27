@@ -18,6 +18,7 @@ public class DinamicaHechoOutputDTO {
     private Date fechaCarga;
     private UsuarioOutputDTO usuario;
     private List<DMultimediaDTO> multimedia;
+    private Boolean nuevo;
 
     static public DinamicaHechoOutputDTO from(HechoDinamica hecho) {
         DinamicaHechoOutputDTO output = new DinamicaHechoOutputDTO();

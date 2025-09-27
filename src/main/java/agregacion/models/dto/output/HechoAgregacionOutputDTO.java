@@ -1,6 +1,6 @@
 package agregacion.models.dto.output;
 
-import agregacion.models.dto.AMultimediaDTO;
+import agregacion.models.dto.MultimediaDTO;
 import agregacion.models.entities.Coleccion;
 import agregacion.models.entities.EtiquetaA;
 import agregacion.models.entities.HechoAgregacion;
@@ -19,7 +19,7 @@ public class HechoAgregacionOutputDTO {
     private Date fechaAcontecimiento;
     private Date fechaCarga;
     private List<String> etiquetas;
-    private List<AMultimediaDTO> multimedia;
+    private List<MultimediaDTO> multimedia;
     private String cargaOrigen;
     private List<String> coleccionesEnLasQueEsta;
 
@@ -41,7 +41,7 @@ public class HechoAgregacionOutputDTO {
             hechoAgregacionOutputDTO.setEtiquetas(hecho.getEtiquetas().stream().map(EtiquetaA::getNombre).toList());
         }
         if(hecho.getMultimedia() != null && !hecho.getMultimedia().isEmpty()) {
-            hechoAgregacionOutputDTO.setMultimedia(hecho.getMultimedia().stream().map(AMultimediaDTO::from).toList());
+            hechoAgregacionOutputDTO.setMultimedia(hecho.getMultimedia().stream().map(MultimediaDTO::from).toList());
         }
 
         hechoAgregacionOutputDTO.setCargaOrigen(hecho.getCargaOrigen().toString());

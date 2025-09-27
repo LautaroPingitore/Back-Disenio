@@ -106,7 +106,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                 .build();
 
         this.hechosRepository.save(hechoNuevo);
-        this.notificar(hechoNuevo);
+        this.notificar(hechoNuevo, true);
 
         return Mono.just(DinamicaHechoOutputDTO.from((hechoNuevo)));
     }
@@ -204,7 +204,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         var nuevoHecho = hechoAModificar.actualizarHecho(solicitud);
 
         this.hechosRepository.save(nuevoHecho);
-        this.notificar(nuevoHecho);
+        this.notificar(nuevoHecho, false);
 
         solicitud.setResuelta(true);
         this.solicitudCambioRepository.save(solicitud);
@@ -282,15 +282,16 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
     // Metodos del Patron Publicacion Subscripcion
     @Override
-    public void notificar(HechoDinamica h) {
+    public void notificar(HechoDinamica h, boolean nuevo) {
         List<Subscriptor> subscriptores = this.subscriptorRepository.findAll();
         subscriptores.forEach(s -> {
+            DinamicaHechoOutputDTO dto = DinamicaHechoOutputDTO.from(h);
+            dto.setNuevo(nuevo);
+
             WebClient webClient = WebClient.create(s.getUrl());
             webClient.post()
                     .header(s.getHeader(), s.getToken())
-                    // TODO: Agregar un header personalizado para identificar el publicador o podes mandar la url del publicador
-                    .header("PUBLISHER", "DinamicaHechoService")
-                    .body(Mono.just(DinamicaHechoOutputDTO.from(h)), DinamicaHechoOutputDTO.class)
+                    .body(Mono.just(dto), DinamicaHechoOutputDTO.class)
                     .retrieve()
                     .bodyToMono(Void.class)
                     .doOnError(error -> logger.error("Error notificando al subscriptor {}: {}", s.getUrl(), error.getMessage()))

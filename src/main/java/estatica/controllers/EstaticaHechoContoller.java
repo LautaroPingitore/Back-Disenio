@@ -1,11 +1,9 @@
 package estatica.controllers;
 
-import Z_deprecados.dto.output.PageOutputDTO;
+import estatica.models.dto.output.EPageOutputDTO;
+import estatica.models.entities.Notificador;
 import estatica.services.IEstaticaHechoService;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
 
@@ -24,9 +22,13 @@ public class EstaticaHechoContoller {
     }
 
     @PostMapping("{link}")
-    public Mono<PageOutputDTO> importHechos(
-            @PathVariable String link
+    public Mono<EPageOutputDTO> importHechos(
+            @PathVariable String link,
+            @RequestHeader("URL") String url,
+            @RequestHeader("TOKEN") String token,
+            @RequestHeader("HEADER") String header
     ) {
-        return this.hechoService.importHechos(link);
+
+        return this.hechoService.importHechos(new Notificador(url, token, header), link);
     }
 }
