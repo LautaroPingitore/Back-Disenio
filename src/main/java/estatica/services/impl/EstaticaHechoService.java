@@ -19,7 +19,6 @@ import java.util.logging.Logger;
 public class EstaticaHechoService implements IEstaticaHechoService {
     private Logger logger = Logger.getLogger(EstaticaHechoService.class.getName());
 
-    // TODO: El importador puede ser cambiado a una lista con todos los importadores
     private AdapterImportadorDeHechos importador;
 
     public EstaticaHechoService(AdapterImportadorDeHechos importador) {
@@ -46,6 +45,11 @@ public class EstaticaHechoService implements IEstaticaHechoService {
                 e.printStackTrace();
                 return null;
             }
+    }
+
+    @Override
+    public void cambiarImportador(AdapterImportadorDeHechos nuevoImportador) {
+        this.importador = nuevoImportador;
     }
 
     private void notificar(List<EstaticaHechoOutputDTO> h, Notificador n) {

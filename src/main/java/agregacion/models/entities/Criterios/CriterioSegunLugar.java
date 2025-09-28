@@ -26,10 +26,10 @@ public class CriterioSegunLugar extends CriterioDePertenencia {
 
     @Override
     public boolean cumpleConElCriterio(HechoAgregacion hecho) {
-        LocalidadA loc = hecho.getLugar().getLocalidad();
-        return (this.localidad == null || loc.getNombre().equals(this.localidad))
-                && (this.ciudad == null || loc.getCiudad().getNombre().equals(this.ciudad))
-                && (this.provincia == null || loc.getCiudad().getProvincia().getNombre().equals(this.provincia));
+        LugarA lug = hecho.getLugar();
+        return (this.localidad == null || lug.getLocalidad().equals(this.localidad))
+                && (this.ciudad == null || lug.getCiudad().equals(this.ciudad))
+                && (this.provincia == null || lug.getProvincia().equals(this.provincia));
     }
 }
 

@@ -46,4 +46,10 @@ public class LugarA {
         lugar.setProvincia(l.getProvincia());
         return lugar;
     }
+
+    public Boolean equals(LugarA l) {
+        return this.localidad.equalsIgnoreCase(l.getLocalidad()) &&
+               this.ciudad.equalsIgnoreCase(l.getCiudad()) &&
+               this.provincia.equalsIgnoreCase(l.getProvincia());
+    }
 }

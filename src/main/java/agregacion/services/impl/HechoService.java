@@ -4,6 +4,10 @@ import agregacion.models.dto.input.hechosInput.HechoDinamicaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoEstaticaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoProxyInputDTO;
 import agregacion.models.entities.*;
+import agregacion.models.entities.Consenso.Absoluta;
+import agregacion.models.entities.Consenso.ConsensoBasico;
+import agregacion.models.entities.Consenso.MayoriaSimple;
+import agregacion.models.entities.Consenso.MultiplesMenciones;
 import agregacion.models.repositories.IACategoriaRepository;
 import agregacion.models.repositories.IALugarRepository;
 import agregacion.models.repositories.IAgregacionHechoRepository;
@@ -11,6 +15,7 @@ import agregacion.services.IHechoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -19,6 +24,12 @@ import java.util.logging.Logger;
 @Service
 public class HechoService implements IHechoService {
     private Logger logger = Logger.getLogger(HechoService.class.getName());
+    private List<ConsensoBasico> consensos = List.of(
+            new Absoluta(),
+            new MayoriaSimple(),
+            new MultiplesMenciones()
+    );
+
     private IAgregacionHechoRepository hechoRepository;
     private NormalizadorService normalizadorService;
     private IACategoriaRepository categoriaRepository;
@@ -154,7 +165,32 @@ public class HechoService implements IHechoService {
         });
     }
 
+    @Override
+    public Mono<Void> consensuarHechos() {
+        List<HechoAgregacion> hechos = this.hechoRepository.findAll();
+        this.consensos.forEach(c -> {
+            var mapaConsenso = c.consensuarHechos(hechos);
+            var etiqueta = new EtiquetaA();
+            etiqueta.setNombre(c.getString());
+
+            var consensuados = mapaConsenso.get("Consensuados");
+            var fallidos = mapaConsenso.get("Fallidos");
+
+            consensuados.forEach(hc -> {
+                if(hc.agregarEtiqueta(etiqueta)) this.hechoRepository.save(hc);
+            });
+
+            fallidos.forEach(hf -> {
+                if(hf.eliminarEtiqueta(etiqueta)) this.hechoRepository.save(hf);
+            });
+        });
+
+        return Mono.empty();
+    }
+
     private LugarA obtenerLugarDesdeAPI(Double latitud, Double longitud) {
         return null;
     }
+
+
 }

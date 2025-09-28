@@ -1,9 +1,9 @@
 package agregacion.models.dto.input;
 
-import Z_deprecados.dto.LugarDTO;
+import agregacion.models.dto.LugarDTO;
+import agregacion.models.dto.RangoFechaDTO;
 import jakarta.validation.Valid;
 import lombok.Data;
-import Z_deprecados.dto.RangoFechasDTO;
 import _exceptions.validators.AlMenosUnAtributo;
 
 @Data
@@ -11,8 +11,7 @@ import _exceptions.validators.AlMenosUnAtributo;
 public class CriterioPertenenciaInputDTO {
     private String categoria;
     @Valid
-    private RangoFechasDTO fecha;
-
+    private RangoFechaDTO fecha;
     @Valid
     private LugarDTO lugar;
 }

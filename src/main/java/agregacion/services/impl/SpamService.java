@@ -33,9 +33,6 @@ public class SpamService implements ISpamService {
         var textoSpam = new TextoSpam(solicitud.getJustificacion(), true);
         this.spamRepository.save(textoSpam); // GUARDO LA JUSTIFICACION COMO SPAM PARA LUEGO DETECTARLA
 
-        //TODO: SEGURO FALTAN CONSECUENCIAS DE MARCAR COMO SPAM?
-
-
         this.solicitudesRepositorio.save(solicitud);
         return null;
     }

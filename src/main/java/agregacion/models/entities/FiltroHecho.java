@@ -27,7 +27,7 @@ public class FiltroHecho {
                 fechaInicio.map(fi -> hecho.getFechaAcontecimiento().after(fi)).orElse(true) &&
                 fechaFin.map(ff -> hecho.getFechaAcontecimiento().before(ff)).orElse(true) &&
                 cargaOrigen.map(c -> hecho.getCargaOrigen().equals(c)).orElse(true) &&
-                // TODO: Verificar el lugar
+                lugar.map(l -> hecho.getLugar().equals(l)).orElse(true) &&
                 modoNavegacion.map(m -> {
                     if (m.equals(ModoNavegacion.CURADA)) {
                         return hecho.estaCurado();

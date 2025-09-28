@@ -289,7 +289,6 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public List<HechoAgregacion> getHechosFiltered(PageInputDTO page, List<HechoAgregacion> hechos, FiltroHecho filtro) {
-
         List<HechoAgregacion> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
 
         int starIndex = (page.getPage() - 1) * page.getLimit();
@@ -348,24 +347,23 @@ public class ColeccionService implements IColeccionService {
             coleccion.agregarCriterio(criterio);
         }
 
-        // TODO: CORREGIR ESTO, NO DEBERIA SER getPais()
-//        if(c.getLugar() != null) {
-//            CriterioSegunLugar criterio = new CriterioSegunLugar();
-//            criterio.setLocalidad(c.getLugar());
-//            criterio.setCiudad(c.getLugar().getCiudad());
-//            criterio.setProvincia(c.getLugar().getProvincia());
-//
-//            coleccion.agregarCriterio(criterio);
-//        }
-//
-//        if(c.getFecha() != null) {
-//            Date fechaInicio = ParseFecha.parseFecha(c.getFecha().getFechaInicio());
-//            Date fechaFin = ParseFecha.parseFecha(c.getFecha().getFechaFin());
-//            CriterioSegunFecha criterio = new CriterioSegunFecha();
-//            criterio.setFechaInicio(fechaInicio);
-//            criterio.setFechaFin(fechaFin);
-//            coleccion.agregarCriterio(criterio);
-//        }
+        if(c.getLugar() != null) {
+            CriterioSegunLugar criterio = new CriterioSegunLugar();
+            criterio.setLocalidad(c.getLugar().getLocalidad());
+            criterio.setCiudad(c.getLugar().getCiudad());
+            criterio.setProvincia(c.getLugar().getProvincia());
+
+            coleccion.agregarCriterio(criterio);
+        }
+
+        if(c.getFecha() != null) {
+            Date fechaInicio = ParseFecha.parseFecha(c.getFecha().getFechaInicio());
+            Date fechaFin = ParseFecha.parseFecha(c.getFecha().getFechaFin());
+            CriterioSegunFecha criterio = new CriterioSegunFecha();
+            criterio.setFechaInicio(fechaInicio);
+            criterio.setFechaFin(fechaFin);
+            coleccion.agregarCriterio(criterio);
+        }
     }
 
     private void agregarHechos(Coleccion coleccion) {

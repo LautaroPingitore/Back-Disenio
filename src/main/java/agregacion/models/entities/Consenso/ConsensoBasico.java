@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.apache.commons.text.similarity.JaroWinklerDistance;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +23,7 @@ public abstract class ConsensoBasico {
     private Long id;
 
     @Column(name = "cant_fuentes")
+    @Value("${metadata.fuentes}")
     protected Integer cantFuentes;
 
     public Map<String, List<HechoAgregacion>> consensuarHechos(List<HechoAgregacion> hechos) {
@@ -33,8 +36,16 @@ public abstract class ConsensoBasico {
             var hechosSimilares = this.primerFiltrado(hechos, h);
 
             // HechosSimilares tiene una lista de hechos que tienen la misma categoria, fecha y localidad
-            // TODO: Implementar una libreria o algoritmo mas robusto para comparar los titulos
-            hechosSimilares = hechosSimilares.stream().filter(hc -> hc.getTitulo().trim().equalsIgnoreCase(h.getTitulo().trim())).collect(Collectors.toList());
+            JaroWinklerDistance jaro = new JaroWinklerDistance();
+            double UMBRAL = 0.85;
+            hechosSimilares = hechosSimilares.stream()
+                    .filter(hc -> {
+                        String t1 = hc.getTitulo().trim().toLowerCase();
+                        String t2 = h.getTitulo().trim().toLowerCase();
+                        double score = jaro.apply(t1, t2);
+                        return score >= UMBRAL;
+                    })
+                    .collect(Collectors.toList());
 
             if(this.metodoVerificacion(hechosSimilares)) {
                 consensuados.addAll(hechosSimilares);

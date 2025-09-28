@@ -71,16 +71,24 @@ public class HechoAgregacion {
     }
 
     public void eliminarColeccion(String id) { this.coleccionesEnLasQueEsta.removeIf(c -> c.getId().equals(id)); }
+
     public void eliminarHecho() {
         this.estaDisponible = false;
     }
-    public void agregarEtiqueta(EtiquetaA etiqueta) {
+
+    public Boolean agregarEtiqueta(EtiquetaA etiqueta) {
         if(!this.etiquetas.contains(etiqueta)) {
             this.etiquetas.add(etiqueta);
+            return true;
         }
+        return false;
     }
-    public void eliminarEtiqueta(EtiquetaA etiqueta) {
-        this.etiquetas.remove(etiqueta);
+    public Boolean eliminarEtiqueta(EtiquetaA etiqueta) {
+        if(!this.etiquetas.contains(etiqueta)) {
+            this.etiquetas.remove(etiqueta);
+            return true;
+        }
+        return false;
     }
 
     public boolean estaCurado() {

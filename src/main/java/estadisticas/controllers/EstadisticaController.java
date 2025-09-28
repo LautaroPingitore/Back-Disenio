@@ -12,6 +12,8 @@ public class EstadisticaController {
         this.estadisticaService = estadisticaService;
     }
 
+    // TODO: Pueda devolver las distintas estadisticas
+
     @PostMapping("/hechos")
     public void recibirHechos() {
         // TODO: Haria un llamado a 4 metodos del service
