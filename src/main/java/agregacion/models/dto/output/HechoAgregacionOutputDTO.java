@@ -1,5 +1,6 @@
 package agregacion.models.dto.output;
 
+import agregacion.models.dto.LugarDTO;
 import agregacion.models.dto.MultimediaDTO;
 import agregacion.models.entities.Coleccion;
 import agregacion.models.entities.EtiquetaA;
@@ -15,7 +16,7 @@ public class HechoAgregacionOutputDTO {
     private String titulo;
     private String descripcion;
     private ACategoriaOutputDTO categoria;
-    private ALugarOutputDTO lugar;
+    private LugarDTO lugar;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
     private List<String> etiquetas;
@@ -31,7 +32,7 @@ public class HechoAgregacionOutputDTO {
         hechoAgregacionOutputDTO.setCategoria(ACategoriaOutputDTO.from(hecho.getCategoria()));
 
         if(hecho.getLugar() != null) {
-            hechoAgregacionOutputDTO.setLugar(ALugarOutputDTO.from(hecho.getLugar()));
+            hechoAgregacionOutputDTO.setLugar(LugarDTO.from(hecho.getLugar()));
         }
 
         hechoAgregacionOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());

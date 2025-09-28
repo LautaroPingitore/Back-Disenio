@@ -55,14 +55,12 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
 
                 RespuestaApiDTO rta = this.obtenerUbicacion(latitud, longitud);
 
-                ProvinciaE provincia = new ProvinciaE(rta.getProvinciaId(), rta.getProvincia());
-                CiudadE ciudad = new CiudadE(rta.getCiudadId(), rta.getCiudad(), provincia);
-                LocalidadE localidad = new LocalidadE(rta.getLocalidadId(), rta.getLocalidad(), ciudad);
-
                 LugarE lugar = new LugarE();
                 lugar.setLatitud(latitud);
                 lugar.setLongitud(longitud);
-                lugar.setLocalidad(localidad);
+                lugar.setLocalidad(rta.getLocalidad());
+                lugar.setCiudad(rta.getCiudad());
+                lugar.setProvincia(rta.getProvincia());
 
                 Date fechaAcontecimiento = ParseFecha.parseFecha(datos[5]);
 

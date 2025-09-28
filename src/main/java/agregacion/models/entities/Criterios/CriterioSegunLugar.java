@@ -1,11 +1,8 @@
 package agregacion.models.entities.Criterios;
 
-import agregacion.models.entities.LocalidadA;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import lombok.Data;
 import agregacion.models.entities.HechoAgregacion;
 import agregacion.models.entities.LugarA;
 import lombok.Getter;

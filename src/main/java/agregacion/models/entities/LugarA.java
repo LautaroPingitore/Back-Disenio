@@ -22,9 +22,6 @@ public class LugarA {
     @Column(name = "longitud")
     private Long longitud;
 
-//    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "localidad_id")
-//    private LocalidadA localidad;
-
     @Column(name = "localidad")
     private String localidad;
 

@@ -15,7 +15,8 @@ public class LugarE {
     private Long id;
     private Long latitud;
     private Long longitud;
-    private LocalidadE localidad;
-    private List<HechoDinamica> hechos;
+    private String localidad;
+    private String ciudad;
+    private String provincia;
 }
 

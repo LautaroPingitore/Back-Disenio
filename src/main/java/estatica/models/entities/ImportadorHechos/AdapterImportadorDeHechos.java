@@ -1,6 +1,5 @@
 package estatica.models.entities.ImportadorHechos;
 
-import estatica.models.dto.SetsImportDTO;
 import estatica.models.entities.HechoEstatica;
 
 import java.util.List;

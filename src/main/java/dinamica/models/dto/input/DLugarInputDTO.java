@@ -6,10 +6,17 @@ import lombok.Data;
 
 @Data
 public class DLugarInputDTO {
+    @NotBlank
     private Long latitud;
+    @NotBlank
     private Long longitud;
 
-    @Valid
     @NotBlank(message = "La localidad no puede estar vacio")
-    private DLocalidadInputDTO localidad;
+    private String localidad;
+
+    @NotBlank(message = "La ciudad no puede estar vacio")
+    private String ciudad;
+
+    @NotBlank(message = "La provincia no puede estar vacio")
+    private String provincia;
 }

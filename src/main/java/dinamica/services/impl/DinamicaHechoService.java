@@ -32,9 +32,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     private IDinamicaHechoRepository hechosRepository;
     private IDCategoriaRepository categoriaRepository;
     private IDLugarRepository lugarRepository;
-    private IDCiudadRepository ciudadRepository;
-    private IDProvinciaRepository provinciaRepository;
-    private IDLocalidadRepository localidadRepository;
     private IUsuarioRepository usuarioRepository;
     private ISolicitudCambioRepository solicitudCambioRepository;
     private IDSubscriptorRepository subscriptorRepository;
@@ -42,9 +39,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     public DinamicaHechoService(IDinamicaHechoRepository hechosRepository,
                                 IDCategoriaRepository categoriaRepository,
                                 IDLugarRepository lugarRepository,
-                                IDCiudadRepository ciudadRepository,
-                                IDProvinciaRepository provinciaRepository,
-                                IDLocalidadRepository localidadRepository,
                                 IUsuarioRepository usuarioRepository,
                                 ISolicitudCambioRepository solicitudCambioRepository,
                                 IDSubscriptorRepository subscriptorRepository
@@ -52,9 +46,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = categoriaRepository;
         this.lugarRepository = lugarRepository;
-        this.ciudadRepository = ciudadRepository;
-        this.provinciaRepository = provinciaRepository;
-        this.localidadRepository = localidadRepository;
         this.usuarioRepository = usuarioRepository;
         this.solicitudCambioRepository = solicitudCambioRepository;
         this.subscriptorRepository = subscriptorRepository;
@@ -240,41 +231,12 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     public LugarD manejarLugar(DLugarInputDTO lugar) {
-        var ciudad = lugar.getLocalidad().getCiudad();
-
-        ProvinciaD provincia = null;
-        provincia = this.provinciaRepository.findByNombre(ciudad.getProvincia());
-        if(provincia == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Provincia no encontrada"
-            );
-        }
-
-
-        CiudadD ciudadNueva = null;
-        ciudadNueva = this.ciudadRepository.findByNombreAndProvincia_Id(ciudad.getNombre(), provincia.getId());
-        if(ciudad == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Ciudad no encontrada"
-            );
-        }
-
-
-        LocalidadD localidad = null;
-        localidad = this.localidadRepository.findByNombreAndCiudad_Id(lugar.getLocalidad().getNombre(), ciudadNueva.getId());
-        if(localidad == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Localidad no encontrada"
-            );
-        }
-
         LugarD lugarNuevo = new LugarD();
         lugarNuevo.setLatitud(lugar.getLatitud());
         lugarNuevo.setLongitud(lugar.getLongitud());
-        lugarNuevo.setLocalidad(localidad);
+        lugarNuevo.setLocalidad(lugar.getLocalidad());
+        lugarNuevo.setCiudad(lugar.getCiudad());
+        lugarNuevo.setProvincia(lugar.getProvincia());
         this.lugarRepository.save(lugarNuevo);
 
         return lugarNuevo;

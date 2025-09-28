@@ -5,8 +5,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import Z_deprecados.dto.MultimediaDTO;
-import Z_deprecados.dto.input.CiudadInputDTO;
 import _exceptions.validators.FormatoFecha;
 
 import java.util.List;

@@ -10,7 +10,7 @@ public class EstaticaHechoOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private String lugar;
+    private ELugarDTO lugar;
     private String fechaAcontecimiento;
     private String fechaCarga;
 
@@ -20,7 +20,7 @@ public class EstaticaHechoOutputDTO {
         output.setTitulo(hecho.getTitulo());
         output.setDescripcion(hecho.getDescripcion());
         output.setCategoria(hecho.getCategoria().getNombre());
-        output.setLugar(hecho.getLugar().toString());
+        output.setLugar(ELugarDTO.from(hecho.getLugar()));
         output.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
         output.setFechaCarga(hecho.getFechaCarga().toString());
         return output;
