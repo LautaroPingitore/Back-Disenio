@@ -73,7 +73,7 @@ public class HechoDinamica {
         this.multimedia = builder.multimedia;
         this.usuarioAnonimo = builder.fueAnonimo;
 
-        this.sePuedeModificar = this.usuario != null && !this.usuarioAnonimo;
+        this.sePuedeModificar = this.usuario != null;
     }
 
     static public class Builder {

@@ -2,13 +2,14 @@ package dinamica.models.dto.input;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
 public class DLugarInputDTO {
-    @NotBlank
+    @NotNull
     private Long latitud;
-    @NotBlank
+    @NotNull
     private Long longitud;
 
     @NotBlank(message = "La localidad no puede estar vacio")

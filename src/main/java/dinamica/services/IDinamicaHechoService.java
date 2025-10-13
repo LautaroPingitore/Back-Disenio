@@ -12,10 +12,10 @@ import java.util.List;
 
 public interface IDinamicaHechoService extends Publicador {
     DinamicaHechoOutputDTO create(DinamicaHechoInputDTO hechoInputDTO);
-    public Mono<SolicitudCambioOutputDTO> update(Long idHecho, SolicitudCambioInputDTO solicitudCambioInputDTO, Long idUsuario);
-    public Mono<Void> verificacionDiariaHechos();
-    public Mono<DinamicaHechoOutputDTO> manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptado);
+    SolicitudCambioOutputDTO update(Long idHecho, SolicitudCambioInputDTO solicitudCambioInputDTO, Long idUsuario);
+    DinamicaHechoOutputDTO manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptado);
+    Mono<Void> verificacionDiariaHechos();
 
     // Para tests
-    public Mono<String> importarVariosHechos(List<DinamicaHechoInputDTO> hechosInputDTOS);
+    String importarVariosHechos(List<DinamicaHechoInputDTO> hechosInputDTOS);
 }

@@ -1,10 +1,15 @@
 package dinamica.services.impl;
 
+import _exceptions.BadRequestException;
+import _exceptions.ConflictException;
+import _exceptions.NotFoundException;
+import _exceptions.UnauthorizedException;
 import dinamica.models.dto.input.LogUsuarioInputDTO;
 import dinamica.models.dto.input.SignUsuarioInputDTO;
 import dinamica.models.dto.output.UsuarioOutputDTO;
 import dinamica.models.entities.Rol;
 import dinamica.models.entities.validators.IValidadorContrasenia;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import utils.JwtUtil;
 import utils.ParseFecha;
 import dinamica.models.entities.Usuario;
@@ -18,43 +23,38 @@ import dinamica.services.IDinamicaUsuarioService;
 
 @Service
 public class DinamicaUsuarioService implements IDinamicaUsuarioService {
-    IUsuarioRepository usuarioRepository;
-    IValidadorContrasenia validador;
+    private IUsuarioRepository usuarioRepository;
+    private IValidadorContrasenia validador;
+    private PasswordEncoder encoder;
 
-    public DinamicaUsuarioService(IUsuarioRepository usuarioRepository, IValidadorContrasenia validador) {
+    public DinamicaUsuarioService(IUsuarioRepository usuarioRepository, IValidadorContrasenia validador, PasswordEncoder encoder) {
         this.usuarioRepository = usuarioRepository;
         this.validador = validador;
+        this.encoder = encoder;
     }
 
     @Override
-    public Mono<UsuarioOutputDTO> signIn(SignUsuarioInputDTO signUsuarioInputDTO) {
+    public UsuarioOutputDTO signIn(SignUsuarioInputDTO signUsuarioInputDTO) {
         Usuario usuarioExistete = this.usuarioRepository.findByEmail(signUsuarioInputDTO.getEmail());
         if(usuarioExistete != null) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Ya existe un usuario con el email: " + signUsuarioInputDTO.getEmail()
-            );
+            throw new ConflictException("Usuario con email: " + signUsuarioInputDTO.getEmail() + " ya existe");
         }
 
         Usuario usuarioExistete2 = this.usuarioRepository.findByNombreUsuario((signUsuarioInputDTO.getNombreUsuario()));
         if(usuarioExistete2 != null) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Ya existe un usuario con el nombre de usuario: " + signUsuarioInputDTO.getNombreUsuario()
-            );
+            throw new ConflictException("Usuario con nombre de usuario: " + signUsuarioInputDTO.getNombreUsuario() + " ya existe");
         }
 
-         if(!this.validador.validarContrasenia(signUsuarioInputDTO.getContrasenia())) {
-          throw new ResponseStatusException(
-                  HttpStatus.BAD_REQUEST,
-                  "La contrasenia debe tener...."
-           );
-         }
+        if(!this.validador.validarContrasenia(signUsuarioInputDTO.getContrasenia())) {
+            throw new BadRequestException(this.validador.requisitosContrasenia());
+        }
+
+        String contraseniaCodificada = this.encoder.encode(signUsuarioInputDTO.getContrasenia());
 
         var nuevoUsuario = new Usuario.Builder(
                 signUsuarioInputDTO.getNombreUsuario(),
                 signUsuarioInputDTO.getEmail(),
-                signUsuarioInputDTO.getContrasenia()
+                contraseniaCodificada
         )
                 .fechaNacimiento(ParseFecha.parseFecha(signUsuarioInputDTO.getFechaNacimiento()))
                 .build();
@@ -63,54 +63,52 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
         String accessToken = this.generarAccessToken(nuevoUsuario.getNombreUsuario());
         String refreshToken = this.generarRefreshToken(nuevoUsuario.getNombreUsuario());
 
-        return Mono.just(UsuarioOutputDTO.from(nuevoUsuario, accessToken, refreshToken));
+        var output = UsuarioOutputDTO.from(nuevoUsuario);
+        output.setToken(accessToken);
+        output.setRefreshToken(refreshToken);
+        return output;
     }
 
     @Override
-    public Mono<UsuarioOutputDTO> logIn(LogUsuarioInputDTO input) {
+    public UsuarioOutputDTO logIn(LogUsuarioInputDTO input) {
         Usuario usuarioExistete = this.usuarioRepository.findByNombreUsuario(input.getNombreUsuario());
-        if(usuarioExistete == null || !usuarioExistete.getContrasenia().equals(input.getContrasenia())) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Usuario o contrasenia incorrectos"
-            );
+        if(usuarioExistete == null) {
+            throw new UnauthorizedException("Credenciales invalidas");
         }
+
+        if(!this.encoder.matches(input.getContrasenia(), usuarioExistete.getContrasenia())) {
+            throw new UnauthorizedException("Credenciales invalidas");
+        }
+
         String accessToken = this.generarAccessToken(input.getNombreUsuario());
         String refreshToken = this.generarRefreshToken(input.getNombreUsuario());
 
-        return Mono.just(UsuarioOutputDTO.from(usuarioExistete, accessToken, refreshToken));
+        var output = UsuarioOutputDTO.from(usuarioExistete);
+        output.setToken(accessToken);
+        output.setRefreshToken(refreshToken);
+        return output;
     }
 
     @Override
-    public Mono<Boolean> darAdmin(Long idAdmin, Long idUsuario) {
+    public void darAdmin(Long idAdmin, Long idUsuario) {
         Usuario admin = this.usuarioRepository.findById(idAdmin).orElse(null);
         if(admin == null || !admin.getRol().equals(Rol.ADMINISTRADOR)) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Solo un admin puede dar rol de admin"
-            );
+            throw new UnauthorizedException("No tienes permisos para realizar esta accion");
         }
 
         Usuario usuario = this.usuarioRepository.findById(idUsuario).orElse(null);
         if(usuario == null || usuario.getRol().equals(Rol.ADMINISTRADOR)) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "No existe el usuario con id: " + idUsuario
-            );
+            throw new NotFoundException("No se encontro el usuario o ya es administrador");
         }
 
         usuario.setRol(Rol.ADMINISTRADOR);
         this.usuarioRepository.save(usuario);
-
-        return Mono.just(true);
     }
 
-    @Override
     public String generarAccessToken(String nombreUsuario) {
         return JwtUtil.generarAccessToken(nombreUsuario);
     }
 
-    @Override
     public String generarRefreshToken(String nombreUsuario) {
         return JwtUtil.generarRefreshToken(nombreUsuario);
     }

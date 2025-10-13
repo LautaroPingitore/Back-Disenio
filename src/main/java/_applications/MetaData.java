@@ -15,6 +15,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @ComponentScan(basePackages = {
         "_applications",
         "_exceptions",
+        "_configs",
+        "_filters",
         "agregacion",
         "dinamica",
         "estadisticas",

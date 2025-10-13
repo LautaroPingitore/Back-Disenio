@@ -23,17 +23,21 @@ public class AdminTokenFilter extends OncePerRequestFilter {
 
         String path = request.getRequestURI();
 
-        // Filtramos solo si la ruta contiene /priv
-        if (path.contains("/priv")) {
-            String token = request.getHeader("X-ADMIN-TOKEN");
+        String token = request.getHeader("X-ADMIN-TOKEN");
 
-            if (token == null || !token.equals(adminToken)) {
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.getWriter().write("Token invalido o faltante");
-                return;
-            }
+        if (token == null || !token.equals(adminToken)) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.getWriter().write("Token invalido o faltante");
+            return;
         }
 
+
         filterChain.doFilter(request, response);
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return !path.contains("/priv");
     }
 }

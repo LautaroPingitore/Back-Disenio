@@ -16,7 +16,7 @@ public class DinamicaHechoOutputDTO {
     private DLugarOutputDTO lugar;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
-    private UsuarioOutputDTO usuario;
+    private String nombreUsuario;
     private List<DMultimediaDTO> multimedia;
     private Boolean nuevo;
 
@@ -30,9 +30,9 @@ public class DinamicaHechoOutputDTO {
         output.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
         output.setFechaCarga(hecho.getFechaCarga());
         if(hecho.getUsuario() != null && !hecho.getUsuarioAnonimo()) {
-            output.setUsuario(UsuarioOutputDTO.from(hecho.getUsuario()));
+            output.setNombreUsuario(hecho.getUsuario().getNombreUsuario());
         } else {
-            output.setUsuario(null);
+            output.setNombreUsuario(null);
         }
         output.setMultimedia(hecho.getMultimedia().stream().map(DMultimediaDTO::from).toList());
         return output;

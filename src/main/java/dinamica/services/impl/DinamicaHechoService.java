@@ -1,6 +1,9 @@
 package dinamica.services.impl;
 
+import _exceptions.BadRequestException;
 import _exceptions.ConflictException;
+import _exceptions.NotFoundException;
+import _exceptions.UnauthorizedException;
 import dinamica.models.dto.input.DLugarInputDTO;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.input.SolicitudCambioInputDTO;
@@ -56,7 +59,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     public DinamicaHechoOutputDTO create(DinamicaHechoInputDTO hechoInputDTO) {
         HechoDinamica hechoExistente = this.hechosRepository.findByTitulo(hechoInputDTO.getTitulo());
         if(hechoExistente != null) {
-            throw new ConflictException("hecho", "titulo", hechoInputDTO.getTitulo());
+            throw new ConflictException("Ya existe un hecho con el titulo: " + hechoInputDTO.getTitulo());
         }
 
         CategoriaD categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria().toLowerCase());
@@ -78,8 +81,10 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         if(hechoInputDTO.getIdUsuario() != null) {
             usuario = this.usuarioRepository.findById(hechoInputDTO.getIdUsuario()).orElse(null);
             if(usuario == null) {
-                throw new ConflictException("usuario", "id", hechoInputDTO.getIdUsuario().toString());
+                throw new NotFoundException("Usuario no encontrado");
             };
+        } else {
+            hechoInputDTO.setPublicadoAnonimo(true);
         }
 
         var hechoNuevo = new HechoDinamica.Builder(
@@ -101,21 +106,15 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     @Override
-    public Mono<SolicitudCambioOutputDTO> update(Long idHecho, SolicitudCambioInputDTO solicitudInput, Long idUsuario) {
+    public SolicitudCambioOutputDTO update(Long idHecho, SolicitudCambioInputDTO solicitudInput, Long idUsuario) {
         Usuario usuario = this.usuarioRepository.findById(idUsuario).orElse(null);
         if(usuario == null || usuario.getRol() != Rol.CONTRIBUYENTE) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Usuario no encontrado"
-            );
+            throw new NotFoundException("Usuario no encontrado");
         }
         
         HechoDinamica hecho = this.hechosRepository.findById(idHecho).orElse(null);
         if(hecho == null || hecho.getUsuarioAnonimo() || hecho.getUsuario().getId() != idUsuario) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Hecho no encontrado"
-            );
+            throw new NotFoundException("Hecho no encontrado");
         }
 
         CategoriaD categoria = null;
@@ -133,7 +132,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             lugarNuevo = this.manejarLugar(solicitudInput.getLugar());
         }
 
-        List<MultimediaD> multimedias = null;
+        List<MultimediaD> multimedias = List.of();
         if(solicitudInput.getArchivosMultimedia() != null && !solicitudInput.getArchivosMultimedia().isEmpty()) {
             solicitudInput.getArchivosMultimedia().forEach(m -> {
                 MultimediaD multimedia = new MultimediaD(m.getDescripcion(), m.getUrl());
@@ -154,40 +153,28 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
         this.solicitudCambioRepository.save(solicitud);
 
-        return Mono.just(SolicitudCambioOutputDTO.from((solicitud)));
+        return SolicitudCambioOutputDTO.from((solicitud));
     }
 
     @Override
-    public Mono<DinamicaHechoOutputDTO> manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptado) {
+    public DinamicaHechoOutputDTO manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptado) {
         var admin = this.usuarioRepository.findById(idAdmin).orElse(null);
         if(admin == null || !admin.getRol().equals(Rol.ADMINISTRADOR)) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Administrador no existente"
-            );
+            throw new UnauthorizedException("Usuario no autorizado");
         }
 
         var solicitud = this.solicitudCambioRepository.findById(idSolicitud).orElse(null);
         if(solicitud == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Solicitud no existente"
-            );
+            throw new NotFoundException("Solicitud no encontrada");
         }
         if(solicitud.getResuelta()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Solicitud ya resuelta"
-            );
+            throw new BadRequestException("Solicitud resuelta");
         }
 
         var hechoAModificar = this.hechosRepository.findById(solicitud.getHecho().getId()).orElse(null);
         if(hechoAModificar == null) {
             this.solicitudCambioRepository.deleteAllByHecho_Id(solicitud.getHecho().getId());
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "El hecho se encuentra eliminado"
-            );
+            throw new NotFoundException("El hecho asociado a la solicitud no existe o fue eliminado");
         }
 
         var nuevoHecho = hechoAModificar.actualizarHecho(solicitud);
@@ -198,7 +185,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         solicitud.setResuelta(true);
         this.solicitudCambioRepository.save(solicitud);
 
-        return Mono.just(DinamicaHechoOutputDTO.from(nuevoHecho));
+        return DinamicaHechoOutputDTO.from(nuevoHecho);
     }
 
     @Override
@@ -220,12 +207,9 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
     // Para tests
     @Override
-    public Mono<String> importarVariosHechos(List<DinamicaHechoInputDTO> hechosInputDTOS) {
-        hechosInputDTOS.forEach(h -> {
-            this.create(h);
-        });
-
-        return Mono.just("Se importaron correctamente los hechos");
+    public String importarVariosHechos(List<DinamicaHechoInputDTO> hechosInputDTOS) {
+        hechosInputDTOS.forEach(this::create);
+        return "Se importaron correctamente los " + hechosInputDTOS.size() +  " hechos";
     }
 
     public LugarD manejarLugar(DLugarInputDTO lugar) {
