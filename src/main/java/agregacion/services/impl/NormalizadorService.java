@@ -113,8 +113,6 @@ public class NormalizadorService implements INormalizadorService {
     }
 
     private void cargarCacheCompleta() {
-        cache.clear();
-
         List<StringRaiz> todasRaices = this.normalizadorRepository.findAll();
         for (StringRaiz raiz : todasRaices) {
             agregarRaizAlCache(raiz);

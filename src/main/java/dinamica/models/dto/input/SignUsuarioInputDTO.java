@@ -7,10 +7,8 @@ import _exceptions.validators.FormatoFecha;
 
 @Data
 public class SignUsuarioInputDTO {
-    @NotBlank(message = "El nombre no puede estar vacio")
-    private String nombre;
-
-    private String apellido;
+    @NotBlank(message = "El nombre de usuario no puede estar vacio")
+    private String nombreUsuario;
 
     @Email(message = "El email debe tener un formato valido")
     @NotBlank(message = "El email no puede estar vacio")

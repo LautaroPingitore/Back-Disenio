@@ -1,7 +1,7 @@
 package agregacion.models.dto.output;
 
+import agregacion.models.dto.RangoFechaDTO;
 import lombok.Data;
-import Z_deprecados.dto.RangoFechasDTO;
 import agregacion.models.entities.Coleccion;
 import agregacion.models.entities.Criterios.CriterioDePertenencia;
 import agregacion.models.entities.Criterios.CriterioSegunCategoria;
@@ -13,7 +13,7 @@ import java.text.SimpleDateFormat;
 @Data
 public class CriterioPertenenciaOutputDTO {
     private String categoria;
-    private RangoFechasDTO fecha;
+    private RangoFechaDTO fecha;
     private String localidad;
     private String ciudad;
     private String provincia;
@@ -27,7 +27,7 @@ public class CriterioPertenenciaOutputDTO {
             }
             if(criterio instanceof CriterioSegunFecha) {
                 SimpleDateFormat formateador = new SimpleDateFormat("dd/MM/yyyy");
-                RangoFechasDTO rango = new RangoFechasDTO();
+                RangoFechaDTO rango = new RangoFechaDTO();
                 rango.setFechaInicio(formateador.format(((CriterioSegunFecha)criterio).getFechaInicio()));
                 rango.setFechaFin(formateador.format(((CriterioSegunFecha)criterio).getFechaFin()));
                 dto.setFecha(rango);

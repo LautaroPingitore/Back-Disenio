@@ -1,9 +1,8 @@
 package agregacion.controllers.publica;
 
-import Z_deprecados.dto.input.PageInputDTO;
 import agregacion.models.dto.input.FiltroInputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
-import org.springframework.context.annotation.Profile;
+import agregacion.models.dto.input.PageInputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import agregacion.services.IColeccionService;

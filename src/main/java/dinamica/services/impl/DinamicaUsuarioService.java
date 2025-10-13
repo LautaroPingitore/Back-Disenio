@@ -31,7 +31,15 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
         if(usuarioExistete != null) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Ya existe un usuario con el nombre: " + signUsuarioInputDTO.getNombre()
+                    "Ya existe un usuario con el email: " + signUsuarioInputDTO.getEmail()
+            );
+        }
+
+        Usuario usuarioExistete2 = this.usuarioRepository.findByNombreUsuario((signUsuarioInputDTO.getNombreUsuario()));
+        if(usuarioExistete2 != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ya existe un usuario con el nombre de usuario: " + signUsuarioInputDTO.getNombreUsuario()
             );
         }
 
@@ -43,11 +51,10 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
          }
 
         var nuevoUsuario = new Usuario.Builder(
-                signUsuarioInputDTO.getNombre(),
+                signUsuarioInputDTO.getNombreUsuario(),
                 signUsuarioInputDTO.getEmail(),
                 signUsuarioInputDTO.getContrasenia()
         )
-                .apellido(signUsuarioInputDTO.getApellido())
                 .fechaNacimiento(ParseFecha.parseFecha(signUsuarioInputDTO.getFechaNacimiento()))
                 .build();
 

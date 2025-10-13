@@ -5,6 +5,7 @@ import estatica.models.dto.output.ApiResponseWrapper;
 import estatica.models.dto.output.RespuestaApiDTO;
 import estatica.models.entities.*;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 import utils.ParseFecha;
@@ -15,6 +16,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+@Component
 public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
 
     private String apiUrl = "https://apis.datos.gob.ar/georef/api/v2.0";

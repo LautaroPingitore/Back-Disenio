@@ -1,10 +1,9 @@
 package agregacion.controllers.privada;
 
 
-import Z_deprecados.dto.input.PageInputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
+import agregacion.models.dto.input.PageInputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
 import agregacion.models.dto.output.SolicitudOutputDTO;
-import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.*;
 import agregacion.services.ISolicitudesEliminacionService;
 

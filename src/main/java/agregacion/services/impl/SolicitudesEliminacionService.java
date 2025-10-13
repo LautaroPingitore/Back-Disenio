@@ -1,8 +1,8 @@
 package agregacion.services.impl;
 
-import Z_deprecados.dto.input.PageInputDTO;
+import agregacion.models.dto.input.PageInputDTO;
 import agregacion.models.dto.input.SolicitudInputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
 import agregacion.models.dto.output.SolicitudOutputDTO;
 import agregacion.models.entities.EstadoSolicitud;
 import agregacion.models.entities.HechoAgregacion;
@@ -175,7 +175,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
                     }
                 });
 
-                var solicitudesHecho = this.solicitudesRepositorio.findAllByIdHecho(solicitud.getHecho().getId());
+                var solicitudesHecho = this.solicitudesRepositorio.findAllByHechoId(solicitud.getHecho().getId());
                 solicitudesHecho.forEach(s -> {
                     if(s.getEstado().equals(EstadoSolicitud.PENDIENTE)) {
                         s.setEstado(EstadoSolicitud.TERMINADA);

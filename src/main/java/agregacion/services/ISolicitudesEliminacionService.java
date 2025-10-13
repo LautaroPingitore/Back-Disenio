@@ -1,9 +1,8 @@
 package agregacion.services;
 
-import Z_deprecados.dto.input.PageInputDTO;
-
+import agregacion.models.dto.input.PageInputDTO;
 import agregacion.models.dto.input.SolicitudInputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
 import agregacion.models.dto.output.SolicitudOutputDTO;
 
 public interface ISolicitudesEliminacionService {
