@@ -1,11 +1,10 @@
-package _exceptions;
+package _filters;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -24,7 +23,7 @@ public class AdminTokenFilter extends OncePerRequestFilter {
 
         String path = request.getRequestURI();
 
-        // Filtramos solo si la ruta contiene con /admin
+        // Filtramos solo si la ruta contiene /priv
         if (path.contains("/priv")) {
             String token = request.getHeader("X-ADMIN-TOKEN");
 

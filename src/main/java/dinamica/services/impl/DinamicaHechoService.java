@@ -1,5 +1,6 @@
 package dinamica.services.impl;
 
+import _exceptions.ConflictException;
 import dinamica.models.dto.input.DLugarInputDTO;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.input.SolicitudCambioInputDTO;
@@ -52,13 +53,10 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     @Override
-    public Mono<DinamicaHechoOutputDTO> create(DinamicaHechoInputDTO hechoInputDTO, Long idUsuario) {
+    public DinamicaHechoOutputDTO create(DinamicaHechoInputDTO hechoInputDTO) {
         HechoDinamica hechoExistente = this.hechosRepository.findByTitulo(hechoInputDTO.getTitulo());
         if(hechoExistente != null) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Ya existe un hecho con el título: " + hechoInputDTO.getTitulo()
-            );
+            throw new ConflictException("hecho", "titulo", hechoInputDTO.getTitulo());
         }
 
         CategoriaD categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria().toLowerCase());
@@ -76,13 +74,13 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             multimedias.add(multimedia);
         });
 
-        Usuario usuario = this.usuarioRepository.findById(idUsuario).orElse(null);
-        if(usuario == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Usuario inexistente con el id: " + idUsuario
-            );
-        };
+        Usuario usuario = null;
+        if(hechoInputDTO.getIdUsuario() != null) {
+            usuario = this.usuarioRepository.findById(hechoInputDTO.getIdUsuario()).orElse(null);
+            if(usuario == null) {
+                throw new ConflictException("usuario", "id", hechoInputDTO.getIdUsuario().toString());
+            };
+        }
 
         var hechoNuevo = new HechoDinamica.Builder(
                 hechoInputDTO.getTitulo(),
@@ -99,7 +97,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         this.hechosRepository.save(hechoNuevo);
         this.notificar(hechoNuevo, true);
 
-        return Mono.just(DinamicaHechoOutputDTO.from((hechoNuevo)));
+        return DinamicaHechoOutputDTO.from((hechoNuevo));
     }
 
     @Override
@@ -224,7 +222,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     @Override
     public Mono<String> importarVariosHechos(List<DinamicaHechoInputDTO> hechosInputDTOS) {
         hechosInputDTOS.forEach(h -> {
-            this.create(h, null);
+            this.create(h);
         });
 
         return Mono.just("Se importaron correctamente los hechos");

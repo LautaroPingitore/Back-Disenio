@@ -28,6 +28,7 @@ public class DinamicaHechoInputDTO {
     @FormatoFecha
     private String fecha;
 
+    private Long idUsuario;
     private Boolean publicadoAnonimo = true;
 
     @Valid

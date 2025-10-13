@@ -9,4 +9,6 @@ public interface IDinamicaUsuarioService {
     public Mono<UsuarioOutputDTO> signIn(SignUsuarioInputDTO signUsuarioInputDTO);
     public Mono<UsuarioOutputDTO> logIn(LogUsuarioInputDTO logUsuarioInputDTO);
     public Mono<Boolean> darAdmin(Long idAdmin, Long idUsuario);
+    String generarAccessToken(String nombreUsuario);
+    String generarRefreshToken(String nombreUsuario);
 }

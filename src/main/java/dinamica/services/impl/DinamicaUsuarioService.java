@@ -5,6 +5,7 @@ import dinamica.models.dto.input.SignUsuarioInputDTO;
 import dinamica.models.dto.output.UsuarioOutputDTO;
 import dinamica.models.entities.Rol;
 import dinamica.models.entities.validators.IValidadorContrasenia;
+import utils.JwtUtil;
 import utils.ParseFecha;
 import dinamica.models.entities.Usuario;
 import dinamica.models.repositories.IUsuarioRepository;
@@ -59,21 +60,25 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
                 .build();
 
         nuevoUsuario = this.usuarioRepository.save(nuevoUsuario);
+        String accessToken = this.generarAccessToken(nuevoUsuario.getNombreUsuario());
+        String refreshToken = this.generarRefreshToken(nuevoUsuario.getNombreUsuario());
 
-        return Mono.just(UsuarioOutputDTO.from(nuevoUsuario));
+        return Mono.just(UsuarioOutputDTO.from(nuevoUsuario, accessToken, refreshToken));
     }
 
     @Override
     public Mono<UsuarioOutputDTO> logIn(LogUsuarioInputDTO input) {
-        Usuario usuarioExistete = this.usuarioRepository.findByEmail(input.getEmail());
+        Usuario usuarioExistete = this.usuarioRepository.findByNombreUsuario(input.getNombreUsuario());
         if(usuarioExistete == null || !usuarioExistete.getContrasenia().equals(input.getContrasenia())) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
-                    "Email o contrasenia incorrectos"
+                    "Usuario o contrasenia incorrectos"
             );
         }
+        String accessToken = this.generarAccessToken(input.getNombreUsuario());
+        String refreshToken = this.generarRefreshToken(input.getNombreUsuario());
 
-        return Mono.just(UsuarioOutputDTO.from(usuarioExistete));
+        return Mono.just(UsuarioOutputDTO.from(usuarioExistete, accessToken, refreshToken));
     }
 
     @Override
@@ -98,5 +103,15 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
         this.usuarioRepository.save(usuario);
 
         return Mono.just(true);
+    }
+
+    @Override
+    public String generarAccessToken(String nombreUsuario) {
+        return JwtUtil.generarAccessToken(nombreUsuario);
+    }
+
+    @Override
+    public String generarRefreshToken(String nombreUsuario) {
+        return JwtUtil.generarRefreshToken(nombreUsuario);
     }
 }

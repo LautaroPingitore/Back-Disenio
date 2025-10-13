@@ -13,8 +13,10 @@ public class UsuarioOutputDTO {
     private String email;
     private Date fechaNacimiento;
     private Boolean admin;
+    private String token;
+    private String refreshToken;
 
-    static public UsuarioOutputDTO from(Usuario usuario) {
+    static public UsuarioOutputDTO from(Usuario usuario, String token, String refreshToken) {
         UsuarioOutputDTO usuarioOutputDTO = new UsuarioOutputDTO();
         usuarioOutputDTO.setId(usuario.getId());
         usuarioOutputDTO.setNombreUsuario(usuario.getNombreUsuario());
@@ -23,7 +25,8 @@ public class UsuarioOutputDTO {
         if(usuario.getRol().equals(Rol.ADMINISTRADOR)) {
             usuarioOutputDTO.setAdmin(true);
         }
-
+        usuarioOutputDTO.setToken(token);
+        usuarioOutputDTO.setRefreshToken(refreshToken);
         return usuarioOutputDTO;
     }
 
