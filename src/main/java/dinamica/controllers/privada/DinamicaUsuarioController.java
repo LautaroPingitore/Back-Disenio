@@ -2,6 +2,7 @@ package dinamica.controllers.privada;
 
 import _exceptions.NotFoundException;
 import _exceptions.UnauthorizedException;
+import dinamica.models.dto.input.DarAdminDTO;
 import dinamica.models.entities.Usuario;
 import dinamica.services.IDinamicaUsuarioService;
 import jakarta.validation.Valid;
@@ -26,17 +27,10 @@ public class DinamicaUsuarioController {
     }
 
     @PutMapping
-    public ResponseEntity<?> darAdmin(@RequestBody Map<Long, Object> body) {
-        Long idAdmin = (Long) body.get("idAdmin");
-        Long idUsuario = (Long) body.get("idUsuario");
-
-        if(idAdmin == null || idUsuario == null) {
-            return ResponseEntity.status(400).body("Faltan datos obligatorios");
-        }
-
+    public ResponseEntity<String> darAdmin(@RequestBody DarAdminDTO dto) {
         try {
-            this.usuarioService.darAdmin(idAdmin, idUsuario);
-            return ResponseEntity.status(200).build();
+            this.usuarioService.darAdmin(dto.getIdAdmin(), dto.getIdUsuario());
+            return ResponseEntity.status(200).body("El usuario con id " + dto.getIdUsuario() + " ha sido promovido a admin por el usuario con id " + dto.getIdAdmin());
         } catch (UnauthorizedException u) {
             return ResponseEntity.status(401).body(u.getMessage());
         } catch (NotFoundException n) {

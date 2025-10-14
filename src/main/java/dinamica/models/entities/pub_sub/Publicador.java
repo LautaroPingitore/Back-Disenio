@@ -6,6 +6,6 @@ import reactor.core.publisher.Mono;
 
 public interface Publicador {
     void notificar(HechoDinamica h, boolean nuevo);
-    Mono<Boolean> suscribir(SubscriptorInputDTO input);
-    Mono<Boolean> desuscribir(String url);
+    void suscribir(SubscriptorInputDTO input);
+    void desuscribir(String url);
 }

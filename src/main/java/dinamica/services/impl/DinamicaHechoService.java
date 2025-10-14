@@ -244,22 +244,25 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     @Override
-    public Mono<Boolean> suscribir(SubscriptorInputDTO input) {
+    public void suscribir(SubscriptorInputDTO input) {
+        Subscriptor existente = this.subscriptorRepository.findByUrl(input.getUrl());
+        if(existente != null) {
+            throw new ConflictException("Ya existe un subscriptor con la url: " + input.getUrl());
+        }
+
         Subscriptor subscriptor = new Subscriptor();
         subscriptor.setUrl(input.getUrl());
         subscriptor.setHeader(input.getHeader());
         subscriptor.setToken(input.getToken());
         this.subscriptorRepository.save(subscriptor);
-        return Mono.just(true);
     }
 
     @Override
-    public Mono<Boolean>  desuscribir(String url) {
+    public void  desuscribir(String url) {
         Subscriptor subscriptor = this.subscriptorRepository.findByUrl(url);
-        if(subscriptor != null) {
-            this.subscriptorRepository.deleteById(subscriptor.getId());
-            return Mono.just(true);
+        if(subscriptor == null) {
+            throw new NotFoundException("No existe un subscriptor con la url: " + url);
         }
-        return Mono.just(false);
+        this.subscriptorRepository.deleteById(subscriptor.getId());
     }
 }
