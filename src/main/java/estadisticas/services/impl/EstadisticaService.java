@@ -1,18 +1,25 @@
 package estadisticas.services.impl;
 
+import _exceptions.InternalException;
 import estadisticas.models.dto.api.hechos.HechoAgregacionResponse;
 import estadisticas.models.dto.api.spam.SpamResponse;
+import estadisticas.models.dto.output.CategoriaConMasHechosDTO;
+import estadisticas.models.dto.output.ProvinciaConMasHechosConCategoriaDTO;
+import estadisticas.models.dto.output.ProvinciaConMasHechosDeColeccionDTO;
+import estadisticas.models.dto.output.SpamDTO;
 import estadisticas.models.entities.*;
 import estadisticas.models.repositories.*;
+import estadisticas.services.IDatosService;
 import estadisticas.services.IEstadisticaService;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.sql.Date;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
-public class EstadisticaService implements IEstadisticaService {
+public class EstadisticaService implements IEstadisticaService, IDatosService {
     private ICantSpamRepository cantSpamRepository;
     private ICategoriaConMasHechosRepository categoriaConMasHechosRepository;
     private IHoraHechosSegunCategoriaRepository horaHechosSegunCategoriaRepository;
@@ -209,5 +216,43 @@ public class EstadisticaService implements IEstadisticaService {
 
         this.cantSpamRepository.save(entity);
         return true;
+    }
+
+    @Override
+    public CategoriaConMasHechosDTO getCategoriaConMasHechos() {
+        var categoria = this.categoriaConMasHechosRepository.findTopByOrderByFechaDesc();
+        if(categoria == null) {
+            throw new InternalException("No se encontraron estadisticas de categoria con mas hechos");
+        }
+        return CategoriaConMasHechosDTO.from(categoria);
+    }
+
+    @Override
+    public List<ProvinciaConMasHechosConCategoriaDTO> getProvinciaMasHechosDeCategoria() {
+        Date ultimaFecha = this.provinciaConMasHechosConCategoria.ultimaFecha();
+        var list = this.provinciaConMasHechosConCategoria.findAllByFechaCalculo(ultimaFecha);
+        if(list == null || list.isEmpty()) {
+            throw new InternalException("No se encontraron estadisticas de provincia con mas hechos con categoria");
+        }
+        return list.stream().map(ProvinciaConMasHechosConCategoriaDTO::from).toList();
+    }
+
+    @Override
+    public List<ProvinciaConMasHechosDeColeccionDTO> getProvinciaMasHechosDeColeccion() {
+        Date ultimaFecha = this.provinciaConMasHechosEnColeccion.ultimaFecha();
+        var list = this.provinciaConMasHechosEnColeccion.findByFechaCalculo(ultimaFecha);
+        if(list == null || list.isEmpty()) {
+            throw new InternalException("No se encontraron estadisticas de provincia con mas hechos en coleccion");
+        }
+        return list.stream().map(ProvinciaConMasHechosDeColeccionDTO::from).toList();
+    }
+
+    @Override
+    public SpamDTO getSpam() {
+        var spam = this.cantSpamRepository.findTopByOrderByFechaCalculoDesc();
+        if(spam == null) {
+            throw new InternalException("No se encontraron estadisticas de spam");
+        }
+        return SpamDTO.from(spam);
     }
 }

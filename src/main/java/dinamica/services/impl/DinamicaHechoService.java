@@ -83,6 +83,8 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             if(usuario == null) {
                 throw new NotFoundException("Usuario no encontrado");
             };
+            usuario.creoHecho();
+            this.usuarioRepository.save(usuario);
         } else {
             hechoInputDTO.setPublicadoAnonimo(true);
         }
@@ -213,15 +215,17 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     public LugarD manejarLugar(DLugarInputDTO lugar) {
-        LugarD lugarNuevo = new LugarD();
-        lugarNuevo.setLatitud(lugar.getLatitud());
-        lugarNuevo.setLongitud(lugar.getLongitud());
-        lugarNuevo.setLocalidad(lugar.getLocalidad());
-        lugarNuevo.setCiudad(lugar.getCiudad());
-        lugarNuevo.setProvincia(lugar.getProvincia());
-        this.lugarRepository.save(lugarNuevo);
-
-        return lugarNuevo;
+        LugarD lugarExistente = this.lugarRepository.findByLatitudAndLongitud(lugar.getLatitud(), lugar.getLongitud());
+        if(lugarExistente == null) {
+            lugarExistente = new LugarD();
+            lugarExistente.setLatitud(lugar.getLatitud());
+            lugarExistente.setLongitud(lugar.getLongitud());
+            lugarExistente.setLocalidad(lugar.getLocalidad());
+            lugarExistente.setCiudad(lugar.getCiudad());
+            lugarExistente.setProvincia(lugar.getProvincia());
+            lugarExistente = this.lugarRepository.save(lugarExistente);
+        }
+        return lugarExistente;
     }
 
     // Metodos del Patron Publicacion Subscripcion

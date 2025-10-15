@@ -55,6 +55,11 @@ public class EstadisticaScheduler {
         Boolean exito = this.estadisticaService.generarEstadisticasHechos(hechos)
                         && this.estadisticaService.generarEstadisticasSpam(spams);
 
+        if(exito) {
+            logger.info("Estadisticas generadas correctamente");
+        } else {
+            logger.error("Error al generar las estadisticas");
+        }
 
     }
 }
