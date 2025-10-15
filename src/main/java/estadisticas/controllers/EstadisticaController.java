@@ -5,11 +5,16 @@ import estadisticas.models.dto.api.hechos.HechoAgregacionResponse;
 import estadisticas.models.dto.api.spam.SpamResponse;
 import estadisticas.services.IDatosService;
 import estadisticas.services.IEstadisticaService;
+import estadisticas.services.IExportadorService;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 
@@ -18,12 +23,15 @@ import java.util.List;
 public class EstadisticaController {
     private IDatosService datosService;
     private IEstadisticaService estadisticaService;
+    private IExportadorService exportadorService;
     @Value ("${api.disilab.base-url}")
     private String api_agregacion;
 
-    public EstadisticaController(IEstadisticaService estadisticaService, IDatosService datosService) {
+    public EstadisticaController(IEstadisticaService estadisticaService, IDatosService datosService,
+                                 IExportadorService exportadorService) {
         this.estadisticaService = estadisticaService;
         this.datosService = datosService;
+        this.exportadorService = exportadorService;
     }
 
     @PostMapping("/{date}")
@@ -103,8 +111,33 @@ public class EstadisticaController {
     }
 
     // Se podria tener un id por tabla y que aca se reciba el id de dicha tabla o ninguna para exportar todo
-    @GetMapping("/exportarCsv")
-    public ResponseEntity<?> exportarTodo() {
-        return null;
+    @GetMapping("/exportarCsv/{tableName}")
+    public void exportarCsv(@PathVariable String tableName, HttpServletResponse response) {
+        try {
+            // 1. Preparamos el nombre del archivo que se descargará.
+            String filename = tableName + "_export.csv";
+
+            // 2. Establecemos las cabeceras HTTP para indicar que es un archivo CSV descargable.
+            response.setContentType("text/csv; charset=UTF-8");
+            response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"");
+
+            // 3. Llamamos al servicio para que genere el contenido del CSV y lo escriba
+            // directamente en el cuerpo de la respuesta HTTP.
+            exportadorService.exportTabla(tableName, response.getWriter());
+
+        } catch (IllegalArgumentException e) {
+            // Este error lo lanzamos en el 'default' del switch del servicio.
+            // Respondemos con un error 400 (Bad Request).
+            response.setStatus(HttpStatus.BAD_REQUEST.value());
+            try {
+                response.getWriter().write("Error: Recurso no valido para exportacion - " + e.getMessage());
+            } catch (IOException ioException) {
+                // Si falla la escritura del error, no hacemos nada más.
+            }
+        } catch (IOException e) {
+            // Este error ocurre si hay un problema al escribir la respuesta.
+            // Respondemos con un error 500 (Internal Server Error).
+            response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+        }
     }
 }
