@@ -3,6 +3,8 @@ package agregacion.services.impl;
 import agregacion.models.dto.input.hechosInput.HechoDinamicaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoEstaticaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoProxyInputDTO;
+import agregacion.models.dto.output.HechoAgregacionOutputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
 import agregacion.models.entities.*;
 import agregacion.models.entities.Consenso.Absoluta;
 import agregacion.models.entities.Consenso.ConsensoBasico;
@@ -12,11 +14,13 @@ import agregacion.models.repositories.IACategoriaRepository;
 import agregacion.models.repositories.IALugarRepository;
 import agregacion.models.repositories.IAgregacionHechoRepository;
 import agregacion.services.IHechoService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
@@ -34,6 +38,24 @@ public class HechoService implements IHechoService {
     private NormalizadorService normalizadorService;
     private IACategoriaRepository categoriaRepository;
     private IALugarRepository lugarRepository;
+
+    @Override
+    public PageOutputDTO getHechos(Pageable page) {
+        var hechos = this.hechoRepository.findAllByEstaDisponibleIsTrue(page);
+        var hechosDTO = hechos.stream()
+                .map(HechoAgregacionOutputDTO::toOutputDTO)
+                .toList();
+
+        var total = this.hechoRepository.countAllByEstaDisponibleIsTrue();
+        var totalPages = (int) Math.ceil((double) total / page.getPageSize());
+
+        return new PageOutputDTO(
+                totalPages,
+                total,
+                page.getPageNumber(),
+                new ArrayList<>(hechosDTO)
+        );
+    }
 
     @Override
     public void crearHechoDinamica(HechoDinamicaInputDTO hecho) {

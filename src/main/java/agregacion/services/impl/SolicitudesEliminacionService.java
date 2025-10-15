@@ -1,5 +1,7 @@
 package agregacion.services.impl;
 
+import _exceptions.BadRequestException;
+import _exceptions.NotFoundException;
 import agregacion.models.dto.input.PageInputDTO;
 import agregacion.models.dto.input.SolicitudInputDTO;
 import agregacion.models.dto.output.PageOutputDTO;
@@ -14,10 +16,14 @@ import agregacion.models.repositories.ISolicitudEliminacioRepository;
 import agregacion.models.repositories.IAgregacionHechoRepository;
 import agregacion.models.repositories.ISpamRepository;
 import org.apache.catalina.Store;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import agregacion.services.ISolicitudesEliminacionService;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Service
@@ -43,10 +49,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
     public SolicitudOutputDTO create(SolicitudInputDTO solicitudInputDTO) {
         HechoAgregacion hecho = this.hechosRepositorio.findById(solicitudInputDTO.getIdHecho()).orElse(null);
         if(hecho == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Hecho no existente"
-            );
+            throw new NotFoundException("Hecho no existente");
         }
 
         // tengo que consultarle a la base de datos los textos de spam y no spam para inicializar el detector
@@ -55,10 +58,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
         var detectorSpam = new DetectorSpamTFIDF(textosSpam, textosNoSpam);
         if(detectorSpam.esSpam(solicitudInputDTO.getJustificacion())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "La justificacion a sido detectada como spam"
-            );
+            throw new BadRequestException("Justificación considerada spam");
         }
 
         SolicitudEliminacion solicitud = new SolicitudEliminacion.Builder(
@@ -72,94 +72,58 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
     }
 
     @Override
-    public PageOutputDTO getAllSolicitudes(PageInputDTO paginacion) {
-//        List<SolicitudOutputDTO> solicitudes = this.solicitudesRepositorio
-//                .getAllByPage(paginacion)
-//                .stream()
-//                .map(SolicitudOutputDTO::toOutputDTOSolicitud)
-//                .toList();
-//
-//        return new PageOutputDTO(
-//                paginacion.getPage(),
-//                paginacion.getLimit(),
-//                this.solicitudesRepositorio.countAll(),
-//                new ArrayList<>(solicitudes)
-//        );
-        return null;
+    public PageOutputDTO getAllSolicitudes(Pageable paginacion, EstadoSolicitud estado) {
+        List<SolicitudOutputDTO> solicitudesDTO = List.of();
+        Long totalElementos = 0L;
+
+        if(estado != null) {
+            solicitudesDTO = this.solicitudesRepositorio.findAllByEstado(estado, paginacion)
+                    .stream()
+                    .map(SolicitudOutputDTO::toOutputDTOSolicitud)
+                    .toList();
+
+            totalElementos = this.solicitudesRepositorio.countAllByEstado(estado);
+        } else {
+            solicitudesDTO = this.solicitudesRepositorio.findAll(paginacion)
+                    .stream()
+                    .map(SolicitudOutputDTO::toOutputDTOSolicitud)
+                    .toList();
+
+            totalElementos = this.solicitudesRepositorio.count();
+        }
+        var totalPaginas = (int) Math.ceil((double) totalElementos / paginacion.getPageSize());
+
+        return new PageOutputDTO(
+                totalPaginas,
+                totalElementos,
+                paginacion.getPageNumber(),
+                new ArrayList<>(solicitudesDTO)
+        );
     }
 
     @Override
-    public PageOutputDTO getAllByHecho(PageInputDTO paginacion, Long idHecho) {
-//        List<SolicitudOutputDTO> solicitudes = this.solicitudesRepositorio
-//                .getByIdHecho(paginacion, idHecho)
-//                .stream()
-//                .map(SolicitudOutputDTO::toOutputDTOSolicitud)
-//                .toList();
-//
-//        return new PageOutputDTO(
-//                paginacion.getPage(),
-//                paginacion.getLimit(),
-//                solicitudes.size(),
-//                new ArrayList<>(solicitudes)
-//        );
-        return null;
-    }
+    public PageOutputDTO getAllByHecho(Pageable paginacion, Long idHecho) {
+        var sol = this.solicitudesRepositorio.findAllByHechoId(idHecho, paginacion);
+        var solDto = sol.stream().map(SolicitudOutputDTO::toOutputDTOSolicitud).toList();
+        var total = this.solicitudesRepositorio.countAllByHecho_Id(idHecho);
+        var totalPaginas = (int) Math.ceil((double) total / paginacion.getPageSize());
 
-//    @Override
-//    public SolicitudOutputDTO manejarSolicitud(Long idSolicitud, Boolean aceptada) {
-//        var solicitud = this.solicitudesRepositorio.findById(idSolicitud).orElse(null);
-//        if(solicitud == null) {
-//            throw new ResponseStatusException(
-//                    HttpStatus.BAD_REQUEST,
-//                    "Solicitud no existente"
-//            );
-//        }
-//        if(!solicitud.getEstado().equals(EstadoSolicitud.PENDIENTE)) {
-//            throw new ResponseStatusException(
-//                    HttpStatus.BAD_REQUEST,
-//                    "La solicitud ya a sido manejada"
-//            );
-//        }
-//
-//        solicitud.manejarSolicitud(aceptada);
-//        if(aceptada) {
-//            this.hechosRepositorio.save(solicitud.getHecho());
-//            var colecciones = solicitud.getHecho().getColeccionesEnLasQueEsta();
-//            colecciones.forEach( c -> {
-//                var coleccion = this.coleccionRepositorio.findById(c.getId());
-//                if(coleccion != null) {
-//                    coleccion.eliminarHecho(solicitud.getHecho().getId());
-//                    this.coleccionRepositorio.save(coleccion);
-//                }
-//            });
-//
-//            var solicitudesHecho = this.solicitudesRepositorio.findAllByIdHecho(solicitud.getHecho().getId());
-//            solicitudesHecho.forEach(s -> {
-//                if(s.getEstado().equals(EstadoSolicitud.PENDIENTE)) {
-//                    s.setEstado(EstadoSolicitud.TERMINADA);
-//                    this.solicitudesRepositorio.save(s);
-//                }
-//            });
-//        }
-//        this.solicitudesRepositorio.save(solicitud);
-//
-//        return SolicitudOutputDTO.toOutputDTOSolicitud(solicitud);
-//    }
+        return new PageOutputDTO(
+                totalPaginas,
+                total,
+                paginacion.getPageNumber(),
+                new ArrayList<>(solDto)
+        );
+    }
 
     @Override //estado A (Aceptada), R (Rechazada), S (Spam)
     public SolicitudOutputDTO manejarSolicitud(Long idSolicitud, char estado) {
         var solicitud = this.solicitudesRepositorio.findById(idSolicitud).orElse(null);
         if(solicitud == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Solicitud no existente"
-            );
+            throw new NotFoundException("Solicitud no existente");
         }
         if(!solicitud.getEstado().equals(EstadoSolicitud.PENDIENTE)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "La solicitud ya a sido manejada"
-            );
+            throw new BadRequestException("La solicitud ya ha sido gestionada");
         }
         TextoSpam textoSpam;
         switch (estado) {

@@ -3,11 +3,14 @@ package agregacion.services;
 import agregacion.models.dto.input.hechosInput.HechoDinamicaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoEstaticaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoProxyInputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
+import org.springframework.data.domain.Pageable;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
 
 public interface IHechoService {
+    PageOutputDTO getHechos(Pageable page);
     void crearHechoDinamica(HechoDinamicaInputDTO hecho);
     void crearHechosEstatica(List<HechoEstaticaInputDTO> hechos);
     void crearHechosProxy(List<HechoProxyInputDTO> hechos);

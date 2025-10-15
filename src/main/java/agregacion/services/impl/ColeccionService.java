@@ -1,5 +1,8 @@
 package agregacion.services.impl;
 
+import _exceptions.BadRequestException;
+import _exceptions.ConflictException;
+import _exceptions.NotFoundException;
 import agregacion.models.dto.input.*;
 import agregacion.models.dto.output.ColeccionOutputDTO;
 import agregacion.models.dto.output.HechoAgregacionOutputDTO;
@@ -13,6 +16,7 @@ import agregacion.models.repositories.*;
 import agregacion.services.IColeccionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -50,22 +54,17 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public Mono<ColeccionOutputDTO> create(ColeccionInputDTO coleccionInputDTO) {
+    public ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO) {
         var tituloExistente = this.coleccionRepository.findByTitulo(coleccionInputDTO.getTitulo());
         if(tituloExistente != null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Titulo existente"
-            );
+            throw new ConflictException("Titulo existente");
         }
 
         var fuentes = new ArrayList<CargaOrigen>();
         coleccionInputDTO.getFuentes().forEach(f -> {
             CargaOrigen fuente = StringToCargaOrigen.ParsearCargaOrigen(f.toUpperCase().replaceAll(" ", ""));
             if (fuente == null) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Fuente no valida (Valores validos: Dinamica, , Estatica, Proxy)"
-                );
+                throw new BadRequestException("Fuente no valida (Valores validos: Dinamica, Estatica, Proxy)");
             }
             fuentes.add(fuente);
         });
@@ -80,10 +79,7 @@ public class ColeccionService implements IColeccionService {
             var estartegia = coleccionInputDTO.getMetodoConsenso().toUpperCase().replaceAll(" ", "");
             ConsensoBasico metodo = this.estrategiasConsenso.get(estartegia);
             if(metodo == null) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Metodo de consenso no valido (Valores validos: Multiples Menciones, Mayoria Simple, Absoluta)"
-                );
+                throw new BadRequestException("Metodo de consenso no valido (Valores validos: Multiples Menciones, Mayoria Simple, Absoluta)");
             }
 
             coleccion.setMetodoConsenso(metodo);
@@ -97,29 +93,23 @@ public class ColeccionService implements IColeccionService {
 
         Coleccion coleccionFinal = this.coleccionRepository.save(guardada);
 
-        return Mono.just(ColeccionOutputDTO.toOutputDTO(coleccionFinal));
+        return ColeccionOutputDTO.toOutputDTO(coleccionFinal);
     }
 
     @Override
-    public Mono<ColeccionOutputDTO> getColeccionById(Long id) {
+    public ColeccionOutputDTO getColeccionById(Long id) {
         Coleccion coleccion = this.coleccionRepository.findById(id).orElse(null);
         if (coleccion == null || coleccion.getEliminado()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Coleccion no existente"
-            );
+            throw new NotFoundException("Coleccion no existente");
         }
-        return Mono.just(ColeccionOutputDTO.toOutputDTO(coleccion));
+        return ColeccionOutputDTO.toOutputDTO(coleccion);
     }
 
     @Override
-    public Mono<Void> deleteById(Long id) {
+    public void deleteById(Long id) {
         Coleccion coleccion = this.coleccionRepository.findById(id).orElse(null);
         if(coleccion == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Coleccion no existente"
-            );
+            throw new NotFoundException("Coleccion no existente");
         }
         this.coleccionRepository.deleteById(id);
 
@@ -127,44 +117,37 @@ public class ColeccionService implements IColeccionService {
             h.eliminarColeccion(coleccion.getId());
             this.hechosRepository.save(h);
         });
-
-        return Mono.empty();
     }
 
     @Override
-    public Mono<PageOutputDTO> getAllColecciones(PageInputDTO paginacion) {
-//        List<ColeccionOutputDTO> colecciones = this.coleccionRepository
-//                .getAllByPage(paginacion)
-//                .stream()
-//                .map(ColeccionOutputDTO::toOutputDTO)
-//                .toList();
-//
-//        return Mono.just(new PageOutputDTO(
-//                paginacion.getPage(),
-//                paginacion.getLimit(),
-//                this.coleccionRepository.countAll(),
-//                new ArrayList<>(colecciones)
-//        ));
-        return Mono.empty();
+    public PageOutputDTO getAllColecciones(Pageable paginacion) {
+        var colecciones = this.coleccionRepository.findAllByEliminadoIsFalse(paginacion);
+        var coleccionesDTO = colecciones.stream()
+                .map(ColeccionOutputDTO::toOutputDTO)
+                .toList();
+
+        var totalElem = this.coleccionRepository.countByEliminadoIsFalse();
+        var totalPag = (int) Math.ceil((double) totalElem / paginacion.getPageSize());
+
+        return new PageOutputDTO(
+                totalPag,
+                totalElem,
+                paginacion.getPageNumber(),
+                new ArrayList<>(coleccionesDTO)
+        );
     }
 
     @Override
-    public Mono<ColeccionOutputDTO> update(Long id, UpdateColeccionInputDTO coleccion) {
+    public ColeccionOutputDTO update(Long id, UpdateColeccionInputDTO coleccion) {
         var coleccionExistente = this.coleccionRepository.findById(id).orElse(null);
         if(coleccionExistente == null){
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Coleccion no existente"
-            );
+            throw new NotFoundException("Coleccion no existente");
         }
 
         if(coleccion.getTitulo() != null) {
             var tituloExistente = this.coleccionRepository.findByTitulo(coleccion.getTitulo());
             if(tituloExistente != null) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Titulo ya Existente"
-                );
+                throw new ConflictException("Titulo existente");
             }
             coleccionExistente.setTitulo(coleccion.getTitulo());
         }
@@ -205,10 +188,7 @@ public class ColeccionService implements IColeccionService {
             coleccion.getFuentes().forEach(f -> {
                 CargaOrigen fuente = StringToCargaOrigen.ParsearCargaOrigen(f.toUpperCase().replaceAll(" ", ""));
                 if (fuente == null) {
-                    throw new ResponseStatusException(
-                            HttpStatus.BAD_REQUEST,
-                            "Fuente no valida (Valores validos: Dinamica, Estatica, Proxy)"
-                    );
+                    throw new BadRequestException("Fuente no valida (Valores validos: Dinamica, Estatica, Proxy)");
                 }
                 fuentes.add(fuente);
             });
@@ -240,10 +220,7 @@ public class ColeccionService implements IColeccionService {
             var estartegia = coleccion.getMetodoConsenso().toUpperCase().replaceAll(" ", "");
             ConsensoBasico metodo = this.estrategiasConsenso.get(estartegia);
             if(metodo == null) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Metodo de consenso no valido (Valores validos: Multiples Menciones, Mayoria Simple, Absoluta)"
-                );
+                throw new BadRequestException("Metodo de consenso no valido (Valores validos: Multiples Menciones, Mayoria Simple, Absoluta)");
             }
 
             coleccionExistente.setMetodoConsenso(metodo);
@@ -251,7 +228,7 @@ public class ColeccionService implements IColeccionService {
 
         this.coleccionRepository.save(coleccionExistente);
 
-        return Mono.just(ColeccionOutputDTO.toOutputDTO(coleccionExistente));
+        return ColeccionOutputDTO.toOutputDTO(coleccionExistente);
     }
 
     @Override
