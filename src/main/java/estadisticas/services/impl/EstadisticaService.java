@@ -220,7 +220,7 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
 
     @Override
     public CategoriaConMasHechosDTO getCategoriaConMasHechos() {
-        var categoria = this.categoriaConMasHechosRepository.findTopByOrderByFechaDesc();
+        var categoria = this.categoriaConMasHechosRepository.findTopByOrderByFechaCalculoDesc();
         if(categoria == null) {
             throw new InternalException("No se encontraron estadisticas de categoria con mas hechos");
         }

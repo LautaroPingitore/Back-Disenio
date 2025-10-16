@@ -82,7 +82,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
                     .map(SolicitudOutputDTO::toOutputDTOSolicitud)
                     .toList();
 
-            totalElementos = this.solicitudesRepositorio.countAllByEstado(estado);
+            totalElementos = this.solicitudesRepositorio.countByEstado(estado);
         } else {
             solicitudesDTO = this.solicitudesRepositorio.findAll(paginacion)
                     .stream()
@@ -105,7 +105,7 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
     public PageOutputDTO getAllByHecho(Pageable paginacion, Long idHecho) {
         var sol = this.solicitudesRepositorio.findAllByHechoId(idHecho, paginacion);
         var solDto = sol.stream().map(SolicitudOutputDTO::toOutputDTOSolicitud).toList();
-        var total = this.solicitudesRepositorio.countAllByHecho_Id(idHecho);
+        var total = this.solicitudesRepositorio.countByHecho_Id(idHecho);
         var totalPaginas = (int) Math.ceil((double) total / paginacion.getPageSize());
 
         return new PageOutputDTO(

@@ -13,8 +13,8 @@ public interface ISolicitudEliminacioRepository extends JpaRepository<SolicitudE
     List<SolicitudEliminacion> findAllByHechoId(Long hechoId);
     List<SolicitudEliminacion> findAllByHechoId(Long hechoId, Pageable paginacion);
 
-    Long countAllByHecho_Id(Long hechoId);
+    Long countByHecho_Id(Long hechoId);
+
+    Long countByEstado(EstadoSolicitud estado);
     List<SolicitudEliminacion> findAllByEstado(EstadoSolicitud estado, Pageable paginacion);
-    Long countAllByEstado(EstadoSolicitud estado);
-    Long countAll();
 }

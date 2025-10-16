@@ -14,20 +14,18 @@ import java.util.List;
 
 @Service
 public class ExportadorCsv implements IExportadorService {
-    private JdbcTemplate jdbcTemplate;
     private ICantSpamRepository cantSpamRepository;
     private ICategoriaConMasHechosRepository categoriaConMasHechosRepository;
     private IHoraHechosSegunCategoriaRepository horaHechosSegunCategoriaRepository;
     private IProvinciaConMasHechosConCategoria provinciaConMasHechosConCategoria;
     private IProvinciaConMasHechosEnColeccion provinciaConMasHechosEnColeccion;
 
-    public ExportadorCsv(JdbcTemplate jdbcTemplate, ICantSpamRepository cantSpamRepository,
+    public ExportadorCsv(ICantSpamRepository cantSpamRepository,
                          ICategoriaConMasHechosRepository categoriaConMasHechosRepository,
                          IHoraHechosSegunCategoriaRepository horaHechosSegunCategoriaRepository,
                          IProvinciaConMasHechosConCategoria provinciaConMasHechosConCategoria,
                          IProvinciaConMasHechosEnColeccion provinciaConMasHechosEnColeccion
     ) {
-        this.jdbcTemplate = jdbcTemplate;
         this.cantSpamRepository = cantSpamRepository;
         this.categoriaConMasHechosRepository = categoriaConMasHechosRepository;
         this.horaHechosSegunCategoriaRepository = horaHechosSegunCategoriaRepository;
