@@ -1,14 +1,13 @@
 package agregacion.controllers.publica;
 
+import _exceptions.NotFoundException;
+import agregacion.models.dto.input.FiltroInputDTO;
 import agregacion.services.IHechoService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/agre/hechos")
@@ -24,13 +23,41 @@ public class PublicHechoController {
         return "Hecho Controller is up and running!";
     }
 
-    @GetMapping
+    @GetMapping()
     public ResponseEntity<?> getHechos(
             @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) String idColeccion,
+            @RequestParam(required = false) String categoria,
+            @RequestParam(required = false) String fechaInicio,
+            @RequestParam(required = false) String fechaFin,
+            @RequestParam(required = false) String localidad,
+            @RequestParam(required = false) String ciudad,
+            @RequestParam(required = false) String provincia,
+            @RequestParam(required = false) String cargaOrigen,
+            @RequestParam(required = false) String modoNavegacion
     ) {
-        Pageable paginacion = PageRequest.of(page - 1, size);
-        var hechos = this.hechoService.getHechos(paginacion);
-        return ResponseEntity.status(HttpStatus.OK).body(hechos);
+        if(page == null || page < 1) page = 1;
+        if(limit == null || limit < 1) limit = 10;
+
+        Pageable paginacion = PageRequest.of(page - 1, limit);
+        FiltroInputDTO filtro = new FiltroInputDTO(
+                idColeccion,
+                categoria,
+                fechaInicio,
+                fechaFin,
+                localidad,
+                ciudad,
+                provincia,
+                cargaOrigen,
+                modoNavegacion
+        );
+
+        try {
+            var pag = this.hechoService.getHechos(paginacion, filtro);
+            return ResponseEntity.status(200).body(pag);
+        } catch (NotFoundException n) {
+            return ResponseEntity.status(404).body(n.getMessage());
+        }
     }
 }

@@ -1,6 +1,6 @@
 package agregacion.models.entities;
 
-import agregacion.models.dto.input.hechosInput.HechoDinamicaInputDTO;
+import agregacion.models.entities.Consenso.ModoNavegacion;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -27,6 +27,7 @@ public class HechoAgregacion {
     @Column(name = "descripcion", nullable = false, columnDefinition = "TEXT")
     private String descripcion;
 
+    // FIXME: Sacar la entidad categoria para que sea un string normal
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "categoria_id", nullable = false)
     private CategoriaA categoria;
 
@@ -91,8 +92,8 @@ public class HechoAgregacion {
         return false;
     }
 
-    public boolean estaCurado() {
-        return this.etiquetas.stream().anyMatch(e -> e.getNombre().contains("Curacion"));
+    public boolean estaCurado(String nombreModoCuracion) {
+        return this.etiquetas.stream().anyMatch(e -> e.getNombre().equals(nombreModoCuracion));
     }
 
     private HechoAgregacion(Builder builder) {

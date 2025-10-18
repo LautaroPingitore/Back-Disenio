@@ -16,6 +16,7 @@ import agregacion.models.repositories.ISolicitudEliminacioRepository;
 import agregacion.models.repositories.IAgregacionHechoRepository;
 import agregacion.models.repositories.ISpamRepository;
 import org.apache.catalina.Store;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -73,29 +74,20 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
 
     @Override
     public PageOutputDTO getAllSolicitudes(Pageable paginacion, EstadoSolicitud estado) {
-        List<SolicitudOutputDTO> solicitudesDTO = List.of();
-        Long totalElementos = 0L;
+        Page<SolicitudEliminacion> solicitudes;
 
         if(estado != null) {
-            solicitudesDTO = this.solicitudesRepositorio.findAllByEstado(estado, paginacion)
-                    .stream()
-                    .map(SolicitudOutputDTO::toOutputDTOSolicitud)
-                    .toList();
+            solicitudes = this.solicitudesRepositorio.findAllByEstado(estado, paginacion);
 
-            totalElementos = this.solicitudesRepositorio.countByEstado(estado);
         } else {
-            solicitudesDTO = this.solicitudesRepositorio.findAll(paginacion)
-                    .stream()
-                    .map(SolicitudOutputDTO::toOutputDTOSolicitud)
-                    .toList();
-
-            totalElementos = this.solicitudesRepositorio.count();
+            solicitudes = this.solicitudesRepositorio.findAll(paginacion);
         }
-        var totalPaginas = (int) Math.ceil((double) totalElementos / paginacion.getPageSize());
+
+        var solicitudesDTO = solicitudes.stream().map(SolicitudOutputDTO::toOutputDTOSolicitud).toList();
 
         return new PageOutputDTO(
-                totalPaginas,
-                totalElementos,
+                solicitudes.getTotalPages(),
+                solicitudes.getTotalElements(),
                 paginacion.getPageNumber(),
                 new ArrayList<>(solicitudesDTO)
         );
@@ -105,12 +97,10 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
     public PageOutputDTO getAllByHecho(Pageable paginacion, Long idHecho) {
         var sol = this.solicitudesRepositorio.findAllByHechoId(idHecho, paginacion);
         var solDto = sol.stream().map(SolicitudOutputDTO::toOutputDTOSolicitud).toList();
-        var total = this.solicitudesRepositorio.countByHecho_Id(idHecho);
-        var totalPaginas = (int) Math.ceil((double) total / paginacion.getPageSize());
 
         return new PageOutputDTO(
-                totalPaginas,
-                total,
+                sol.getTotalPages(),
+                sol.getTotalElements(),
                 paginacion.getPageNumber(),
                 new ArrayList<>(solDto)
         );

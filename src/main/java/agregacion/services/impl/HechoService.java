@@ -1,5 +1,7 @@
 package agregacion.services.impl;
 
+import _exceptions.NotFoundException;
+import agregacion.models.dto.input.FiltroInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoDinamicaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoEstaticaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoProxyInputDTO;
@@ -10,16 +12,23 @@ import agregacion.models.entities.Consenso.Absoluta;
 import agregacion.models.entities.Consenso.ConsensoBasico;
 import agregacion.models.entities.Consenso.MayoriaSimple;
 import agregacion.models.entities.Consenso.MultiplesMenciones;
+import agregacion.models.entities.Filtro.HechoSpecifications;
 import agregacion.models.repositories.IACategoriaRepository;
 import agregacion.models.repositories.IALugarRepository;
 import agregacion.models.repositories.IAgregacionHechoRepository;
+import agregacion.models.repositories.IColeccionRepository;
 import agregacion.services.IHechoService;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
+import utils.ParseFecha;
+import utils.StringToCargaOrigen;
 
+import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -38,22 +47,71 @@ public class HechoService implements IHechoService {
     private NormalizadorService normalizadorService;
     private IACategoriaRepository categoriaRepository;
     private IALugarRepository lugarRepository;
+    private IColeccionRepository coleccionRepository;
+
+    public HechoService(IAgregacionHechoRepository hechoRepository,
+                        NormalizadorService normalizadorService,
+                        IACategoriaRepository categoriaRepository,
+                        IALugarRepository lugarRepository,
+                        IColeccionRepository coleccionRepository
+    ) {
+        this.hechoRepository = hechoRepository;
+        this.normalizadorService = normalizadorService;
+        this.categoriaRepository = categoriaRepository;
+        this.lugarRepository = lugarRepository;
+        this.coleccionRepository = coleccionRepository;
+    }
 
     @Override
-    public PageOutputDTO getHechos(Pageable page) {
-        var hechos = this.hechoRepository.findAllByEstaDisponibleIsTrue(page);
-        var hechosDTO = hechos.stream()
-                .map(HechoAgregacionOutputDTO::toOutputDTO)
-                .toList();
+    public PageOutputDTO getHechos(Pageable paginacion, FiltroInputDTO filtroDTO) {
+        Specification<HechoAgregacion> spec = Specification.where(null);
 
-        var total = this.hechoRepository.countAllByEstaDisponibleIsTrue();
-        var totalPages = (int) Math.ceil((double) total / page.getPageSize());
+        if(filtroDTO.getCategoria().isPresent()) {
+            spec = spec.and(HechoSpecifications.conCategoria(filtroDTO.getCategoria().get()));
+        }
+        if(filtroDTO.getFechaInicio().isPresent()) {
+            Date fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().get());
+            spec = spec.and(HechoSpecifications.conFechaDesde(fechaI));
+        }
+        if(filtroDTO.getFechaFin().isPresent()) {
+            Date fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().get());
+            spec = spec.and(HechoSpecifications.conFechaHasta(fechaF));
+        }
+        if(filtroDTO.getLocalidad().isPresent()) {
+            spec = spec.and(HechoSpecifications.conLocalidad(filtroDTO.getLocalidad().get()));
+        }
+        if(filtroDTO.getCiudad().isPresent()) {
+            spec = spec.and(HechoSpecifications.conCiudad(filtroDTO.getCiudad().get()));
+        }
+        if(filtroDTO.getProvincia().isPresent()) {
+            spec = spec.and(HechoSpecifications.conProvincia(filtroDTO.getProvincia().get()));
+        }
+        if(filtroDTO.getCargaOrigen().isPresent()) {
+            CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().get());
+            spec = spec.and(HechoSpecifications.conCargaOrigen(enumOrigen));
+        }
+
+        Page<HechoAgregacion> hechosFiltrados;
+        if(filtroDTO.getIdColeccion().isPresent()) {
+            Coleccion c = this.coleccionRepository.findByIdAndEliminadoIsFalse(filtroDTO.getIdColeccion().get());
+            if(c == null) {
+                throw new NotFoundException("Coleccion no existente");
+            }
+            spec = spec.and(HechoSpecifications.perteneceAColeccion(c.getId()));
+
+            hechosFiltrados = this.hechoRepository.findAll(spec, paginacion);
+            if(filtroDTO.getModoNavegacion().isPresent() && filtroDTO.getModoNavegacion().get().equals("CURADA")) {
+                hechosFiltrados.stream().filter(h -> h.estaCurado(c.getMetodoConsenso().getString()));
+            }
+        } else {
+            hechosFiltrados = this.hechoRepository.findAll(spec, paginacion);
+        }
 
         return new PageOutputDTO(
-                totalPages,
-                total,
-                page.getPageNumber(),
-                new ArrayList<>(hechosDTO)
+                hechosFiltrados.getTotalPages(),
+                hechosFiltrados.getTotalElements(),
+                paginacion.getPageNumber(),
+                hechosFiltrados.getContent().stream().map(HechoAgregacionOutputDTO::toOutputDTO).toList()
         );
     }
 

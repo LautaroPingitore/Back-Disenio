@@ -1,5 +1,6 @@
 package agregacion.services;
 
+import agregacion.models.dto.input.FiltroInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoDinamicaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoEstaticaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoProxyInputDTO;
@@ -10,7 +11,7 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 public interface IHechoService {
-    PageOutputDTO getHechos(Pageable page);
+    PageOutputDTO getHechos(Pageable paginacion, FiltroInputDTO filtroDTO);
     void crearHechoDinamica(HechoDinamicaInputDTO hecho);
     void crearHechosEstatica(List<HechoEstaticaInputDTO> hechos);
     void crearHechosProxy(List<HechoProxyInputDTO> hechos);

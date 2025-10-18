@@ -31,11 +31,11 @@ public class DinamicaHechoController {
     }
 
 
-    @PutMapping("/{idAdmin}/{idSolicitud}/{aceptada}")
+    @PutMapping("/{idSolicitud}")
     public ResponseEntity<?> manejarSolicitud(
-            @PathVariable Long idAdmin,
             @PathVariable Long idSolicitud,
-            @PathVariable Boolean aceptada
+            @RequestParam Long idAdmin,
+            @RequestParam Boolean aceptada
     ) {
         try {
             DinamicaHechoOutputDTO d = this.hechoService.manejarSolicitud(idAdmin, idSolicitud, aceptada);

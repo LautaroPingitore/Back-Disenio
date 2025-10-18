@@ -5,7 +5,6 @@ import _exceptions.ConflictException;
 import _exceptions.NotFoundException;
 import agregacion.models.dto.input.*;
 import agregacion.models.dto.output.ColeccionOutputDTO;
-import agregacion.models.dto.output.HechoAgregacionOutputDTO;
 import agregacion.models.dto.output.PageOutputDTO;
 import agregacion.models.entities.*;
 import agregacion.models.entities.Consenso.*;
@@ -17,17 +16,14 @@ import agregacion.services.IColeccionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import utils.ParseFecha;
 import utils.StringToCargaOrigen;
-import utils.StringToModoNavegacion;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -126,12 +122,9 @@ public class ColeccionService implements IColeccionService {
                 .map(ColeccionOutputDTO::toOutputDTO)
                 .toList();
 
-        var totalElem = this.coleccionRepository.countByEliminadoIsFalse();
-        var totalPag = (int) Math.ceil((double) totalElem / paginacion.getPageSize());
-
         return new PageOutputDTO(
-                totalPag,
-                totalElem,
+                colecciones.getTotalPages(),
+                colecciones.getTotalElements(),
                 paginacion.getPageNumber(),
                 new ArrayList<>(coleccionesDTO)
         );
@@ -229,49 +222,6 @@ public class ColeccionService implements IColeccionService {
         this.coleccionRepository.save(coleccionExistente);
 
         return ColeccionOutputDTO.toOutputDTO(coleccionExistente);
-    }
-
-    @Override
-    public Mono<PageOutputDTO> getAllHechosColeccion(Long id, PageInputDTO paginacion, FiltroInputDTO filtroDTO) {
-        Coleccion coleccion = this.coleccionRepository.findById(id).orElse(null);
-        if(coleccion == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Coleccion no existente"
-            );
-        }
-
-        CategoriaA categoria = this.categoriaRepository.findByNombre(filtroDTO.getCategoria().orElse(null));
-        Date fechaI = ParseFecha.parseFecha(filtroDTO.getFechaInicio().orElse(null));
-        Date fechaF = ParseFecha.parseFecha(filtroDTO.getFechaFin().orElse(null));
-        LugarA lugarA = new LugarA();
-        CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().orElse(null));
-        ModoNavegacion modoNavegacion = StringToModoNavegacion.ParsearModoNavegacion(filtroDTO.getModoNavegacion().orElse(null));
-
-        FiltroHecho filtro = new FiltroHecho(categoria, fechaI, fechaF, lugarA, enumOrigen, modoNavegacion);
-
-        List<HechoAgregacion> hechosFiltrados = this.getHechosFiltered(paginacion, coleccion.getHechosDisponibles(), filtro);
-        List<HechoAgregacionOutputDTO> hechosOutputDTO = hechosFiltrados.stream()
-                .map(HechoAgregacionOutputDTO::toOutputDTO)
-                .toList();
-
-//        return Mono.just(new PageOutputDTO(
-//                paginacion.getPage(),
-//                paginacion.getLimit(),
-//                this.coleccionRepository.count(),
-//                new ArrayList<>(hechosOutputDTO)
-//        ));
-        return Mono.empty();
-    }
-
-    @Override
-    public List<HechoAgregacion> getHechosFiltered(PageInputDTO page, List<HechoAgregacion> hechos, FiltroHecho filtro) {
-        List<HechoAgregacion> hechosFiltrados = hechos.stream().filter(filtro::cumpleConFiltros).toList();
-
-        int starIndex = (page.getPage() - 1) * page.getLimit();
-        int endIndex = Math.min(starIndex + page.getLimit(), hechosFiltrados.size());
-
-        return hechosFiltrados.subList(starIndex, endIndex);
     }
 
     @Override

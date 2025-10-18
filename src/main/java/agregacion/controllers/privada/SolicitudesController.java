@@ -47,6 +47,9 @@ public class SolicitudesController {
             @RequestParam(required = false) Integer limit,
             @PathVariable Long idHecho
     ) {
+        if(page == null || page < 1) page = 1;
+        if(limit == null || limit < 1) limit = 10;
+
         Pageable paginacion = PageRequest.of(page, limit);
         var s = this.solicitudesEliminacionService.getAllByHecho(paginacion, idHecho);
         return ResponseEntity.status(HttpStatus.OK).body(s);
