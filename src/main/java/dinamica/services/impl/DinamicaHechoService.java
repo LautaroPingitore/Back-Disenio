@@ -28,6 +28,7 @@ import dinamica.services.IDinamicaHechoService;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.Temporal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -71,7 +72,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
         LugarD lugar = this.manejarLugar(hechoInputDTO.getLugar());
 
-        List<MultimediaD> multimedias = null;
+        List<MultimediaD> multimedias = new ArrayList<>();
         hechoInputDTO.getMultimedia().forEach(m -> {
             MultimediaD multimedia = new MultimediaD(m.getDescripcion(), m.getUrl());
             multimedias.add(multimedia);

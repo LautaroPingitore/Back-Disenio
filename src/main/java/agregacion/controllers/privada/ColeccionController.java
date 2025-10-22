@@ -34,7 +34,6 @@ public class ColeccionController {
         return "Coleccion Controller is up and running!";
     }
 
-    @Transactional
     @PostMapping("/new")
     public ResponseEntity<?> craeteColeccion(
             @Valid @RequestBody ColeccionInputDTO coleccionInputDTO

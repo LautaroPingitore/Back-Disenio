@@ -22,7 +22,6 @@ public class HechoController {
     }
 
     @PostMapping("/dinamica")
-    @Transactional
     public void crearHechoDinamica(
             @RequestBody HechoDinamicaInputDTO hecho
     ) {
@@ -30,7 +29,6 @@ public class HechoController {
     }
 
     @PostMapping("/estatica")
-    @Transactional
     public void crearHechosEstatica(
             @RequestBody List<HechoEstaticaInputDTO> hechos
     ) {
@@ -38,7 +36,6 @@ public class HechoController {
     }
 
     @PostMapping("/proxy")
-    @Transactional
     public void crearHechosProxy(
             @RequestBody List<HechoProxyInputDTO> hecho
     ) {
