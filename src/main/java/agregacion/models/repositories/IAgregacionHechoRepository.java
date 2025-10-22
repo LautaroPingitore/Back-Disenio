@@ -2,7 +2,6 @@ package agregacion.models.repositories;
 
 
 import agregacion.models.entities.CargaOrigen;
-import agregacion.models.entities.CategoriaA;
 import agregacion.models.entities.HechoAgregacion;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,9 +18,10 @@ public interface IAgregacionHechoRepository extends JpaRepository<HechoAgregacio
     Long countAllByEstaDisponibleIsTrue();
     List<HechoAgregacion> findAllByEstaDisponibleIsTrue(Pageable pageable);
     HechoAgregacion findByIdFuenteAndCargaOrigen(Long idFuente, CargaOrigen cargaOrigen);
-    List <HechoAgregacion> findByCategoria(CategoriaA categoria);
     @Query("SELECT h FROM HechoAgregacion h WHERE h.coleccionesEnLasQueEsta IS EMPTY")
     List<HechoAgregacion> getHechosSinColeccion();
     Page<HechoAgregacion> findAll(Specification<HechoAgregacion> spec, Pageable pageable);
+
+    List<HechoAgregacion> findAllByCategoria(String categoria);
 }
 

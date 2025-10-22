@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import reactor.core.publisher.Mono;
 
 @Controller
-@RequestMapping("/din/")
+@RequestMapping("/din")
 public class DinamicaSubscriptorController {
     IDinamicaHechoService hechoService;
 

@@ -13,6 +13,7 @@ import agregacion.models.entities.Criterios.CriterioSegunFecha;
 import agregacion.models.entities.Criterios.CriterioSegunLugar;
 import agregacion.models.repositories.*;
 import agregacion.services.IColeccionService;
+import agregacion.services.INormalizadorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
@@ -35,7 +36,7 @@ public class ColeccionService implements IColeccionService {
 
     private IColeccionRepository coleccionRepository;
     private IAgregacionHechoRepository hechosRepository;
-    private IACategoriaRepository categoriaRepository;
+    private INormalizadorService normalizadorService;
 
     private Map<String, ConsensoBasico> estrategiasConsenso = Map.of(
             "MULTIPLESMENCIONES", new MultiplesMenciones(),
@@ -43,10 +44,10 @@ public class ColeccionService implements IColeccionService {
             "ABSOLUTA", new Absoluta()
     );
 
-    public ColeccionService(IColeccionRepository coleccionRepository, IAgregacionHechoRepository hechosRepository, IACategoriaRepository categoriaRepository) {
+    public ColeccionService(IColeccionRepository coleccionRepository, IAgregacionHechoRepository hechosRepository, INormalizadorService normalizadorService) {
         this.coleccionRepository = coleccionRepository;
         this.hechosRepository = hechosRepository;
-        this.categoriaRepository = categoriaRepository;
+        this.normalizadorService = normalizadorService;
     }
 
     @Override
@@ -263,14 +264,10 @@ public class ColeccionService implements IColeccionService {
         }
 
         if(c.getCategoria() != null) {
-            CategoriaA categoria = this.categoriaRepository.findByNombre(c.getCategoria());
-            if (categoria == null) {
-                categoria = new CategoriaA();
-                categoria.setNombre(c.getCategoria());
-                this.categoriaRepository.save(categoria);
-            }
+            String nombreCat = this.normalizadorService.normalizar(c.getCategoria());
+
             CriterioSegunCategoria criterio = new CriterioSegunCategoria();
-            criterio.setCategoria(categoria.getNombre());
+            criterio.setCategoria(nombreCat);
             coleccion.agregarCriterio(criterio);
         }
 

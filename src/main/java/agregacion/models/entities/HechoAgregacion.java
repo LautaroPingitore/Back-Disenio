@@ -27,9 +27,8 @@ public class HechoAgregacion {
     @Column(name = "descripcion", nullable = false, columnDefinition = "TEXT")
     private String descripcion;
 
-    // FIXME: Sacar la entidad categoria para que sea un string normal
-    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "categoria_id", nullable = false)
-    private CategoriaA categoria;
+    @Column(name = "categoria", nullable = false)
+    private String categoria;
 
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "lugar_id", nullable = false)
     private LugarA lugar;
@@ -117,7 +116,7 @@ public class HechoAgregacion {
         private Long idFuente;
         private String titulo;
         private String descripcion;
-        private CategoriaA categoria;
+        private String categoria;
         private LugarA lugar;
         private Date fechaAcontecimiento;
         private Date fechaCarga;
@@ -127,7 +126,7 @@ public class HechoAgregacion {
         private List<MultimediaA> multimedia = List.of();
         private Date fechaActualizacion;
 
-        public Builder(Long idFuente, String titulo, String descripcion, CategoriaA categoria, LugarA lugar,Date fechaAcontecimiento, Date fechaCarga, CargaOrigen cargaOrigen) {
+        public Builder(Long idFuente, String titulo, String descripcion, String categoria, LugarA lugar,Date fechaAcontecimiento, Date fechaCarga, CargaOrigen cargaOrigen) {
             this.idFuente = idFuente;
             this.titulo = titulo;
             this.descripcion = descripcion;

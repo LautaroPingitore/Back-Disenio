@@ -16,6 +16,6 @@ public class CriterioSegunCategoria extends CriterioDePertenencia {
 
     @Override
     public boolean cumpleConElCriterio(HechoAgregacion hecho) {
-        return hecho.getCategoria().getNombre().trim().equalsIgnoreCase(this.categoria.trim());
+        return hecho.getCategoria().trim().equalsIgnoreCase(this.categoria.trim());
     }
 }

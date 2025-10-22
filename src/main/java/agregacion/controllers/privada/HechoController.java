@@ -4,6 +4,7 @@ import agregacion.models.dto.input.hechosInput.HechoDinamicaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoEstaticaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoProxyInputDTO;
 import agregacion.services.IHechoService;
+import jakarta.transaction.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,6 +22,7 @@ public class HechoController {
     }
 
     @PostMapping("/dinamica")
+    @Transactional
     public void crearHechoDinamica(
             @RequestBody HechoDinamicaInputDTO hecho
     ) {
@@ -28,6 +30,7 @@ public class HechoController {
     }
 
     @PostMapping("/estatica")
+    @Transactional
     public void crearHechosEstatica(
             @RequestBody List<HechoEstaticaInputDTO> hechos
     ) {
@@ -35,6 +38,7 @@ public class HechoController {
     }
 
     @PostMapping("/proxy")
+    @Transactional
     public void crearHechosProxy(
             @RequestBody List<HechoProxyInputDTO> hecho
     ) {

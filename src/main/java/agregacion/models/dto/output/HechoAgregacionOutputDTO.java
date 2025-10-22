@@ -15,7 +15,7 @@ public class HechoAgregacionOutputDTO {
     private Long idHecho;
     private String titulo;
     private String descripcion;
-    private ACategoriaOutputDTO categoria;
+    private String categoria;
     private LugarDTO lugar;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
@@ -29,7 +29,7 @@ public class HechoAgregacionOutputDTO {
         hechoAgregacionOutputDTO.setIdHecho(hecho.getId());
         hechoAgregacionOutputDTO.setTitulo(hecho.getTitulo());
         hechoAgregacionOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoAgregacionOutputDTO.setCategoria(ACategoriaOutputDTO.from(hecho.getCategoria()));
+        hechoAgregacionOutputDTO.setCategoria(hecho.getCategoria());
 
         if(hecho.getLugar() != null) {
             hechoAgregacionOutputDTO.setLugar(LugarDTO.from(hecho.getLugar()));

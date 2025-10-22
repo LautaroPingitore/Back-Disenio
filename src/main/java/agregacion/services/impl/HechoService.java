@@ -13,7 +13,6 @@ import agregacion.models.entities.Consenso.ConsensoBasico;
 import agregacion.models.entities.Consenso.MayoriaSimple;
 import agregacion.models.entities.Consenso.MultiplesMenciones;
 import agregacion.models.entities.Filtro.HechoSpecifications;
-import agregacion.models.repositories.IACategoriaRepository;
 import agregacion.models.repositories.IALugarRepository;
 import agregacion.models.repositories.IAgregacionHechoRepository;
 import agregacion.models.repositories.IColeccionRepository;
@@ -29,7 +28,6 @@ import utils.ParseFecha;
 import utils.StringToCargaOrigen;
 
 import java.sql.Date;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
@@ -45,19 +43,16 @@ public class HechoService implements IHechoService {
 
     private IAgregacionHechoRepository hechoRepository;
     private NormalizadorService normalizadorService;
-    private IACategoriaRepository categoriaRepository;
     private IALugarRepository lugarRepository;
     private IColeccionRepository coleccionRepository;
 
     public HechoService(IAgregacionHechoRepository hechoRepository,
                         NormalizadorService normalizadorService,
-                        IACategoriaRepository categoriaRepository,
                         IALugarRepository lugarRepository,
                         IColeccionRepository coleccionRepository
     ) {
         this.hechoRepository = hechoRepository;
         this.normalizadorService = normalizadorService;
-        this.categoriaRepository = categoriaRepository;
         this.lugarRepository = lugarRepository;
         this.coleccionRepository = coleccionRepository;
     }
@@ -127,15 +122,7 @@ public class HechoService implements IHechoService {
             }
 
         } else {
-            String nombreCat = this.normalizadorService.normalizar(hecho.getCategoria());
-            CategoriaA cat;
-            if(nombreCat.equals(hecho.getCategoria())) {
-                cat = new CategoriaA();
-                cat.setNombre(nombreCat);
-                this.categoriaRepository.save(cat);
-            } else {
-                cat = this.categoriaRepository.findByNombre(nombreCat);
-            }
+            String nombreCatNormalizado = this.normalizadorService.normalizar(hecho.getCategoria());
 
             LugarA lug = LugarA.fromDTO(hecho.getLugar());
             this.lugarRepository.save(lug);
@@ -149,13 +136,14 @@ public class HechoService implements IHechoService {
                     hecho.getId(),
                     hecho.getTitulo(),
                     hecho.getDescripcion(),
-                    cat,
+                    nombreCatNormalizado,
                     lug,
                     hecho.getFechaAcontecimiento(),
                     hecho.getFechaCarga(),
                     CargaOrigen.DINAMICA
             )
                     .multimedia(mult)
+                    .fechaActualizacion(hecho.getFechaCarga())
                     .build();
         }
 
@@ -172,14 +160,6 @@ public class HechoService implements IHechoService {
                 errores.updateAndGet(v -> v + 1);
             } else {
                 String nombreCat = this.normalizadorService.normalizar(h.getCategoria());
-                CategoriaA cat;
-                if(nombreCat.equals(h.getCategoria())) {
-                    cat = new CategoriaA();
-                    cat.setNombre(nombreCat);
-                    this.categoriaRepository.save(cat);
-                } else {
-                    cat = this.categoriaRepository.findByNombre(nombreCat);
-                }
 
                 LugarA lug = LugarA.fromDTO(h.getLugar());
                 this.lugarRepository.save(lug);
@@ -188,12 +168,13 @@ public class HechoService implements IHechoService {
                         h.getId(),
                         h.getTitulo(),
                         h.getDescripcion(),
-                        cat,
+                        nombreCat,
                         lug,
                         h.getFechaAcontecimiento(),
                         h.getFechaCarga(),
                         CargaOrigen.ESTATICA
                 )
+                        .fechaActualizacion(h.getFechaCarga())
                         .build();
 
                 this.hechoRepository.save(agregacion);
@@ -213,14 +194,6 @@ public class HechoService implements IHechoService {
                 actualizaciones.updateAndGet(a -> a + 1);
             } else {
                 String nombreCat = this.normalizadorService.normalizar(h.getCategoria());
-                CategoriaA cat;
-                if(nombreCat.equals(h.getCategoria())) {
-                    cat = new CategoriaA();
-                    cat.setNombre(nombreCat);
-                    this.categoriaRepository.save(cat);
-                } else {
-                    cat = this.categoriaRepository.findByNombre(nombreCat);
-                }
 
                 LugarA lug = this.obtenerLugarDesdeAPI(h.getLatitud(), h.getLongitud());
                 this.lugarRepository.save(lug);
@@ -229,7 +202,7 @@ public class HechoService implements IHechoService {
                         h.getId(),
                         h.getTitulo(),
                         h.getDescripcion(),
-                        cat,
+                        nombreCat,
                         lug,
                         h.getFecha_hecho(),
                         h.getCreated_at(),

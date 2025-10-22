@@ -1,15 +1,16 @@
 package agregacion.services.impl;
 
-import agregacion.models.entities.CategoriaA;
+import agregacion.models.entities.HechoAgregacion;
 import agregacion.models.entities.Normalizacion.INormalizador;
 import agregacion.models.entities.Normalizacion.StringHijo;
 import agregacion.models.entities.Normalizacion.StringRaiz;
-import agregacion.models.repositories.IACategoriaRepository;
+import agregacion.models.repositories.IAgregacionHechoRepository;
 import agregacion.models.repositories.INormalizadorRepository;
 import agregacion.services.INormalizadorService;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -17,20 +18,16 @@ import java.util.Map;
 public class NormalizadorService implements INormalizadorService {
     private INormalizadorRepository normalizadorRepository;
     private INormalizador normalizador;
-    private IACategoriaRepository categoriaRepository;
+    private IAgregacionHechoRepository hechoRepository;
 
     // Cahce de Map<StringNormalizado, StringRaiz>
     private Map<String, String> cache;
 
-    @PostConstruct
-    public void iniciarCache() {
-        this.cargarCacheCompleta();
-    }
-
-    public NormalizadorService(INormalizadorRepository normalizadorRepository, INormalizador normalizador, IACategoriaRepository categoriaRepository) {
+    public NormalizadorService(INormalizadorRepository normalizadorRepository, INormalizador normalizador, IAgregacionHechoRepository hechoRepository) {
         this.normalizadorRepository = normalizadorRepository;
         this.normalizador = normalizador;
-        this.categoriaRepository = categoriaRepository;
+        this.hechoRepository = hechoRepository;
+        this.cargarCacheCompleta();
     }
 
     @Override
@@ -43,8 +40,6 @@ public class NormalizadorService implements INormalizadorService {
             this.normalizadorRepository.save(nuevo);
 
             this.cache.put(this.normalizador.limpiar(textoANormalizar), textoANormalizar);
-            CategoriaA nueva = new CategoriaA();
-            nueva.setNombre(textoANormalizar);
 
             return textoANormalizar;
         } else {
@@ -110,9 +105,12 @@ public class NormalizadorService implements INormalizadorService {
         this.cache.put(this.normalizador.limpiar(secundario), principal);
         raiz.setHijos(hijos);
         this.normalizadorRepository.save(raiz);
+
+        this.actualizarCategoriaHechos(principal, secundario);
     }
 
     private void cargarCacheCompleta() {
+        if(cache == null) cache = new HashMap<>();
         List<StringRaiz> todasRaices = this.normalizadorRepository.findAll();
         for (StringRaiz raiz : todasRaices) {
             agregarRaizAlCache(raiz);
@@ -129,5 +127,13 @@ public class NormalizadorService implements INormalizadorService {
             String hijoNormalizado = this.normalizador.limpiar(hijo.getHijo());
             cache.put(hijoNormalizado, raiz.getRaiz());
         }
+    }
+
+    private void actualizarCategoriaHechos(String anterior, String nueva) {
+        List<HechoAgregacion> hechos = this.hechoRepository.findAllByCategoria(anterior);
+        hechos.forEach(h -> {
+            h.setCategoria(nueva);
+            this.hechoRepository.save(h);
+        });
     }
 }
