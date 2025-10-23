@@ -62,7 +62,7 @@ public class SolicitudCambio {
         private CategoriaD categoria = null;
         private LugarD lugar = null;
         private Date fechaAcontecimiento = null;
-        private List<MultimediaD> multimedia = List.of();
+        private List<MultimediaD> multimedia = null;
 
         // Base
         private Boolean resuelta = false;

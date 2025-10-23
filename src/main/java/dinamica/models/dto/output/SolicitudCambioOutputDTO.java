@@ -24,14 +24,16 @@ public class SolicitudCambioOutputDTO {
         SolicitudCambioOutputDTO dto = new SolicitudCambioOutputDTO();
         dto.setId(solicitud.getId());
         dto.setIdHecho(solicitud.getHecho().getId());
-        dto.setTitulo(solicitud.getTitulo());
-        dto.setDescripcion(solicitud.getDescripcion());
-        dto.setCategoria(solicitud.getCategoria().getNombre());
-        dto.setLugar(DLugarOutputDTO.from(solicitud.getLugar()));
-        dto.setFechaAcontecimiento(solicitud.getFechaAcontecimiento());
-        dto.setMultimedia(solicitud.getMultimedia().stream()
-                .map(DMultimediaDTO::from)
-                .collect(Collectors.toList()));
+        if(solicitud.getTitulo() != null) dto.setTitulo(solicitud.getTitulo());
+        if(solicitud.getDescripcion() != null) dto.setDescripcion(solicitud.getDescripcion());
+        if(solicitud.getCategoria() != null) dto.setCategoria(solicitud.getCategoria().getNombre());
+        if(solicitud.getLugar() != null) dto.setLugar(DLugarOutputDTO.from(solicitud.getLugar()));
+        if(solicitud.getFechaAcontecimiento() != null) dto.setFechaAcontecimiento(solicitud.getFechaAcontecimiento());
+        if(solicitud.getMultimedia() != null) {
+            dto.setMultimedia(solicitud.getMultimedia().stream()
+                    .map(DMultimediaDTO::from)
+                    .collect(Collectors.toList()));
+        }
         dto.setResuelta(solicitud.getResuelta());
         return dto;
     }

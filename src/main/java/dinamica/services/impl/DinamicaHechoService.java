@@ -103,9 +103,11 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                 .build();
 
         this.hechosRepository.save(hechoNuevo);
-        this.notificar(hechoNuevo, true);
+        var dto = DinamicaHechoOutputDTO.from(hechoNuevo);
 
-        return DinamicaHechoOutputDTO.from((hechoNuevo));
+        this.notificar(dto, true);
+
+        return dto;
     }
 
     @Override
@@ -116,7 +118,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         }
         
         HechoDinamica hecho = this.hechosRepository.findById(idHecho).orElse(null);
-        if(hecho == null || hecho.getUsuarioAnonimo() || hecho.getUsuario().getId() != idUsuario) {
+        if(hecho == null || !hecho.getUsuario().getId().equals(idUsuario)) {
             throw new NotFoundException("Hecho no encontrado");
         }
 
@@ -174,6 +176,15 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             throw new BadRequestException("Solicitud resuelta");
         }
 
+        if(solicitud.getTitulo() != null) {
+            var hechoMismoTitulo = this.hechosRepository.findByTitulo(solicitud.getTitulo());
+            if(hechoMismoTitulo != null) {
+                solicitud.setResuelta(true);
+                this.solicitudCambioRepository.save(solicitud);
+                throw new ConflictException("Ya existe un hecho con el titulo: " + solicitud.getTitulo());
+            }
+        }
+
         var hechoAModificar = this.hechosRepository.findById(solicitud.getHecho().getId()).orElse(null);
         if(hechoAModificar == null) {
             this.solicitudCambioRepository.deleteAllByHecho_Id(solicitud.getHecho().getId());
@@ -183,12 +194,13 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         var nuevoHecho = hechoAModificar.actualizarHecho(solicitud);
 
         this.hechosRepository.save(nuevoHecho);
-        this.notificar(nuevoHecho, false);
+        var dto = DinamicaHechoOutputDTO.from(nuevoHecho);
+        this.notificar(dto, false);
 
         solicitud.setResuelta(true);
         this.solicitudCambioRepository.save(solicitud);
 
-        return DinamicaHechoOutputDTO.from(nuevoHecho);
+        return dto;
     }
 
     @Override
@@ -231,11 +243,11 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
     // Metodos del Patron Publicacion Subscripcion
     @Override
-    public void notificar(HechoDinamica h, boolean nuevo) {
+    public void notificar(DinamicaHechoOutputDTO dto, boolean nuevo) {
         List<Subscriptor> subscriptores = this.subscriptorRepository.findAll();
+        dto.setNuevo(nuevo);
+
         subscriptores.forEach(s -> {
-            DinamicaHechoOutputDTO dto = DinamicaHechoOutputDTO.from(h);
-            dto.setNuevo(nuevo);
 
             WebClient webClient = WebClient.create(s.getUrl());
             webClient.post()

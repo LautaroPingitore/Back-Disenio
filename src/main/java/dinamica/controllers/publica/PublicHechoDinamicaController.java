@@ -35,10 +35,10 @@ public class PublicHechoDinamicaController {
         }
     }
 
-    @PostMapping("/{idUsuario}/{idHecho}")
+    @PostMapping("/{idHecho}")
     public ResponseEntity<?> updateHecho(
-            @PathVariable Long idUsuario,
             @PathVariable Long idHecho,
+            @RequestParam Long idUsuario,
             @RequestBody SolicitudCambioInputDTO solicitudCambioInputDTO
     ) {
         try {
@@ -46,6 +46,8 @@ public class PublicHechoDinamicaController {
             return ResponseEntity.status(201).body(s);
         } catch (NotFoundException n) {
             return ResponseEntity.status(404).body(n.getMessage());
+        } catch (ConflictException c) {
+            return ResponseEntity.status(409).body(c.getMessage());
         }
     }
 }
