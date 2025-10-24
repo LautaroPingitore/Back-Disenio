@@ -89,20 +89,14 @@ public class SwaggerHechoService implements ISwaggerHechoService {
                     return this.getAllHechos(siguientePagina, token);
                 })
                 .flatMapIterable(PPageOutputDTO::getData)
-                .map(hecho -> this.convertToHechoProxy((SwaggerHechoOutputDTO) hecho))
-                .filter(hechoProxy -> hechoProxy.getFechaActualizacion().after(fechaFiltro))
+                .filter(hechoProxy -> hechoProxy.getUpdated_at().after(fechaFiltro))
                 .collectList()
                 .flatMap(hechosActualizados -> this.enviarHechosAgregacion(hechosActualizados, n));
     }
 
     @Override
     public void guardarHechos(PPageInputDTO p, String token, Notificador n) {
-        List<HechoProxy> hechos = this.getAllHechos(p, token)
-                .map(pageOutputDTO -> pageOutputDTO.getData().stream()
-                        .map(hechoDTO -> this.convertToHechoProxy((SwaggerHechoOutputDTO) hechoDTO))
-                        .toList()
-                )
-                .block();
+        List<SwaggerHechoOutputDTO> hechos = this.getAllHechos(p, token).block().getData();
         this.enviarHechosAgregacion(hechos, n).block();
     }
 
@@ -122,7 +116,7 @@ public class SwaggerHechoService implements ISwaggerHechoService {
         return hecho;
     }
 
-    private Mono<Void> enviarHechosAgregacion(List<HechoProxy> hechos, Notificador n) {
+    private Mono<Void> enviarHechosAgregacion(List<SwaggerHechoOutputDTO> hechos, Notificador n) {
         WebClient webClient = WebClient.create(n.getUrl());
 
         return webClient

@@ -11,5 +11,5 @@ public class PPageOutputDTO {
     private Integer page;
     private Integer limit;
     private Integer total;
-    private List<Object> data;
+    private List<SwaggerHechoOutputDTO> data;
 }

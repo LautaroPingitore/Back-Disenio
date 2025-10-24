@@ -36,7 +36,7 @@ public class NormalizadorService implements INormalizadorService {
      * Es rápido porque las columnas 'limpias' están indexadas.
      */
     @Override
-    @Transactional
+    @Transactional("agregacionTransactionManager")
     public String normalizar(String textoANormalizar) {
         String textoLimpio = this.normalizador.limpiar(textoANormalizar);
 
@@ -61,7 +61,7 @@ public class NormalizadorService implements INormalizadorService {
     }
 
     @Override
-    @Transactional
+    @Transactional("agregacionTransactionManager")
     public void mergearStrings(String principal, String secundario) {
         // Obtenemos la raíz principal (ej: "Incendio")
         StringRaiz raizPrincipal = this.stringRaizRepository.findByRaiz(principal);
@@ -110,7 +110,7 @@ public class NormalizadorService implements INormalizadorService {
         this.actualizarCategoriaHechos(secundario, principal);
     }
 
-    @Transactional
+    @Transactional("agregacionTransactionManager")
     protected void actualizarCategoriaHechos(String anterior, String nueva) {
         List<HechoAgregacion> hechos = this.hechoRepository.findAllByCategoria(anterior);
         hechos.forEach(h -> {

@@ -21,7 +21,7 @@ public class HechoAgregacion {
     @Column(name = "id_fuente", nullable = false)
     private Long idFuente;
 
-    @Column(name = "titulo", unique = true, nullable = false, columnDefinition = "VARCHAR(64)")
+    @Column(name = "titulo", unique = true, nullable = false, columnDefinition = "VARCHAR(256)")
     private String titulo;
 
     @Column(name = "descripcion", nullable = false, columnDefinition = "TEXT")

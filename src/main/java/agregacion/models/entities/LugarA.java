@@ -17,10 +17,10 @@ public class LugarA {
     private Long id;
 
     @Column(name = "latitud")
-    private Long latitud;
+    private Double latitud;
 
     @Column(name = "longitud")
-    private Long longitud;
+    private Double longitud;
 
     @Column(name = "localidad")
     private String localidad;

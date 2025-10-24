@@ -6,8 +6,8 @@ import lombok.Data;
 @Data
 public class LugarDTO {
     private Long id;
-    private Long latitud;
-    private Long longitud;
+    private Double latitud;
+    private Double longitud;
     private String localidad;
     private String ciudad;
     private String provincia;

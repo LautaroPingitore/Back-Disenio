@@ -1,6 +1,8 @@
 package agregacion.services.impl;
 
 import _exceptions.NotFoundException;
+import agregacion.models.dto.NominatimAddressResponseDTO;
+import agregacion.models.dto.NominatimResponseDTO;
 import agregacion.models.dto.input.FiltroInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoDinamicaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoEstaticaInputDTO;
@@ -17,11 +19,15 @@ import agregacion.models.repositories.IALugarRepository;
 import agregacion.models.repositories.IAgregacionHechoRepository;
 import agregacion.models.repositories.IColeccionRepository;
 import agregacion.services.IHechoService;
+import agregacion.services.INormalizadorService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 import utils.ParseFecha;
@@ -40,21 +46,29 @@ public class HechoService implements IHechoService {
             new MayoriaSimple(),
             new MultiplesMenciones()
     );
+    private WebClient nominatimWebClient;
 
     private IAgregacionHechoRepository hechoRepository;
-    private NormalizadorService normalizadorService;
+    private INormalizadorService normalizadorService;
     private IALugarRepository lugarRepository;
     private IColeccionRepository coleccionRepository;
 
     public HechoService(IAgregacionHechoRepository hechoRepository,
-                        NormalizadorService normalizadorService,
+                        INormalizadorService normalizadorService,
                         IALugarRepository lugarRepository,
-                        IColeccionRepository coleccionRepository
+                        IColeccionRepository coleccionRepository,
+                        WebClient.Builder webClientBuilder
     ) {
         this.hechoRepository = hechoRepository;
         this.normalizadorService = normalizadorService;
         this.lugarRepository = lugarRepository;
         this.coleccionRepository = coleccionRepository;
+
+        this.nominatimWebClient = webClientBuilder
+                .baseUrl("https://nominatim.openstreetmap.org")
+                .defaultHeader(HttpHeaders.USER_AGENT, "MiAppDeAgregacion/1.0")
+                .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
+                .build();
     }
 
     @Override
@@ -189,6 +203,7 @@ public class HechoService implements IHechoService {
     public void crearHechosProxy(List<HechoProxyInputDTO> hechos) {
         AtomicReference<Integer> actualizaciones = new AtomicReference<>(0);
 
+
         hechos.forEach(h -> {
             HechoAgregacion agregacion = this.hechoRepository.findByIdFuenteAndCargaOrigen(h.getId(), CargaOrigen.PROXY);
             if(agregacion != null) {
@@ -196,8 +211,11 @@ public class HechoService implements IHechoService {
             } else {
                 String nombreCat = this.normalizadorService.normalizar(h.getCategoria());
 
-                LugarA lug = this.obtenerLugarDesdeAPI(h.getLatitud(), h.getLongitud());
-                this.lugarRepository.save(lug);
+                LugarA lug = this.lugarRepository.findByLatitudAndLongitud(h.getLatitud(),  h.getLongitud());
+                if(lug == null) {
+                    lug = this.obtenerLugarDesdeAPI(h.getLatitud(), h.getLongitud());
+                    this.lugarRepository.save(lug);
+                }
 
                 agregacion = new HechoAgregacion.Builder(
                         h.getId(),
@@ -207,7 +225,7 @@ public class HechoService implements IHechoService {
                         lug,
                         h.getFecha_hecho(),
                         h.getCreated_at(),
-                        CargaOrigen.ESTATICA
+                        CargaOrigen.PROXY
                 )
                         .fechaActualizacion(h.getUpdated_at())
                         .build();
@@ -243,7 +261,38 @@ public class HechoService implements IHechoService {
     }
 
     private LugarA obtenerLugarDesdeAPI(Double latitud, Double longitud) {
-        return null;
+        try {
+            NominatimResponseDTO response = this.nominatimWebClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/reverse")
+                            .queryParam("format", "jsonv2")
+                            .queryParam("lat", latitud)
+                            .queryParam("lon", longitud)
+                            .queryParam("accept-language", "es-ES")
+                            .build()
+                    )
+                    .header(HttpHeaders.USER_AGENT, "MiAppDeAgregacion/1.0")
+                    .retrieve()
+                    .bodyToMono(NominatimResponseDTO.class)
+                    .block();
+
+            LugarA nuevoLugar = new LugarA();
+            nuevoLugar.setLatitud(latitud);
+            nuevoLugar.setLongitud(longitud);
+
+            if (response != null || response.getAddress() != null) {
+                nuevoLugar.setProvincia(response.getAddress().getState());
+                nuevoLugar.setCiudad(response.getAddress().getCity());
+                nuevoLugar.setLocalidad(response.getAddress().getSuburb());
+            }
+
+            return nuevoLugar;
+        } catch (Exception e) {
+            logger.warning("Error al llamar a la API de Geocodificación: " + e.getMessage());
+            LugarA lugarFallido = new LugarA();
+            lugarFallido.setCiudad("Desconocida");
+            return lugarFallido;
+        }
     }
 
 
