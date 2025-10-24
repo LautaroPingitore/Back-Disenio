@@ -22,6 +22,7 @@ public class HechoAgregacionOutputDTO {
     private List<String> etiquetas;
     private List<MultimediaDTO> multimedia;
     private String cargaOrigen;
+    private Long idUsuario;
     private List<String> coleccionesEnLasQueEsta;
 
     public static HechoAgregacionOutputDTO toOutputDTO(HechoAgregacion hecho) {
@@ -43,6 +44,10 @@ public class HechoAgregacionOutputDTO {
         }
         if(hecho.getMultimedia() != null && !hecho.getMultimedia().isEmpty()) {
             hechoAgregacionOutputDTO.setMultimedia(hecho.getMultimedia().stream().map(MultimediaDTO::from).toList());
+        }
+
+        if(hecho.getIdUsuario() != null) {
+            hechoAgregacionOutputDTO.setIdUsuario(hecho.getIdUsuario());
         }
 
         hechoAgregacionOutputDTO.setCargaOrigen(hecho.getCargaOrigen().toString());

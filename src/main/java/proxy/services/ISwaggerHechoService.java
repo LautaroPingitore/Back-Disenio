@@ -7,9 +7,9 @@ import proxy.models.entities.Notificador;
 import reactor.core.publisher.Mono;
 
 public interface ISwaggerHechoService {
-    public Mono<PPageOutputDTO> getAllHechos(PPageInputDTO p, String token);
-    public Mono<SwaggerHechoOutputDTO> getHechoById(Long id, String token);
-    public Mono<Void> actualizarHechos(String token, String fechaFiltro, Notificador n);
+    Mono<PPageOutputDTO> getAllHechos(PPageInputDTO p, String token);
+    Mono<SwaggerHechoOutputDTO> getHechoById(Long id, String token);
+    Mono<Void> actualizarHechos(String token, String fechaFiltro, Notificador n);
 
-    public Mono<Void> guardarHechos(PPageInputDTO p, String token, Notificador n);
+    void guardarHechos(PPageInputDTO p, String token, Notificador n);
 }

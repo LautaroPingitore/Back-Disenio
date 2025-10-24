@@ -44,9 +44,6 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                // 3. TODAS las rutas que coincidan (/priv/**) DEBEN estar autenticadas
-                .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
-
                 // 4. Agregamos ÚNICAMENTE el filtro de Admin a esta cadena
                 .addFilterBefore(adminTokenFilter, UsernamePasswordAuthenticationFilter.class);
 

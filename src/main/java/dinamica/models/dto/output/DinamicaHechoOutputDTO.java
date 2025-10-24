@@ -16,6 +16,7 @@ public class DinamicaHechoOutputDTO {
     private DLugarOutputDTO lugar;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
+    private Long idUsuario;
     private String nombreUsuario;
     private List<DMultimediaDTO> multimedia;
     private Boolean nuevo;

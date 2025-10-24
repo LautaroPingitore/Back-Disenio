@@ -96,17 +96,14 @@ public class SwaggerHechoService implements ISwaggerHechoService {
     }
 
     @Override
-    public Mono<Void> guardarHechos(PPageInputDTO p, String token, Notificador n) {
-        return this.getAllHechos(p, token)
-                .flatMap(pageOutputDTO -> {
-                    List<HechoProxy> hechos = pageOutputDTO.getData().stream()
-                            .map(hecho -> this.convertToHechoProxy((SwaggerHechoOutputDTO) hecho))
-                            .toList();
-
-                    this.enviarHechosAgregacion(hechos, n);
-
-                    return Mono.empty();
-                });
+    public void guardarHechos(PPageInputDTO p, String token, Notificador n) {
+        List<HechoProxy> hechos = this.getAllHechos(p, token)
+                .map(pageOutputDTO -> pageOutputDTO.getData().stream()
+                        .map(hechoDTO -> this.convertToHechoProxy((SwaggerHechoOutputDTO) hechoDTO))
+                        .toList()
+                )
+                .block();
+        this.enviarHechosAgregacion(hechos, n).block();
     }
 
     private HechoProxy convertToHechoProxy(SwaggerHechoOutputDTO swaggerHecho) {
@@ -127,11 +124,11 @@ public class SwaggerHechoService implements ISwaggerHechoService {
 
     private Mono<Void> enviarHechosAgregacion(List<HechoProxy> hechos, Notificador n) {
         WebClient webClient = WebClient.create(n.getUrl());
-        
+
         return webClient
                 .post()
                 .header(n.getHeader(), n.getToken())
-                .body(Mono.just(hechos), HechoProxy.class)
+                .bodyValue(hechos)
                 .retrieve()
                 .bodyToMono(Void.class)
                 .doOnError(error -> logger.error("Error notificando al subscriptor {}: {}", n.getUrl(), error.getMessage()))

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class NormalizadorService implements INormalizadorService {
@@ -21,7 +22,7 @@ public class NormalizadorService implements INormalizadorService {
     private IAgregacionHechoRepository hechoRepository;
 
     // Cahce de Map<StringNormalizado, StringRaiz>
-    private Map<String, String> cache;
+    private Map<String, String> cache = new ConcurrentHashMap<>();
 
     public NormalizadorService(INormalizadorRepository normalizadorRepository, INormalizador normalizador, IAgregacionHechoRepository hechoRepository) {
         this.normalizadorRepository = normalizadorRepository;
@@ -44,14 +45,34 @@ public class NormalizadorService implements INormalizadorService {
             return textoANormalizar;
         } else {
             String padre = this.cache.get(normal);
-            if(padre.equals(this.normalizador.limpiar(normal))) return padre;
+
+            if (padre == null) {
+                // La carrera ocurrió. El caché cambió.
+                // Actuamos como si la clave nunca hubiera existido.
+                return this.normalizar(textoANormalizar); // Re-intentamos (o creamos una nueva raíz)
+            }
+
+            if (padre.equalsIgnoreCase(textoANormalizar)) {
+                return padre;
+            }
 
             StringRaiz raiz = this.normalizadorRepository.findByRaiz(padre);
+
+            boolean yaEsHijo = raiz.getHijos().stream()
+                    .anyMatch(h -> h.getHijo().equalsIgnoreCase(textoANormalizar));
+
+            if (yaEsHijo) {
+                return padre;
+            }
+
             StringHijo hijo = new StringHijo();
+            hijo.setHijo(textoANormalizar);
+            hijo.setPadre(raiz);
+
             raiz.getHijos().add(hijo);
             this.normalizadorRepository.save(raiz);
 
-            return padre;
+            return padre; // Devuelve la raíz normalizada
         }
     }
 
@@ -110,7 +131,7 @@ public class NormalizadorService implements INormalizadorService {
     }
 
     private void cargarCacheCompleta() {
-        if(cache == null) cache = new HashMap<>();
+        this.cache.clear();
         List<StringRaiz> todasRaices = this.normalizadorRepository.findAll();
         for (StringRaiz raiz : todasRaices) {
             agregarRaizAlCache(raiz);

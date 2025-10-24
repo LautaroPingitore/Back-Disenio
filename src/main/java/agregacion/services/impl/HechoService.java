@@ -144,6 +144,7 @@ public class HechoService implements IHechoService {
             )
                     .multimedia(mult)
                     .fechaActualizacion(hecho.getFechaCarga())
+                    .idUsuario(hecho.getIdUsuario())
                     .build();
         }
 

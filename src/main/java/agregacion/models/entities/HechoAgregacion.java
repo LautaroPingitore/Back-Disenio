@@ -53,6 +53,9 @@ public class HechoAgregacion {
     @ElementCollection
     @CollectionTable(name = "multimedia_hecho", joinColumns = @JoinColumn(name = "hecho_id"))
     private List<MultimediaA> multimedia;
+
+    @Column(name = "id_usuario")
+    private Long idUsuario;
     
     @Enumerated(EnumType.STRING)
     @Column(name = "carga_origen", nullable = false)
@@ -107,8 +110,9 @@ public class HechoAgregacion {
         this.lugar = builder.lugar;
         this.fechaActualizacion = builder.fechaActualizacion;
 
-        this.etiquetas = List.of();
+        this.etiquetas = new ArrayList<>();
         this.multimedia = builder.multimedia;
+        this.idUsuario = builder.idUsuario;
     }
 
     public static class Builder {
@@ -124,7 +128,8 @@ public class HechoAgregacion {
 
         // Opcionales
         private List<MultimediaA> multimedia = List.of();
-        private Date fechaActualizacion;
+        private Date fechaActualizacion = null;
+        private Long idUsuario = null;
 
         public Builder(Long idFuente, String titulo, String descripcion, String categoria, LugarA lugar,Date fechaAcontecimiento, Date fechaCarga, CargaOrigen cargaOrigen) {
             this.idFuente = idFuente;
@@ -144,6 +149,11 @@ public class HechoAgregacion {
 
         public Builder fechaActualizacion(Date fechaActualizacion) {
             this.fechaActualizacion = fechaActualizacion;
+            return this;
+        }
+
+        public Builder idUsuario(Long  idUsuario) {
+            this.idUsuario = idUsuario;
             return this;
         }
 

@@ -1,6 +1,7 @@
 package proxy.controllers;
 
 import _exceptions.validators.FormatoFecha;
+import org.springframework.http.ResponseEntity;
 import proxy.models.dto.input.PPageInputDTO;
 import proxy.models.dto.output.PPageOutputDTO;
 import proxy.models.dto.output.SwaggerHechoOutputDTO;
@@ -56,7 +57,7 @@ public class SwaggerHechoController {
     }
 
     @GetMapping("/guardarHechos")
-    public Mono<Void> guardarHecho(
+    public ResponseEntity guardarHecho(
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer limit,
             @RequestHeader("Authorization") String token,
@@ -65,7 +66,8 @@ public class SwaggerHechoController {
             @RequestHeader("HEADER") String header
     ) {
         PPageInputDTO paginacion = new PPageInputDTO(page, limit);
-        return swaggerHechoService.guardarHechos(paginacion, this.extractToken(token), new Notificador(url, tokenApi, header));
+        swaggerHechoService.guardarHechos(paginacion, this.extractToken(token), new Notificador(url, tokenApi, header));
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body("Proceso de guardado iniciado");
     }
 
 
