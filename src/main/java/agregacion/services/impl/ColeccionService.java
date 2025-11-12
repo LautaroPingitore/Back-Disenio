@@ -14,6 +14,7 @@ import agregacion.models.entities.Criterios.CriterioSegunLugar;
 import agregacion.models.repositories.*;
 import agregacion.services.IColeccionService;
 import agregacion.services.INormalizadorService;
+import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
@@ -51,6 +52,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO) {
         var tituloExistente = this.coleccionRepository.findByTitulo(coleccionInputDTO.getTitulo());
         if(tituloExistente != null) {
@@ -132,6 +134,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public ColeccionOutputDTO update(Long id, UpdateColeccionInputDTO coleccion) {
         var coleccionExistente = this.coleccionRepository.findById(id).orElse(null);
         if(coleccionExistente == null){
@@ -292,17 +295,16 @@ public class ColeccionService implements IColeccionService {
 
     private void agregarHechos(Coleccion coleccion) {
         List<HechoAgregacion> hechos = this.hechosRepository.findAll();
-        List<HechoAgregacion> hechosColeccion = hechos.stream()
+
+        hechos.stream()
                 .filter(h -> {
                     return coleccion.getFuentes().contains(h.getCargaOrigen());
                 })
                 .filter(coleccion::cumpleTodosLosCriterios)
-                .peek(h -> {
+                .forEach(h -> {
                     h.agregarColeccion(coleccion);
-                    this.hechosRepository.save(h);
                     coleccion.agregarHecho(h);
-                })
-                .toList();
+                });
     }
 
     private void actualizarHechosEliminados(List<HechoAgregacion> hechosRemovidos, String idColeccion) {

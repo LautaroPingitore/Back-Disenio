@@ -104,6 +104,8 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
         this.hechosRepository.save(hechoNuevo);
         var dto = DinamicaHechoOutputDTO.from(hechoNuevo);
+        dto.setIdUsuario(usuario != null ? usuario.getId() : null);
+        dto.setAnonimo(hechoInputDTO.getPublicadoAnonimo());
 
         this.notificar(dto, true);
 

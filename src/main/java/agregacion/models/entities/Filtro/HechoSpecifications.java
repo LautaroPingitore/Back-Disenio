@@ -21,7 +21,7 @@ public class HechoSpecifications {
 
     public static Specification<HechoAgregacion> conCategoria(String categoria) {
         return (root, query, criteriaBuilder) ->
-                criteriaBuilder.equal(root.get("categoria").get("nombre"), categoria);
+                criteriaBuilder.equal(root.get("categoria"), categoria);
     }
 
     /**

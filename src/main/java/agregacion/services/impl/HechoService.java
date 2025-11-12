@@ -27,6 +27,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
@@ -72,6 +73,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public PageOutputDTO getHechos(Pageable paginacion, FiltroInputDTO filtroDTO) {
         Specification<HechoAgregacion> spec = Specification.where(null);
 
@@ -160,6 +162,9 @@ public class HechoService implements IHechoService {
                     .fechaActualizacion(hecho.getFechaCarga())
                     .idUsuario(hecho.getIdUsuario())
                     .build();
+
+            agregacion.setIdUsuario(hecho.getIdUsuario() != null ? hecho.getIdUsuario() : null);
+            agregacion.setAnonimo(hecho.getAnonimo() != null ? hecho.getAnonimo() : true);
         }
 
         this.hechoRepository.save(agregacion);

@@ -56,6 +56,9 @@ public class HechoAgregacion {
 
     @Column(name = "id_usuario")
     private Long idUsuario;
+
+    @Column(name = "anonimo")
+    private Boolean anonimo;
     
     @Enumerated(EnumType.STRING)
     @Column(name = "carga_origen", nullable = false)
@@ -113,6 +116,7 @@ public class HechoAgregacion {
         this.etiquetas = new ArrayList<>();
         this.multimedia = builder.multimedia;
         this.idUsuario = builder.idUsuario;
+        this.anonimo = true;
     }
 
     public static class Builder {

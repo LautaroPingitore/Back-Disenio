@@ -23,7 +23,7 @@ public class PublicHechoController {
         return "Hecho Controller is up and running!";
     }
 
-    @GetMapping()
+    @GetMapping
     public ResponseEntity<?> getHechos(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit,

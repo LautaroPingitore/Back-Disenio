@@ -18,5 +18,6 @@ public class HechoDinamicaInputDTO {
     private Date fechaCarga;
     private List<MultimediaDTO> multimedia;
     private Long idUsuario;
+    private Boolean anonimo;
     private Boolean nuevo;
 }

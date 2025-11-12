@@ -18,6 +18,8 @@ public class DinamicaHechoOutputDTO {
     private Date fechaCarga;
     private Long idUsuario;
     private String nombreUsuario;
+    private Long usuarioId;
+    private Boolean anonimo;
     private List<DMultimediaDTO> multimedia;
     private Boolean nuevo;
 
