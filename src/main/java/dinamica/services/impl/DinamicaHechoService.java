@@ -74,7 +74,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
         List<MultimediaD> multimedias = new ArrayList<>();
         hechoInputDTO.getMultimedia().forEach(m -> {
-            MultimediaD multimedia = new MultimediaD(m.getDescripcion(), m.getUrl());
+            MultimediaD multimedia = new MultimediaD(m.getUrl(), m.getDescripcion());
             multimedias.add(multimedia);
         });
 

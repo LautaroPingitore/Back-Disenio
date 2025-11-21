@@ -23,6 +23,7 @@ public class HechoAgregacionOutputDTO {
     private List<MultimediaDTO> multimedia;
     private String cargaOrigen;
     private Long idUsuario;
+    private Boolean anonimo;
     private List<String> coleccionesEnLasQueEsta;
 
     public static HechoAgregacionOutputDTO toOutputDTO(HechoAgregacion hecho) {
@@ -50,6 +51,7 @@ public class HechoAgregacionOutputDTO {
             hechoAgregacionOutputDTO.setIdUsuario(hecho.getIdUsuario());
         }
 
+        hechoAgregacionOutputDTO.setAnonimo(hecho.getAnonimo());
         hechoAgregacionOutputDTO.setCargaOrigen(hecho.getCargaOrigen().toString());
         hechoAgregacionOutputDTO.setColeccionesEnLasQueEsta(hecho.getColeccionesEnLasQueEsta().stream().map(Coleccion::getId).toList());
 
