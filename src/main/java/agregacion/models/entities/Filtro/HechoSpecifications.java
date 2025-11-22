@@ -1,9 +1,6 @@
 package agregacion.models.entities.Filtro;
 
-import agregacion.models.entities.CargaOrigen;
-import agregacion.models.entities.Coleccion;
-import agregacion.models.entities.HechoAgregacion;
-import agregacion.models.entities.LugarA;
+import agregacion.models.entities.*;
 import jakarta.persistence.criteria.Join;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -16,6 +13,26 @@ public class HechoSpecifications {
             Join<HechoAgregacion, Coleccion> coleccionJoin = root.join("coleccionesEnLasQueEsta");
             // Y luego filtramos por el ID de la colección.
             return criteriaBuilder.equal(coleccionJoin.get("id"), idColeccion);
+        };
+    }
+
+    /**
+     * Filtra los hechos que tengan una etiqueta cuyo nombre sea igual
+     * al nombre del metodo de consenso (ej: "Curacion Basica", "Mayoria Simple").
+     */
+    public static Specification<HechoAgregacion> esCurado(String nombreMetodoConsenso) {
+        return (root, query, criteriaBuilder) -> {
+            // 1. Evitamos duplicados en la paginación (importante en Joins ManyToMany)
+            query.distinct(true);
+
+            // 2. Hacemos JOIN con la lista de etiquetas
+            // Asumo que en tu entidad HechoAgregacion la lista se llama "etiquetas"
+            // Si se llama de otra forma (ej: "tags"), cambia "etiquetas" por el nombre correcto.
+            Join<HechoAgregacion, EtiquetaA> etiquetasJoin = root.join("etiquetas");
+
+            // 3. Comparamos el nombre de la etiqueta con el string del consenso
+            // Asumo que en tu entidad Etiqueta el campo se llama "nombre" o "texto"
+            return criteriaBuilder.equal(etiquetasJoin.get("nombre"), nombreMetodoConsenso);
         };
     }
 

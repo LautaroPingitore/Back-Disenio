@@ -8,12 +8,14 @@ import agregacion.models.dto.output.ColeccionOutputDTO;
 import agregacion.models.dto.output.PageOutputDTO;
 import agregacion.models.entities.*;
 import agregacion.models.entities.Consenso.*;
+import agregacion.models.entities.Criterios.CriterioDePertenencia;
 import agregacion.models.entities.Criterios.CriterioSegunCategoria;
 import agregacion.models.entities.Criterios.CriterioSegunFecha;
 import agregacion.models.entities.Criterios.CriterioSegunLugar;
 import agregacion.models.repositories.*;
 import agregacion.services.IColeccionService;
 import agregacion.services.INormalizadorService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +41,11 @@ public class ColeccionService implements IColeccionService {
     private IAgregacionHechoRepository hechosRepository;
     private INormalizadorService normalizadorService;
 
+    @Value("${metadata.fuentes}")
+    private Integer cantFuentes;
+
     private Map<String, ConsensoBasico> estrategiasConsenso = Map.of(
+            "BASICO", new Basico(),
             "MULTIPLESMENCIONES", new MultiplesMenciones(),
             "MAYORIASIMPLE", new MayoriaSimple(),
             "ABSOLUTA", new Absoluta()
@@ -80,7 +86,11 @@ public class ColeccionService implements IColeccionService {
             if(metodo == null) {
                 throw new BadRequestException("Metodo de consenso no valido (Valores validos: Multiples Menciones, Mayoria Simple, Absoluta)");
             }
+            metodo.setCantFuentes(this.cantFuentes);
 
+            coleccion.setMetodoConsenso(metodo);
+        } else {
+            ConsensoBasico metodo = this.estrategiasConsenso.get("BASICO");
             coleccion.setMetodoConsenso(metodo);
         }
 
@@ -137,102 +147,113 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public PageOutputDTO getColeccionesDestacadas(Pageable paginacion) {
         var colecciones = this.coleccionRepository.findAllByEliminadoIsFalseAndHechosIsNotEmptyOrderByFechaCargaDesc(paginacion);
-        return null;
+        var coleccionesDTO = colecciones.stream()
+                .map(ColeccionOutputDTO::toOutputDTO)
+                .toList();
+
+        return new PageOutputDTO(
+                colecciones.getTotalPages(),
+                colecciones.getTotalElements(),
+                paginacion.getPageNumber(),
+                new ArrayList<>(coleccionesDTO)
+        );
     }
 
     @Override
     @Transactional("agregacionTransactionManager")
-    public ColeccionOutputDTO update(Long id, UpdateColeccionInputDTO coleccion) {
-        var coleccionExistente = this.coleccionRepository.findById(id).orElse(null);
-        if(coleccionExistente == null){
+    public ColeccionOutputDTO update(String id, UpdateColeccionInputDTO coleccion) {
+        var coleccionExistente = this.coleccionRepository.findById(id);
+        if (coleccionExistente == null) {
             throw new NotFoundException("Coleccion no existente");
         }
 
-        if(coleccion.getTitulo() != null) {
+        // 1. Validar Título
+        if (coleccion.getTitulo() != null) {
             var tituloExistente = this.coleccionRepository.findByTitulo(coleccion.getTitulo());
-            if(tituloExistente != null) {
+            if (tituloExistente != null && !tituloExistente.getId().equals(id)) { // Importante: chequear que no sea la misma colección
                 throw new ConflictException("Titulo existente");
             }
             coleccionExistente.setTitulo(coleccion.getTitulo());
         }
 
-        if(coleccion.getDescripcion() != null) {
+        // 2. Actualizar Descripción
+        if (coleccion.getDescripcion() != null) {
             coleccionExistente.setDescripcion(coleccion.getDescripcion());
         }
 
-        if(coleccion.getCriterios() != null) {
-            var hechosViejos = coleccionExistente.getHechos();
+        // Flag para saber si tenemos que recalcular los hechos
+        boolean requiereRecalculo = false;
 
+        // 3. Actualizar Criterios
+        if (coleccion.getCriterios() != null) {
             this.asignarCriteriosPertenenciaDTO(coleccionExistente, coleccion.getCriterios());
-            coleccionExistente.refactorizarHechosQueCumplenCriterios();
-
-            var hechosEliminados = hechosViejos.stream()
-                    .filter(h -> !coleccionExistente.getHechos().contains(h))
-                    .collect(Collectors.toList());
-
-            this.hechosRepository.getHechosSinColeccion()
-                    .forEach(h -> {
-                        if (coleccionExistente.getFuentes().contains(h.getCargaOrigen())
-                                && coleccionExistente.cumpleTodosLosCriterios(h)
-                                && !coleccionExistente.estaEnColeccion(h.getId())) {
-                            h.agregarColeccion(coleccionExistente);
-                            coleccionExistente.agregarHecho(h);
-                            this.hechosRepository.save(h);
-                        }
-                    });
-            this.coleccionRepository.save(coleccionExistente);
-
-            if(!hechosViejos.isEmpty()) this.actualizarHechosEliminados(hechosEliminados, coleccionExistente.getId());
-
-            this.agregarHechos(coleccionExistente);
+            requiereRecalculo = true;
         }
 
-        if(coleccion.getFuentes() != null && !coleccion.getFuentes().isEmpty()) {
-            var fuentes = new ArrayList<CargaOrigen>();
+        // 4. Actualizar Fuentes
+        if (coleccion.getFuentes() != null && !coleccion.getFuentes().isEmpty()) {
+            var nuevasFuentes = new ArrayList<CargaOrigen>();
             coleccion.getFuentes().forEach(f -> {
                 CargaOrigen fuente = StringToCargaOrigen.ParsearCargaOrigen(f.toUpperCase().replaceAll(" ", ""));
                 if (fuente == null) {
                     throw new BadRequestException("Fuente no valida (Valores validos: Dinamica, Estatica, Proxy)");
                 }
-                fuentes.add(fuente);
+                nuevasFuentes.add(fuente);
+            });
+            // Usamos clear y addAll por seguridad, aunque setFuentes suele fallar menos si no es Entity
+            coleccionExistente.getFuentes().clear();
+            coleccionExistente.getFuentes().addAll(nuevasFuentes);
+            requiereRecalculo = true;
+        }
+
+        // 5. Actualizar Consenso
+        if (coleccion.getMetodoConsenso() != null) {
+            var estrategia = coleccion.getMetodoConsenso().toUpperCase().replaceAll(" ", "");
+            ConsensoBasico metodo = this.estrategiasConsenso.get(estrategia);
+            if (metodo == null) {
+                throw new BadRequestException("Metodo de consenso no valido");
+            }
+            coleccionExistente.setMetodoConsenso(metodo);
+            // Cambiar el consenso no necesariamente cambia qué hechos pertenecen,
+            // pero sí podría cambiar el estado de "curado", depende de tu lógica.
+        }
+
+        // 6. LÓGICA CENTRALIZADA DE RECALCULO (Se ejecuta una sola vez)
+        if (requiereRecalculo) {
+            // A. Guardamos copia de los hechos actuales ANTES de refactorizar
+            var hechosAntesDeRefactorizar = new ArrayList<>(coleccionExistente.getHechos());
+
+            coleccionExistente.refactorizarHechosQueCumplenCriterios();
+
+            var hechosDespuesDeRefactorizar = coleccionExistente.getHechos(); // Lista viva
+            var hechosEliminados = hechosAntesDeRefactorizar.stream()
+                    .filter(h -> !hechosDespuesDeRefactorizar.contains(h))
+                    .toList();
+
+            this.hechosRepository.getHechosSinColeccion().forEach(h -> {
+                if (coleccionExistente.getFuentes().contains(h.getCargaOrigen())
+                        && coleccionExistente.cumpleTodosLosCriterios(h)
+                        && !coleccionExistente.estaEnColeccion(h.getId())) {
+
+                    h.agregarColeccion(coleccionExistente);
+                    coleccionExistente.agregarHecho(h);
+                    this.hechosRepository.save(h);
+                }
             });
 
-            coleccionExistente.setFuentes(fuentes);
-
-            var hechosViejos = coleccionExistente.getHechos();
-            coleccionExistente.refactorizarHechosQueCumplenCriterios();
-            var hechosRemovidos = hechosViejos.stream()
-                    .filter(h -> !coleccionExistente.getHechos().contains(h))
-                    .collect(Collectors.toList());
-
-            this.hechosRepository.getHechosSinColeccion()
-                    .forEach(h -> {
-                        if (coleccionExistente.getFuentes().contains(h.getCargaOrigen())
-                                && coleccionExistente.cumpleTodosLosCriterios(h)
-                                && !coleccionExistente.estaEnColeccion(h.getId())) {
-                            h.agregarColeccion(coleccionExistente);
-                            coleccionExistente.agregarHecho(h);
-                            this.hechosRepository.save(h);
-                        }
-                    });
             this.coleccionRepository.save(coleccionExistente);
 
-            this.actualizarHechosEliminados(hechosRemovidos, coleccionExistente.getId());
-        }
-
-        if(coleccion.getMetodoConsenso() != null) {
-            var estartegia = coleccion.getMetodoConsenso().toUpperCase().replaceAll(" ", "");
-            ConsensoBasico metodo = this.estrategiasConsenso.get(estartegia);
-            if(metodo == null) {
-                throw new BadRequestException("Metodo de consenso no valido (Valores validos: Multiples Menciones, Mayoria Simple, Absoluta)");
+            if (!hechosEliminados.isEmpty()) {
+                this.actualizarHechosEliminados(hechosEliminados, coleccionExistente.getId());
             }
 
-            coleccionExistente.setMetodoConsenso(metodo);
+            this.agregarHechos(coleccionExistente);
+        } else {
+            this.coleccionRepository.save(coleccionExistente);
         }
-
-        this.coleccionRepository.save(coleccionExistente);
 
         return ColeccionOutputDTO.toOutputDTO(coleccionExistente);
     }
@@ -271,35 +292,38 @@ public class ColeccionService implements IColeccionService {
     }
 
     private void asignarCriteriosPertenenciaDTO(Coleccion coleccion, CriterioPertenenciaInputDTO c) {
-        if(!coleccion.getCriterios().isEmpty()) {
-            coleccion.setCriterios(new ArrayList<>());
+        // CORRECCIÓN CRÍTICA: No usar setCriterios(new ArrayList). Usar clear().
+        if (coleccion.getCriterios() != null) {
+            coleccion.getCriterios().clear();
         }
 
-        if(c.getCategoria() != null) {
-            String nombreCat = this.normalizadorService.normalizar(c.getCategoria());
+        List<CriterioDePertenencia> nuevosCriterios = new ArrayList<>();
 
+        if (c.getCategoria() != null) {
+            String nombreCat = this.normalizadorService.normalizar(c.getCategoria());
             CriterioSegunCategoria criterio = new CriterioSegunCategoria();
             criterio.setCategoria(nombreCat);
-            coleccion.agregarCriterio(criterio);
+            nuevosCriterios.add(criterio);
         }
 
-        if(c.getLugar() != null) {
+        if (c.getLugar() != null) {
             CriterioSegunLugar criterio = new CriterioSegunLugar();
             criterio.setLocalidad(c.getLugar().getLocalidad());
             criterio.setCiudad(c.getLugar().getCiudad());
             criterio.setProvincia(c.getLugar().getProvincia());
-
-            coleccion.agregarCriterio(criterio);
+            nuevosCriterios.add(criterio);
         }
 
-        if(c.getFecha() != null) {
+        if (c.getFecha() != null) {
             Date fechaInicio = ParseFecha.parseFecha(c.getFecha().getFechaInicio());
             Date fechaFin = ParseFecha.parseFecha(c.getFecha().getFechaFin());
             CriterioSegunFecha criterio = new CriterioSegunFecha();
             criterio.setFechaInicio(fechaInicio);
             criterio.setFechaFin(fechaFin);
-            coleccion.agregarCriterio(criterio);
+            nuevosCriterios.add(criterio);
         }
+
+        coleccion.getCriterios().addAll(nuevosCriterios);
     }
 
     private void agregarHechos(Coleccion coleccion) {

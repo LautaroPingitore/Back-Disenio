@@ -13,7 +13,7 @@ public interface IColeccionService {
     ColeccionOutputDTO getColeccionById(Long id);
     PageOutputDTO getAllColecciones(Pageable paginacion);
     PageOutputDTO getColeccionesDestacadas(Pageable paginacion);
-    ColeccionOutputDTO update(Long id, UpdateColeccionInputDTO coleccion);
+    ColeccionOutputDTO update(String id, UpdateColeccionInputDTO coleccion);
     void deleteById(Long id);
 
     Mono<Void> refactorizarHechosColeccion();

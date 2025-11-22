@@ -111,13 +111,12 @@ public class HechoService implements IHechoService {
             }
             spec = spec.and(HechoSpecifications.perteneceAColeccion(c.getId()));
 
-            hechosFiltrados = this.hechoRepository.findAll(spec, paginacion);
-            if(filtroDTO.getModoNavegacion().isPresent() && filtroDTO.getModoNavegacion().get().equals("CURADA")) {
-                hechosFiltrados.stream().filter(h -> h.estaCurado(c.getMetodoConsenso().getString()));
+            if (filtroDTO.getBusquedaCurada() && !c.getMetodoConsenso().getString().equals("basico")) {
+                String nombreConsenso = c.getMetodoConsenso().getString();
+                spec = spec.and(HechoSpecifications.esCurado(nombreConsenso));
             }
-        } else {
-            hechosFiltrados = this.hechoRepository.findAll(spec, paginacion);
         }
+        hechosFiltrados = this.hechoRepository.findAll(spec, paginacion);
 
         return new PageOutputDTO(
                 hechosFiltrados.getTotalPages(),
@@ -181,7 +180,7 @@ public class HechoService implements IHechoService {
                 List<MultimediaA> nuevasMult = hecho.getMultimedia().stream()
                         .map(MultimediaA::fromDTO)
                         .toList();
-                agregacion.setMultimedia(nuevasMult);
+                agregacion.setMultimedia(new ArrayList<>(nuevasMult));
             }
 
             agregacion.setFechaActualizacion(hecho.getFechaCarga() != null ? hecho.getFechaCarga() : Date.valueOf(java.time.LocalDate.now()));

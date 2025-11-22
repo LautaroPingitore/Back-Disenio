@@ -47,7 +47,7 @@ public class PublicColeccionController {
         if(size == null || size < 1) size = 10;
 
         Pageable paginacion = PageRequest.of(page - 1, size);
-        var col = this.coleccionService.getAllColecciones(paginacion);
+        var col = this.coleccionService.getColeccionesDestacadas(paginacion);
         return ResponseEntity.status(200).body(col);
     }
 

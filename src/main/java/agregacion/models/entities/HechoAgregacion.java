@@ -99,10 +99,6 @@ public class HechoAgregacion {
         return false;
     }
 
-    public boolean estaCurado(String nombreModoCuracion) {
-        return this.etiquetas.stream().anyMatch(e -> e.getNombre().equals(nombreModoCuracion));
-    }
-
     private HechoAgregacion(Builder builder) {
         this.idFuente = builder.idFuente;
         this.titulo = builder.titulo;

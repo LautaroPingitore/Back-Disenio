@@ -35,10 +35,11 @@ public class PublicHechoController {
             @RequestParam(required = false) String ciudad,
             @RequestParam(required = false) String provincia,
             @RequestParam(required = false) String cargaOrigen,
-            @RequestParam(required = false) String modoNavegacion
+            @RequestParam(required = false) Boolean busquedaCurada
     ) {
         if(page == null || page < 1) page = 1;
         if(limit == null || limit < 1) limit = 10;
+        if(busquedaCurada == null) busquedaCurada = false;
 
         Pageable paginacion = PageRequest.of(page - 1, limit);
         FiltroInputDTO filtro = new FiltroInputDTO(
@@ -50,7 +51,7 @@ public class PublicHechoController {
                 ciudad,
                 provincia,
                 cargaOrigen,
-                modoNavegacion
+                busquedaCurada
         );
 
         try {

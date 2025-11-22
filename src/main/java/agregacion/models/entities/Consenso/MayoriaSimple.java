@@ -16,6 +16,6 @@ public class MayoriaSimple extends ConsensoBasico {
 
     @Override
     public String getString() {
-        return "Curacion Mayoria Simple";
+        return "mayoria_simple";
     }
 }

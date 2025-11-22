@@ -35,13 +35,17 @@ public class ColeccionOutputDTO {
         var listaHechos = new ArrayList<>(coleccion.getHechos());
         final int pageSize = 5;
         int totalPages = (listaHechos.size() + pageSize - 1) / pageSize;
-        List<?> pageContent = listaHechos.subList(0, Math.min(listaHechos.size(), pageSize));
+        var paginaEntidades = listaHechos.subList(0, Math.min(listaHechos.size(), pageSize));
+
+        List<HechoAgregacionOutputDTO> paginaDTOs = paginaEntidades.stream()
+                .map(HechoAgregacionOutputDTO::toOutputDTO)
+                .toList();
 
         coleccionOutputDTO.setHechos(new PageOutputDTO(
                 totalPages,
                 (long) listaHechos.size(),
                 1,
-                new ArrayList<>(pageContent)
+                new ArrayList<>(paginaDTOs)
         ));
 
         return coleccionOutputDTO;

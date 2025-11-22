@@ -16,6 +16,6 @@ public class MultiplesMenciones extends ConsensoBasico {
 
     @Override
     public String getString() {
-        return "Curacion Multiples Menciones";
+        return "multiples_menciones";
     }
 }

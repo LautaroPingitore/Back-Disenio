@@ -50,7 +50,7 @@ public class ColeccionController {
 
     @PutMapping("/{idColeccion}")
     public ResponseEntity<ColeccionOutputDTO> updateColeccion(
-            @PathVariable Long idColeccion,
+            @PathVariable String idColeccion,
             @Valid @RequestBody UpdateColeccionInputDTO coleccionInputDTO
     ) {
         try {
