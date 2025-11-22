@@ -96,6 +96,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public ColeccionOutputDTO getColeccionById(Long id) {
         Coleccion coleccion = this.coleccionRepository.findById(id).orElse(null);
         if (coleccion == null || coleccion.getEliminado()) {
@@ -105,6 +106,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public void deleteById(Long id) {
         Coleccion coleccion = this.coleccionRepository.findById(id).orElse(null);
         if(coleccion == null) {
@@ -119,6 +121,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public PageOutputDTO getAllColecciones(Pageable paginacion) {
         var colecciones = this.coleccionRepository.findAllByEliminadoIsFalse(paginacion);
         var coleccionesDTO = colecciones.stream()

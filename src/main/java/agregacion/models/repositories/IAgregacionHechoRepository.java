@@ -15,6 +15,7 @@ import java.util.List;
 
 @Repository
 public interface IAgregacionHechoRepository extends JpaRepository<HechoAgregacion, Long>, JpaSpecificationExecutor<HechoAgregacion> {
+    Page<HechoAgregacion> findAllByEstaDisponibleIsTrueAndMultimediaNotEmptyOrderByFechaAcontecimientoDesc(Pageable pageable);
     Long countAllByEstaDisponibleIsTrue();
     List<HechoAgregacion> findAllByEstaDisponibleIsTrue(Pageable pageable);
     HechoAgregacion findByIdFuenteAndCargaOrigen(Long idFuente, CargaOrigen cargaOrigen);

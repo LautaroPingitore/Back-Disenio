@@ -26,6 +26,7 @@ public class PublicEliminacionController {
     }
 
     @PostMapping
+
     public ResponseEntity<?> crearSolicitud(
             @Valid @RequestBody SolicitudInputDTO solicitudInputDTO
     ) {

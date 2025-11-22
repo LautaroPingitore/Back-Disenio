@@ -12,6 +12,7 @@ import java.util.List;
 
 public interface IHechoService {
     PageOutputDTO getHechos(Pageable paginacion, FiltroInputDTO filtroDTO);
+    PageOutputDTO getHechosDestacados(Pageable paginacion);
     void crearHechoDinamica(HechoDinamicaInputDTO hecho);
     void crearHechosEstatica(List<HechoEstaticaInputDTO> hechos);
     void crearHechosProxy(List<HechoProxyInputDTO> hechos);

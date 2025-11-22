@@ -127,6 +127,20 @@ public class HechoService implements IHechoService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
+    public PageOutputDTO getHechosDestacados(Pageable paginacion) {
+        Page<HechoAgregacion> hechosDestacados = this.hechoRepository.findAllByEstaDisponibleIsTrueAndMultimediaNotEmptyOrderByFechaAcontecimientoDesc(paginacion);
+
+        return new PageOutputDTO(
+                hechosDestacados.getTotalPages(),
+                hechosDestacados.getTotalElements(),
+                paginacion.getPageNumber(),
+                hechosDestacados.getContent().stream().map(HechoAgregacionOutputDTO::toOutputDTO).toList()
+        );
+    }
+
+    @Override
+    @Transactional("agregacionTransactionManager")
     public void crearHechoDinamica(HechoDinamicaInputDTO hecho) {
         HechoAgregacion agregacion = this.hechoRepository.findByIdFuenteAndCargaOrigen(hecho.getId(), CargaOrigen.DINAMICA);
         if(agregacion != null) {
@@ -171,6 +185,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public void crearHechosEstatica(List<HechoEstaticaInputDTO> hechos) {
         AtomicReference<Integer> errores = new AtomicReference<>(0);
 
@@ -205,6 +220,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public void crearHechosProxy(List<HechoProxyInputDTO> hechos) {
         AtomicReference<Integer> actualizaciones = new AtomicReference<>(0);
 
@@ -243,6 +259,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public Mono<Void> consensuarHechos() {
         List<HechoAgregacion> hechos = this.hechoRepository.findAll();
         this.consensos.forEach(c -> {

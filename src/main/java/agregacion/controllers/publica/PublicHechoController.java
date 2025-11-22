@@ -60,4 +60,17 @@ public class PublicHechoController {
             return ResponseEntity.status(404).body(n.getMessage());
         }
     }
+
+    @GetMapping("/destacados")
+    public ResponseEntity<?> getHechosDestacados(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer limit
+    ) {
+        if(page == null || page < 1) page = 1;
+        if(limit == null || limit < 1) limit = 10;
+
+        Pageable paginacion = PageRequest.of(page - 1, limit);
+        var pag = this.hechoService.getHechosDestacados(paginacion);
+        return ResponseEntity.status(HttpStatus.OK).body(pag);
+    }
 }
