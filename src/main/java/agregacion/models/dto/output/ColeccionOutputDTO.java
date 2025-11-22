@@ -14,7 +14,7 @@ public class ColeccionOutputDTO {
     private List<String> fuentes = new ArrayList<>();
     private CriterioPertenenciaOutputDTO criterios;
     private String metodoConsenso;
-    private List<HechoAgregacionOutputDTO> hechos;
+    private PageOutputDTO hechos;
 
     public static ColeccionOutputDTO toOutputDTO(Coleccion coleccion) {
         ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
@@ -32,11 +32,17 @@ public class ColeccionOutputDTO {
             coleccionOutputDTO.setMetodoConsenso(coleccion.getMetodoConsenso().getString());
         }
 
-        coleccionOutputDTO.setHechos(new ArrayList<>());
-        coleccion.getHechosDisponibles().forEach(hecho -> {
-            var hechoOutputDTO = HechoAgregacionOutputDTO.toOutputDTO(hecho);
-            coleccionOutputDTO.getHechos().add(hechoOutputDTO);
-        });
+        var listaHechos = new ArrayList<>(coleccion.getHechos());
+        final int pageSize = 5;
+        int totalPages = (listaHechos.size() + pageSize - 1) / pageSize;
+        List<?> pageContent = listaHechos.subList(0, Math.min(listaHechos.size(), pageSize));
+
+        coleccionOutputDTO.setHechos(new PageOutputDTO(
+                totalPages,
+                (long) listaHechos.size(),
+                1,
+                new ArrayList<>(pageContent)
+        ));
 
         return coleccionOutputDTO;
     }

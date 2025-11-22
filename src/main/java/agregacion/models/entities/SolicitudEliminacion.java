@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
+import java.sql.Date;
 
 @Data
 @NoArgsConstructor
@@ -33,7 +33,7 @@ public class SolicitudEliminacion {
         this.hecho = builder.hecho;
         this.justificacion = builder.justificacion;
         this.estado = EstadoSolicitud.PENDIENTE;
-        this.fechaCreacion = new Date();
+        this.fechaCreacion = new Date(System.currentTimeMillis());
     }
 
     public void manejarSolicitud(Boolean seElimina) {

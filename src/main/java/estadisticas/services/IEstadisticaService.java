@@ -3,7 +3,7 @@ package estadisticas.services;
 import estadisticas.models.dto.api.hechos.HechoAgregacionResponse;
 import estadisticas.models.dto.api.spam.SpamResponse;
 
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 public interface IEstadisticaService {

@@ -20,6 +20,21 @@ public class DinamicaSubscriptorController {
 
     public DinamicaSubscriptorController(IDinamicaHechoService hechoService) {
         this.hechoService = hechoService;
+
+        var url = "http://localhost:8080/agre/priv/hechos/dinamica";
+        var header = "X-ADMIN-TOKEN";
+        var token = "GRUPO-28";
+        if(!this.hechoService.estaSuscripto(url)) {
+            var subscriptor = new SubscriptorInputDTO();
+            subscriptor.setUrl(url);
+            subscriptor.setHeader(header);
+            subscriptor.setToken(token);
+            try {
+                this.hechoService.suscribir(subscriptor);
+            } catch (ConflictException e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
 
     @PostMapping("/subscribe")

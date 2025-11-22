@@ -8,7 +8,7 @@ import jakarta.persistence.*;
 
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 @Data
@@ -76,7 +76,9 @@ public class HechoAgregacion {
         }
     }
 
-    public void eliminarColeccion(String id) { this.coleccionesEnLasQueEsta.removeIf(c -> c.getId().equals(id)); }
+    public void eliminarColeccion(String id) {
+        this.coleccionesEnLasQueEsta.removeIf(c -> c.getId().equals(id));
+    }
 
     public void eliminarHecho() {
         this.estaDisponible = false;

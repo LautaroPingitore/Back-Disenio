@@ -5,7 +5,7 @@ import io.jsonwebtoken.security.Keys;
 import lombok.Getter;
 
 import java.security.Key;
-import java.util.Date;
+import java.sql.Date;
 
 public class JwtUtil {
     @Getter

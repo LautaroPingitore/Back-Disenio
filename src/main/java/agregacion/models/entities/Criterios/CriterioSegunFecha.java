@@ -9,7 +9,7 @@ import agregacion.models.entities.HechoAgregacion;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Date;
+import java.sql.Date;
 
 @Getter @Setter
 @Entity @DiscriminatorValue("segun_fecha")

@@ -5,7 +5,7 @@ import agregacion.models.entities.EstadoSolicitud;
 import lombok.Data;
 import agregacion.models.entities.SolicitudEliminacion;
 
-import java.util.Date;
+import java.sql.Date;
 
 
 @Data

@@ -4,7 +4,7 @@ import dinamica.models.dto.DMultimediaDTO;
 import lombok.Data;
 import dinamica.models.entities.HechoDinamica;
 
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 @Data

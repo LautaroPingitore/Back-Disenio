@@ -13,6 +13,7 @@ import java.util.Optional;
 @Repository
 public interface IColeccionRepository extends JpaRepository<Coleccion, Long> {
     Page<Coleccion> findAllByEliminadoIsFalse(Pageable pageable);
+    Page<Coleccion> findAllByEliminadoIsFalseAndHechosIsNotEmptyOrderByFechaCargaDesc(Pageable pageable);
     Long countByEliminadoIsFalse();
     Coleccion findByTitulo(String titulo);
     Coleccion findById(String id);

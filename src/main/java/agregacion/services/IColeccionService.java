@@ -12,6 +12,7 @@ public interface IColeccionService {
     ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO);
     ColeccionOutputDTO getColeccionById(Long id);
     PageOutputDTO getAllColecciones(Pageable paginacion);
+    PageOutputDTO getColeccionesDestacadas(Pageable paginacion);
     ColeccionOutputDTO update(Long id, UpdateColeccionInputDTO coleccion);
     void deleteById(Long id);
 

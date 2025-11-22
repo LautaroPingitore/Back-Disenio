@@ -137,6 +137,12 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
+    public PageOutputDTO getColeccionesDestacadas(Pageable paginacion) {
+        var colecciones = this.coleccionRepository.findAllByEliminadoIsFalseAndHechosIsNotEmptyOrderByFechaCargaDesc(paginacion);
+        return null;
+    }
+
+    @Override
     @Transactional("agregacionTransactionManager")
     public ColeccionOutputDTO update(Long id, UpdateColeccionInputDTO coleccion) {
         var coleccionExistente = this.coleccionRepository.findById(id).orElse(null);

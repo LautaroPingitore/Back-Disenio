@@ -14,6 +14,7 @@ import dinamica.models.entities.*;
 import dinamica.models.entities.pub_sub.Publicador;
 import dinamica.models.entities.pub_sub.Subscriptor;
 import dinamica.models.repositories.*;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import utils.ParseFecha;
 import org.slf4j.Logger;
@@ -57,6 +58,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     @Override
+    @Transactional("dinamicaTransactionManager")
     public DinamicaHechoOutputDTO create(DinamicaHechoInputDTO hechoInputDTO) {
         HechoDinamica hechoExistente = this.hechosRepository.findByTitulo(hechoInputDTO.getTitulo());
         if(hechoExistente != null) {
@@ -113,6 +115,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     @Override
+    @Transactional("dinamicaTransactionManager")
     public SolicitudCambioOutputDTO update(Long idHecho, SolicitudCambioInputDTO solicitudInput, Long idUsuario) {
         Usuario usuario = this.usuarioRepository.findById(idUsuario).orElse(null);
         if(usuario == null || usuario.getRol() != Rol.CONTRIBUYENTE) {
@@ -164,6 +167,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     @Override
+    @Transactional("dinamicaTransactionManager")
     public DinamicaHechoOutputDTO manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptado) {
         var admin = this.usuarioRepository.findById(idAdmin).orElse(null);
         if(admin == null || !admin.getRol().equals(Rol.ADMINISTRADOR)) {
@@ -206,6 +210,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     @Override
+    @Transactional("dinamicaTransactionManager")
     public Mono<Void> verificacionDiariaHechos() {
         return Flux.fromIterable(this.hechosRepository.findAllBySePuedeModificarIsFalse())
                 .flatMap(h -> {
@@ -224,6 +229,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
     // Para tests
     @Override
+    @Transactional("dinamicaTransactionManager")
     public String importarVariosHechos(List<DinamicaHechoInputDTO> hechosInputDTOS) {
         hechosInputDTOS.forEach(this::create);
         return "Se importaron correctamente los " + hechosInputDTOS.size() +  " hechos";
@@ -243,6 +249,15 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         return lugarExistente;
     }
 
+    @Override
+    public boolean estaSuscripto(String url) {
+        Subscriptor existente = this.subscriptorRepository.findByUrl(url);
+        if(existente != null) {
+            return true;
+        }
+        return false;
+    }
+
     // Metodos del Patron Publicacion Subscripcion
     @Override
     public void notificar(DinamicaHechoOutputDTO dto, boolean nuevo) {
@@ -258,7 +273,8 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                     .retrieve()
                     .bodyToMono(Void.class)
                     .doOnError(error -> logger.error("Error notificando al subscriptor {}: {}", s.getUrl(), error.getMessage()))
-                    .subscribe();
+                    .doOnSuccess(response -> logger.info("Notificación enviada al subscriptor {}", s.getUrl()))
+                    .block();
         });
     }
 

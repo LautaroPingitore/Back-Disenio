@@ -35,6 +35,7 @@ import utils.ParseFecha;
 import utils.StringToCargaOrigen;
 
 import java.sql.Date;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
@@ -151,7 +152,51 @@ public class HechoService implements IHechoService {
                 );
             }
 
+            boolean necesitaVerificacionColecciones = false;
+
+            if (hecho.getTitulo() != null) {
+                agregacion.setTitulo(hecho.getTitulo());
+            }
+            if (hecho.getDescripcion() != null) {
+                agregacion.setDescripcion(hecho.getDescripcion());
+            }
+            if (hecho.getFechaAcontecimiento() != null) {
+                agregacion.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
+                necesitaVerificacionColecciones = true;
+            }
+
+            if (hecho.getCategoria() != null) {
+                String nombreCatNormalizado = this.normalizadorService.normalizar(hecho.getCategoria());
+                agregacion.setCategoria(nombreCatNormalizado);
+                necesitaVerificacionColecciones = true;
+            }
+            if (hecho.getLugar() != null) {
+                LugarA lug = LugarA.fromDTO(hecho.getLugar());
+                this.lugarRepository.save(lug);
+                agregacion.setLugar(lug);
+                necesitaVerificacionColecciones = true;
+            }
+
+            if (hecho.getMultimedia() != null) {
+                List<MultimediaA> nuevasMult = hecho.getMultimedia().stream()
+                        .map(MultimediaA::fromDTO)
+                        .toList();
+                agregacion.setMultimedia(nuevasMult);
+            }
+
+            agregacion.setFechaActualizacion(hecho.getFechaCarga() != null ? hecho.getFechaCarga() : Date.valueOf(java.time.LocalDate.now()));
+            if(necesitaVerificacionColecciones) {
+                this.verificacionColecciones(agregacion);
+            }
+
         } else {
+            if(!hecho.getNuevo()) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "El hecho no existe en la base de datos"
+                );
+            }
+
             String nombreCatNormalizado = this.normalizadorService.normalizar(hecho.getCategoria());
 
             LugarA lug = LugarA.fromDTO(hecho.getLugar());
@@ -182,6 +227,18 @@ public class HechoService implements IHechoService {
         }
 
         this.hechoRepository.save(agregacion);
+    }
+
+    private void verificacionColecciones(HechoAgregacion h) {
+        List<Coleccion> coleccionesActuales = new ArrayList<>(h.getColeccionesEnLasQueEsta());
+
+        coleccionesActuales.forEach(c -> {
+            if(!c.cumpleTodosLosCriterios(h)) {
+                c.sacarDeColeccion(h.getId());
+                h.eliminarColeccion(c.getId());
+                this.coleccionRepository.save(c);
+            }
+        });
     }
 
     @Override
@@ -317,5 +374,10 @@ public class HechoService implements IHechoService {
         }
     }
 
-
+    // Para tests
+    @Override
+    public Boolean hayProxys() {
+        HechoAgregacion proxy = this.hechoRepository.findFirstByCargaOrigen(CargaOrigen.PROXY);
+        return proxy != null;
+    }
 }

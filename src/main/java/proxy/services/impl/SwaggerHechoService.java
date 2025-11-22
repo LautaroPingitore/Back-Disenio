@@ -19,7 +19,7 @@ import reactor.core.publisher.Mono;
 import utils.ParseFecha;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 

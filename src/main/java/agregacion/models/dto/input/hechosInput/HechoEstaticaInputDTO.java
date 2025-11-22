@@ -3,7 +3,7 @@ package agregacion.models.dto.input.hechosInput;
 import agregacion.models.dto.LugarDTO;
 import lombok.Data;
 
-import java.util.Date;
+import java.sql.Date;
 
 @Data
 public class HechoEstaticaInputDTO {

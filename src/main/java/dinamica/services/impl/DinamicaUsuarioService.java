@@ -10,6 +10,7 @@ import dinamica.models.dto.output.UsuarioOutputDTO;
 import dinamica.models.entities.Rol;
 import dinamica.models.entities.validators.IValidadorContrasenia;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import utils.JwtUtil;
 import utils.ParseFecha;
 import dinamica.models.entities.Usuario;
@@ -19,6 +20,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 import dinamica.services.IDinamicaUsuarioService;
+
+import java.util.List;
 
 
 @Service
@@ -34,6 +37,7 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
     }
 
     @Override
+    @Transactional("dinamicaTransactionManager")
     public UsuarioOutputDTO signIn(SignUsuarioInputDTO signUsuarioInputDTO) {
         Usuario usuarioExistete = this.usuarioRepository.findByEmail(signUsuarioInputDTO.getEmail());
         if(usuarioExistete != null) {
@@ -70,6 +74,7 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
     }
 
     @Override
+    @Transactional("dinamicaTransactionManager")
     public UsuarioOutputDTO logIn(LogUsuarioInputDTO input) {
         Usuario usuarioExistete = this.usuarioRepository.findByNombreUsuario(input.getNombreUsuario());
         if(usuarioExistete == null) {
@@ -90,6 +95,7 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
     }
 
     @Override
+    @Transactional("dinamicaTransactionManager")
     public void darAdmin(Long idAdmin, Long idUsuario) {
         Usuario admin = this.usuarioRepository.findById(idAdmin).orElse(null);
         if(admin == null || !admin.getRol().equals(Rol.ADMINISTRADOR)) {
@@ -111,5 +117,29 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
 
     public String generarRefreshToken(String nombreUsuario) {
         return JwtUtil.generarRefreshToken(nombreUsuario);
+    }
+
+    // Para tests
+    @Override
+    @Transactional("dinamicaTransactionManager")
+    public String crearVariosUsuarios(List<SignUsuarioInputDTO> usuarios) {
+        usuarios.forEach(this::signIn);
+        return "Usuarios creados correctamente";
+    }
+
+    @Override
+    public Boolean existeUsuario(String nombreUsuario) {
+        Usuario usuarioExistete = this.usuarioRepository.findByNombreUsuario(nombreUsuario);
+        return usuarioExistete != null;
+    }
+
+    @Override
+    public void hacerAdmin(Long idUsuario) {
+        Usuario usuario = this.usuarioRepository.findById(idUsuario).orElse(null);
+        if(usuario == null || usuario.getRol().equals(Rol.ADMINISTRADOR)) {
+            throw new NotFoundException("No se encontro el usuario o ya es administrador");
+        }
+        usuario.setRol(Rol.ADMINISTRADOR);
+        this.usuarioRepository.save(usuario);
     }
 }

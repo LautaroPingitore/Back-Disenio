@@ -3,7 +3,7 @@ package proxy.models.dto.output;
 import lombok.Data;
 import proxy.models.entities.HechoProxy;
 
-import java.util.Date;
+import java.sql.Date;
 
 @Data
 public class SwaggerHechoOutputDTO {

@@ -24,5 +24,7 @@ public interface IAgregacionHechoRepository extends JpaRepository<HechoAgregacio
     Page<HechoAgregacion> findAll(Specification<HechoAgregacion> spec, Pageable pageable);
 
     List<HechoAgregacion> findAllByCategoria(String categoria);
+
+    HechoAgregacion findFirstByCargaOrigen(CargaOrigen cargaOrigen);
 }
 

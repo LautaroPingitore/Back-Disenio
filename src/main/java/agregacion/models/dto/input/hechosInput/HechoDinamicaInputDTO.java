@@ -4,7 +4,7 @@ import agregacion.models.dto.LugarDTO;
 import agregacion.models.dto.MultimediaDTO;
 import lombok.Data;
 
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 @Data

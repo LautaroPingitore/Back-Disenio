@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,6 +49,9 @@ public class Coleccion {
     @Column(name = "eliminado", nullable = false)
     private Boolean eliminado;
 
+    @Column(name = "fecha_carga", nullable = false)
+    private Date fechaCarga;
+
     public Boolean estaEnColeccion(Long id) {
         return this.hechos.stream().anyMatch(h -> h.getId().equals(id));
     }
@@ -73,6 +77,10 @@ public class Coleccion {
         if (hecho.getEstaDisponible()) {
             hechos.add(hecho);
         }
+    }
+
+    public void sacarDeColeccion(Long idHecho) {
+        hechos.removeIf(h -> h.getId().equals(idHecho));
     }
 
     public void eliminarHecho(Long idHecho) {
@@ -111,6 +119,7 @@ public class Coleccion {
         this.criterios = builder.criterios != null ? builder.criterios : new ArrayList<>();
         this.metodoConsenso = builder.metodoConsenso;
         this.eliminado = false;
+        this.fechaCarga = new Date(System.currentTimeMillis());
     }
 
     public static class Builder {

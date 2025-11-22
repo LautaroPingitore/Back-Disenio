@@ -7,7 +7,7 @@ import agregacion.models.entities.EtiquetaA;
 import agregacion.models.entities.HechoAgregacion;
 import lombok.Data;
 
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 @Data
