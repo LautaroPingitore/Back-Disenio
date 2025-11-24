@@ -30,7 +30,7 @@ public class PublicColeccionController {
 
     ) {
         if(page == null || page < 1) page = 1;
-        if(size == null || limit < 1) limit = 10;
+        if(limit == null || limit < 1) limit = 10;
 
         Pageable paginacion = PageRequest.of(page - 1, limit);
         var col = this.coleccionService.getAllColecciones(paginacion);
@@ -44,7 +44,7 @@ public class PublicColeccionController {
 
     ) {
         if(page == null || page < 1) page = 1;
-        if(size == null || limit < 1) limit = 10;
+        if(limit == null || limit < 1) limit = 10;
 
         Pageable paginacion = PageRequest.of(page - 1, limit);
         var col = this.coleccionService.getColeccionesDestacadas(paginacion);
