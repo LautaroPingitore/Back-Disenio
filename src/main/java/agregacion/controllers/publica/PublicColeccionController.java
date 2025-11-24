@@ -26,13 +26,13 @@ public class PublicColeccionController {
     @GetMapping
     public ResponseEntity<PageOutputDTO> getAllColecciones(
             @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size
+            @RequestParam(required = false) Integer limit
 
     ) {
         if(page == null || page < 1) page = 1;
-        if(size == null || size < 1) size = 10;
+        if(size == null || limit < 1) limit = 10;
 
-        Pageable paginacion = PageRequest.of(page - 1, size);
+        Pageable paginacion = PageRequest.of(page - 1, limit);
         var col = this.coleccionService.getAllColecciones(paginacion);
         return ResponseEntity.status(200).body(col);
     }
@@ -40,13 +40,13 @@ public class PublicColeccionController {
     @GetMapping("/destacadas")
     public ResponseEntity<PageOutputDTO> getColeccionesDestacadas(
             @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size
+            @RequestParam(required = false) Integer limit
 
     ) {
         if(page == null || page < 1) page = 1;
-        if(size == null || size < 1) size = 10;
+        if(size == null || limit < 1) limit = 10;
 
-        Pageable paginacion = PageRequest.of(page - 1, size);
+        Pageable paginacion = PageRequest.of(page - 1, limit);
         var col = this.coleccionService.getColeccionesDestacadas(paginacion);
         return ResponseEntity.status(200).body(col);
     }
