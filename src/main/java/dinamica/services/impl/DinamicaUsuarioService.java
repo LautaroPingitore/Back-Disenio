@@ -15,10 +15,7 @@ import utils.JwtUtil;
 import utils.ParseFecha;
 import dinamica.models.entities.Usuario;
 import dinamica.models.repositories.IUsuarioRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-import reactor.core.publisher.Mono;
 import dinamica.services.IDinamicaUsuarioService;
 
 import java.util.List;
@@ -109,6 +106,23 @@ public class DinamicaUsuarioService implements IDinamicaUsuarioService {
 
         usuario.setRol(Rol.ADMINISTRADOR);
         this.usuarioRepository.save(usuario);
+    }
+
+    @Override
+    @Transactional("dinamicaTransactionManager")
+    public UsuarioOutputDTO refreshToken(String refreshToken) {
+        String nombreUsuario = JwtUtil.validarToken(refreshToken);
+        Usuario usuarioExistete = this.usuarioRepository.findByNombreUsuario(nombreUsuario);
+        if(usuarioExistete == null) {
+            throw new UnauthorizedException("Token invalido");
+        }
+        String newAccessToken = this.generarAccessToken(nombreUsuario);
+        String newRefreshToken = this.generarRefreshToken(nombreUsuario);
+
+        var output = UsuarioOutputDTO.from(usuarioExistete);
+        output.setToken(newAccessToken);
+        output.setRefreshToken(newRefreshToken);
+        return output;
     }
 
     public String generarAccessToken(String nombreUsuario) {

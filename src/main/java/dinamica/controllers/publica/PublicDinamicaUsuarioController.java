@@ -7,6 +7,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.input.LogUsuarioInputDTO;
+import dinamica.models.dto.input.RefreshTokenDTO;
 import jakarta.validation.Valid;
 import dinamica.models.dto.input.SignUsuarioInputDTO;
 import dinamica.models.dto.output.UsuarioOutputDTO;
@@ -263,6 +264,18 @@ public class PublicDinamicaUsuarioController {
         try {
             UsuarioOutputDTO u = this.usuarioService.logIn(logUsuarioInputDTO);
             return ResponseEntity.status(202).body(u);
+        } catch (UnauthorizedException u) {
+            return ResponseEntity.status(401).body(u.getMessage());
+        }
+    }
+
+    @PostMapping("/auth/refresh")
+    public ResponseEntity<?> refreshToken(
+            @Valid @RequestBody RefreshTokenDTO refreshTokenDTO
+    ) {
+        try {
+            var u = this.usuarioService.refreshToken(refreshTokenDTO.getRefreshToken());
+            return ResponseEntity.status(200).body(u);
         } catch (UnauthorizedException u) {
             return ResponseEntity.status(401).body(u.getMessage());
         }

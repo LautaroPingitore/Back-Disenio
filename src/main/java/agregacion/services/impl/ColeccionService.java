@@ -40,21 +40,35 @@ public class ColeccionService implements IColeccionService {
     private IColeccionRepository coleccionRepository;
     private IAgregacionHechoRepository hechosRepository;
     private INormalizadorService normalizadorService;
+    private IConsensoRepository consensoRepository;
 
     @Value("${metadata.fuentes}")
     private Integer cantFuentes;
 
-    private Map<String, ConsensoBasico> estrategiasConsenso = Map.of(
-            "BASICO", new Basico(),
-            "MULTIPLESMENCIONES", new MultiplesMenciones(),
-            "MAYORIASIMPLE", new MayoriaSimple(),
-            "ABSOLUTA", new Absoluta()
+    private Map<String, Long> estrategiasConsenso = Map.of(
+            "BASICO", 1L,
+            "MULTIPLESMENCIONES", 2L,
+            "MAYORIASIMPLE", 3L,
+            "ABSOLUTA", 4L
     );
 
-    public ColeccionService(IColeccionRepository coleccionRepository, IAgregacionHechoRepository hechosRepository, INormalizadorService normalizadorService) {
+    private Map<Long, ConsensoBasico> consensosNuevos = Map.of(
+            1L, new Basico(),
+            2L, new MultiplesMenciones(),
+            3L, new MayoriaSimple(),
+            4L, new Absoluta()
+    );
+
+    public ColeccionService(
+            IColeccionRepository coleccionRepository,
+            IAgregacionHechoRepository hechosRepository,
+            INormalizadorService normalizadorService,
+            IConsensoRepository consensoRepository
+    ) {
         this.coleccionRepository = coleccionRepository;
         this.hechosRepository = hechosRepository;
         this.normalizadorService = normalizadorService;
+        this.consensoRepository = consensoRepository;
     }
 
     @Override
@@ -82,16 +96,29 @@ public class ColeccionService implements IColeccionService {
 
         if(coleccionInputDTO.getMetodoConsenso() != null) {
             var estartegia = coleccionInputDTO.getMetodoConsenso().toUpperCase().replaceAll(" ", "");
-            ConsensoBasico metodo = this.estrategiasConsenso.get(estartegia);
-            if(metodo == null) {
-                throw new BadRequestException("Metodo de consenso no valido (Valores validos: Multiples Menciones, Mayoria Simple, Absoluta)");
+            Long idConsenso = this.estrategiasConsenso.get(estartegia);
+            if(idConsenso == null) {
+                throw new BadRequestException("Metodo de consenso no valido (Valores validos: Basico, Multiples Menciones, Mayoria Simple, Absoluta)");
             }
-            metodo.setCantFuentes(this.cantFuentes);
+            ConsensoBasico consenso = this.consensoRepository.findById(idConsenso).orElse(null);
+            if(consenso == null) {
+                consenso = this.consensosNuevos.get(idConsenso);
+                consenso.setCantFuentes(this.cantFuentes);
+                consenso.setId(idConsenso);
+                consenso = this.consensoRepository.save(consenso);
+            }
 
-            coleccion.setMetodoConsenso(metodo);
+            coleccion.setMetodoConsenso(consenso);
         } else {
-            ConsensoBasico metodo = this.estrategiasConsenso.get("BASICO");
-            coleccion.setMetodoConsenso(metodo);
+            Long idConsenso = this.estrategiasConsenso.get("BASICO");
+            ConsensoBasico consenso = this.consensoRepository.findById(idConsenso).orElse(null);
+            if(consenso == null) {
+                consenso = this.consensosNuevos.get(idConsenso);
+                consenso.setId(idConsenso);
+                consenso = this.consensoRepository.save(consenso);
+            }
+
+            coleccion.setMetodoConsenso(consenso);
         }
 
         this.asignarCriteriosPertenenciaDTO(coleccion, coleccionInputDTO.getCriterios());
@@ -212,13 +239,19 @@ public class ColeccionService implements IColeccionService {
         // 5. Actualizar Consenso
         if (coleccion.getMetodoConsenso() != null) {
             var estrategia = coleccion.getMetodoConsenso().toUpperCase().replaceAll(" ", "");
-            ConsensoBasico metodo = this.estrategiasConsenso.get(estrategia);
-            if (metodo == null) {
+            Long metodoId = this.estrategiasConsenso.get(estrategia);
+            if (metodoId == null) {
                 throw new BadRequestException("Metodo de consenso no valido");
             }
-            coleccionExistente.setMetodoConsenso(metodo);
-            // Cambiar el consenso no necesariamente cambia qué hechos pertenecen,
-            // pero sí podría cambiar el estado de "curado", depende de tu lógica.
+            ConsensoBasico consenso = this.consensoRepository.findById(metodoId).orElse(null);
+            if (consenso == null) {
+                consenso = this.consensosNuevos.get(metodoId);
+                if(metodoId != 1L) consenso.setCantFuentes(this.cantFuentes);
+                consenso.setId(metodoId);
+                consenso = this.consensoRepository.save(consenso);
+            }
+
+            coleccionExistente.setMetodoConsenso(consenso);
         }
 
         // 6. LÓGICA CENTRALIZADA DE RECALCULO (Se ejecuta una sola vez)

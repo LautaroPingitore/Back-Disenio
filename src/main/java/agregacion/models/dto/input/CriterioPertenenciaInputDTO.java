@@ -1,5 +1,6 @@
 package agregacion.models.dto.input;
 
+import agregacion.models.dto.LugarCriterioDTO;
 import agregacion.models.dto.LugarDTO;
 import agregacion.models.dto.RangoFechaDTO;
 import jakarta.validation.Valid;
@@ -13,5 +14,5 @@ public class CriterioPertenenciaInputDTO {
     @Valid
     private RangoFechaDTO fecha;
     @Valid
-    private LugarDTO lugar;
+    private LugarCriterioDTO lugar;
 }

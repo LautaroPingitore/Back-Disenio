@@ -41,4 +41,18 @@ public class JwtUtil {
                 .getBody()
                 .getSubject();
     }
+
+    public static String obtenerUsuarioDesdeRefreshToken(String refreshToken) {
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
+                .parseClaimsJws(refreshToken)
+                .getBody();
+
+        if (!"refresh".equals(claims.get("type"))) {
+            throw new JwtException("Token no es de tipo refresh");
+        }
+
+        return claims.getSubject();
+    }
 }

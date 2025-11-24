@@ -10,6 +10,7 @@ import java.util.List;
 public interface IDinamicaUsuarioService {
     UsuarioOutputDTO signIn(SignUsuarioInputDTO signUsuarioInputDTO);
     UsuarioOutputDTO logIn(LogUsuarioInputDTO logUsuarioInputDTO);
+    UsuarioOutputDTO refreshToken(String refreshToken);
     void darAdmin(Long idAdmin, Long idUsuario);
 
     // Para tests

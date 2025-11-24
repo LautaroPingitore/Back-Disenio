@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "tipo_consenso", discriminatorType = DiscriminatorType.STRING)
 public abstract class ConsensoBasico {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
     private Long id;
 
     @Column(name = "cant_fuentes")
