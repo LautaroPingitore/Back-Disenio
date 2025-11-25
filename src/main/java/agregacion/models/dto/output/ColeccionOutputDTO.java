@@ -3,6 +3,7 @@ package agregacion.models.dto.output;
 import lombok.Data;
 import agregacion.models.entities.Coleccion;
 
+import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,6 +15,7 @@ public class ColeccionOutputDTO {
     private List<String> fuentes = new ArrayList<>();
     private CriterioPertenenciaOutputDTO criterios;
     private String metodoConsenso;
+    private Date fechaCreacion;
     private PageOutputDTO hechos;
 
     public static ColeccionOutputDTO toOutputDTO(Coleccion coleccion) {
@@ -31,6 +33,8 @@ public class ColeccionOutputDTO {
         if(coleccion.getMetodoConsenso() != null) {
             coleccionOutputDTO.setMetodoConsenso(coleccion.getMetodoConsenso().getString());
         }
+
+        coleccionOutputDTO.setFechaCreacion(coleccion.getFechaCarga());
 
         var listaHechos = new ArrayList<>(coleccion.getHechos());
         final int pageSize = 5;
