@@ -9,9 +9,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+
 @RestController
 @RequestMapping("/agre/hechos")
 public class PublicHechoController {
+
     private IHechoService hechoService;
 
     public PublicHechoController(IHechoService hechoService) {
@@ -41,7 +45,14 @@ public class PublicHechoController {
         if(limit == null || limit < 1) limit = 10;
         if(busquedaCurada == null) busquedaCurada = false;
 
+        fechaInicio = decode(fechaInicio);
+        fechaFin = decode(fechaFin);
+
+        System.out.println("Fecha inicio decodificada: " + fechaInicio);
+        System.out.println("Fecha fin decodificada: " + fechaFin);
+
         Pageable paginacion = PageRequest.of(page - 1, limit);
+
         FiltroInputDTO filtro = new FiltroInputDTO(
                 idColeccion,
                 categoria,
@@ -60,6 +71,11 @@ public class PublicHechoController {
         } catch (NotFoundException n) {
             return ResponseEntity.status(404).body(n.getMessage());
         }
+    }
+
+    private String decode(String value) {
+        if (value == null) return null;
+        return URLDecoder.decode(value, StandardCharsets.UTF_8);
     }
 
     @GetMapping("/destacados")
