@@ -25,8 +25,7 @@ public class PublicEliminacionController {
         this.solicitudesEliminacionService = solicitudesEliminacionService;
     }
 
-    @PostMapping
-
+    @PostMapping("/new")
     public ResponseEntity<?> crearSolicitud(
             @Valid @RequestBody SolicitudInputDTO solicitudInputDTO
     ) {
