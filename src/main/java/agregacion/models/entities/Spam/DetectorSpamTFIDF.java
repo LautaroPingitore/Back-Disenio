@@ -1,19 +1,34 @@
 package agregacion.models.entities.Spam;
 
+import org.springframework.stereotype.Component;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Component
 public class DetectorSpamTFIDF implements DetectorDeSpam {
 
     private List<String> corpusSpam;
     private List<String> corpusNoSpam;
+    private Set<String> vocabulario;
 
     public DetectorSpamTFIDF(List<String> corpusSpam, List<String> corpusNoSpam) {
         this.corpusSpam = corpusSpam;
         this.corpusNoSpam = corpusNoSpam;
+        this.vocabulario = this.construirVocabulario();
     }
 
-    private Set<String> vocabulario = construirVocabulario();
+    @Override
+    public void agregarSpam(String texto) {
+        corpusSpam.add(texto);
+        vocabulario = construirVocabulario();
+    }
+
+    @Override
+    public void agregarNoSpam(String texto) {
+        corpusNoSpam.add(texto);
+        vocabulario = construirVocabulario();
+    }
 
     @Override
     public Boolean esSpam(String texto) {

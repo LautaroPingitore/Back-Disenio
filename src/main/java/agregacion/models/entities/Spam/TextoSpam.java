@@ -21,6 +21,6 @@ public class TextoSpam {
     @Column(name = "texto", columnDefinition = "TEXT")
     private String texto;
 
-    @Column(name = "tipo_spam")
+    @Column(name = "es_spam")
     private Boolean esSpam;
 }

@@ -48,9 +48,6 @@ public class PublicHechoController {
         fechaInicio = decode(fechaInicio);
         fechaFin = decode(fechaFin);
 
-        System.out.println("Fecha inicio decodificada: " + fechaInicio);
-        System.out.println("Fecha fin decodificada: " + fechaFin);
-
         Pageable paginacion = PageRequest.of(page - 1, limit);
 
         FiltroInputDTO filtro = new FiltroInputDTO(

@@ -4,6 +4,8 @@ import _exceptions.BadRequestException;
 import _exceptions.ConflictException;
 import _exceptions.NotFoundException;
 import _exceptions.UnauthorizedException;
+import agregacion.models.dto.output.HechoAgregacionOutputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
 import dinamica.models.dto.input.DLugarInputDTO;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.input.SolicitudCambioInputDTO;
@@ -14,6 +16,8 @@ import dinamica.models.entities.*;
 import dinamica.models.entities.pub_sub.Publicador;
 import dinamica.models.entities.pub_sub.Subscriptor;
 import dinamica.models.repositories.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import utils.ParseFecha;
@@ -164,6 +168,23 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         this.solicitudCambioRepository.save(solicitud);
 
         return SolicitudCambioOutputDTO.from((solicitud));
+    }
+
+    @Override
+    public PageOutputDTO getAllSolicitudes(Pageable paginacion, Boolean resuelta) {
+        Page<SolicitudCambio> sc;
+        if(resuelta == null) {
+            sc = this.solicitudCambioRepository.findAll(paginacion);
+        } else {
+            sc = this.solicitudCambioRepository.findAllByResuelta(resuelta, paginacion);
+        }
+
+        return new PageOutputDTO(
+                sc.getTotalPages(),
+                sc.getTotalElements(),
+                paginacion.getPageNumber(),
+                sc.getContent().stream().map(SolicitudCambioOutputDTO::from).toList()
+        );
     }
 
     @Override

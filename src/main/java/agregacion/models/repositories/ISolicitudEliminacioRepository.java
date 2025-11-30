@@ -12,10 +12,10 @@ import java.util.List;
 @Repository
 public interface ISolicitudEliminacioRepository extends JpaRepository<SolicitudEliminacion, Long> {
     List<SolicitudEliminacion> findAllByHechoId(Long hechoId);
-    Page<SolicitudEliminacion> findAllByHechoId(Long hechoId, Pageable paginacion);
+    Page<SolicitudEliminacion> findAllByHecho_Id(Long hechoId, Pageable pageable);
+    Page<SolicitudEliminacion> findAllByEstado(EstadoSolicitud estado, Pageable paginacion);
 
     Long countByHecho_Id(Long hechoId);
 
     Long countByEstado(EstadoSolicitud estado);
-    Page<SolicitudEliminacion> findAllByEstado(EstadoSolicitud estado, Pageable paginacion);
 }

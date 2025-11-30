@@ -11,4 +11,7 @@ public interface ISolicitudesEliminacionService {
     PageOutputDTO getAllSolicitudes(Pageable paginacion, EstadoSolicitud estado);
     PageOutputDTO getAllByHecho(Pageable paginacion, Long idHecho);
     SolicitudOutputDTO manejarSolicitud(Long idSolicitud, char estado);
+
+    void inicializarDatosSpam();
+    Boolean esTextoSpam(String texto);
 }

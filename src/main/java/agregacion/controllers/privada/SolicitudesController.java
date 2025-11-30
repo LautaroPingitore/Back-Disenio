@@ -34,8 +34,11 @@ public class SolicitudesController {
     public ResponseEntity<PageOutputDTO> getAllSolicitudes(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit,
-            @RequestParam @ValidEnumNombre(valores = {"APROBADA", "RECHAZADA", "PENDIENTE", "TERMINADA"}) EstadoSolicitud estado
-            ) {
+            @RequestParam(required = false) EstadoSolicitud estado
+    ) {
+        if(page == null || page < 1) page = 1;
+        if(limit == null || limit < 1) limit = 10;
+
         Pageable paginacion = PageRequest.of(page - 1, limit);
         var s = this.solicitudesEliminacionService.getAllSolicitudes(paginacion, estado);
         return ResponseEntity.status(HttpStatus.OK).body(s);
@@ -50,7 +53,7 @@ public class SolicitudesController {
         if(page == null || page < 1) page = 1;
         if(limit == null || limit < 1) limit = 10;
 
-        Pageable paginacion = PageRequest.of(page, limit);
+        Pageable paginacion = PageRequest.of(page - 1, limit);
         var s = this.solicitudesEliminacionService.getAllByHecho(paginacion, idHecho);
         return ResponseEntity.status(HttpStatus.OK).body(s);
     }

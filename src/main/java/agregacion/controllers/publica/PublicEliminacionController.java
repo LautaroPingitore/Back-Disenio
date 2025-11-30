@@ -5,7 +5,9 @@ import _exceptions.NotFoundException;
 import jakarta.validation.Valid;
 import agregacion.models.dto.input.SolicitudInputDTO;
 import agregacion.models.dto.output.SolicitudOutputDTO;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Profile;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,6 +27,11 @@ public class PublicEliminacionController {
         this.solicitudesEliminacionService = solicitudesEliminacionService;
     }
 
+    @EventListener(ApplicationReadyEvent.class)
+    public void iniciarDatosSpam() {
+        this.solicitudesEliminacionService.inicializarDatosSpam();
+    }
+
     @PostMapping("/new")
     public ResponseEntity<?> crearSolicitud(
             @Valid @RequestBody SolicitudInputDTO solicitudInputDTO
@@ -38,4 +45,18 @@ public class PublicEliminacionController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(b.getMessage());
         }
     }
+
+    // Para tests
+    @PostMapping("/test/spam")
+    public ResponseEntity<?> verificarTextoSpam(
+            @RequestBody String texto
+    ) {
+        try {
+            var esSpam = this.solicitudesEliminacionService.esTextoSpam(texto);
+            return ResponseEntity.status(HttpStatus.OK).body(esSpam);
+        } catch (BadRequestException b) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(b.getMessage());
+        }
+    }
+
 }

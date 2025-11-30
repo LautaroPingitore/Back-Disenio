@@ -4,9 +4,12 @@ import _exceptions.BadRequestException;
 import _exceptions.ConflictException;
 import _exceptions.NotFoundException;
 import _exceptions.UnauthorizedException;
+import _exceptions.validators.ValidEnumNombre;
 import jakarta.validation.Valid;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.output.DinamicaHechoOutputDTO;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import dinamica.services.IDinamicaHechoService;
@@ -28,6 +31,20 @@ public class DinamicaHechoController {
         return "Hecho Dinamica Controller is up and running!";
     }
 
+    @GetMapping("/solicitudes")
+    public ResponseEntity<?> obtenerSolicitudes(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Boolean resuelta
+    ) {
+        if(page == null || page < 1) page = 1;
+        if(limit == null || limit < 1) limit = 10;
+
+        Pageable paginacion = PageRequest.of(page - 1, limit);
+
+        var p = this.hechoService.getAllSolicitudes(paginacion, resuelta);
+        return ResponseEntity.status(200).body(p);
+    }
 
     @PutMapping("/{idSolicitud}")
     public ResponseEntity<?> manejarSolicitud(
