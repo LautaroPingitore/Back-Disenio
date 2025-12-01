@@ -34,7 +34,7 @@ public class SolicitudCambio {
     @Column(name = "nueva_fecha_hecho")
     private Date fechaAcontecimiento;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "multimedia_solicitud", joinColumns = @JoinColumn(name = "solicitud_id"))
     private List<MultimediaD> multimedia;
 
