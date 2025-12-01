@@ -5,8 +5,8 @@ import lombok.Data;
 
 @Data
 public class SpamDTO {
-    private Integer cantNoSpam;
-    private Integer cantSpam;
+    private Long cantNoSpam;
+    private Long cantSpam;
 
     public static SpamDTO from(CantSpam c) {
         SpamDTO dto = new SpamDTO();

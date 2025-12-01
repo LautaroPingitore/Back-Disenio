@@ -41,7 +41,7 @@ public class EstadisticaScheduler {
                 .block();
 
         Date ultimaEjecucion = this.estadisticaService.ultimaEjecucionEstadisticas();
-        List<SpamResponse> spams = webClient.get()
+        SpamResponse spams = webClient.get()
                 .uri(uriBuilder -> uriBuilder
                             .path("/agre/spam")
                             .build()
@@ -49,8 +49,7 @@ public class EstadisticaScheduler {
                 .header("Ultima-Ejecucion", ultimaEjecucion.toString())
                 .retrieve()
                 .bodyToFlux(SpamResponse.class)
-                .collectList()
-                .block();
+                .blockFirst();
 
         Boolean exito = this.estadisticaService.generarEstadisticasHechos(hechos)
                         && this.estadisticaService.generarEstadisticasSpam(spams);
