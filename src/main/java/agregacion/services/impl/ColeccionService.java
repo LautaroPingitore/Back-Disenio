@@ -367,7 +367,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     private void agregarHechos(Coleccion coleccion) {
-        List<HechoAgregacion> hechos = this.hechosRepository.findAll();
+        List<HechoAgregacion> hechos = this.hechosRepository.findAllByEstaDisponibleIsTrue();
 
         hechos.stream()
                 .filter(h -> {

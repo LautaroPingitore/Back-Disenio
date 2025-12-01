@@ -42,6 +42,7 @@ public class PublicHechoDinamicaController {
             @RequestBody SolicitudCambioInputDTO solicitudCambioInputDTO
     ) {
         try {
+            System.out.println(solicitudCambioInputDTO);
             SolicitudCambioOutputDTO s = this.hechoService.update(idHecho, solicitudCambioInputDTO, idUsuario);
             return ResponseEntity.status(201).body(s);
         } catch (NotFoundException n) {

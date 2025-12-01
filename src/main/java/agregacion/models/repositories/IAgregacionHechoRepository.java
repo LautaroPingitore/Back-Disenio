@@ -16,12 +16,13 @@ import java.util.List;
 @Repository
 public interface IAgregacionHechoRepository extends JpaRepository<HechoAgregacion, Long>, JpaSpecificationExecutor<HechoAgregacion> {
     Page<HechoAgregacion> findAllByEstaDisponibleIsTrueAndMultimediaNotEmptyOrderByFechaAcontecimientoDesc(Pageable pageable);
-    Long countAllByEstaDisponibleIsTrue();
-    List<HechoAgregacion> findAllByEstaDisponibleIsTrue(Pageable pageable);
     HechoAgregacion findByIdFuenteAndCargaOrigen(Long idFuente, CargaOrigen cargaOrigen);
+
     @Query("SELECT h FROM HechoAgregacion h WHERE h.coleccionesEnLasQueEsta IS EMPTY")
     List<HechoAgregacion> getHechosSinColeccion();
     Page<HechoAgregacion> findAll(Specification<HechoAgregacion> spec, Pageable pageable);
+
+    List<HechoAgregacion> findAllByEstaDisponibleIsTrue();
 
     List<HechoAgregacion> findAllByCategoria(String categoria);
 
