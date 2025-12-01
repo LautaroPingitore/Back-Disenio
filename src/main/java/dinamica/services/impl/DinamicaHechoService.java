@@ -131,6 +131,10 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             throw new NotFoundException("Hecho no encontrado");
         }
 
+        if(!hecho.getSePuedeModificar()) {
+            throw new BadRequestException("No se puede modificar el hecho despues de 7 dias de su creacion");
+        }
+
         CategoriaD categoria = null;
         if(solicitudInput.getCategoria() != null && !solicitudInput.getCategoria().isEmpty()) {
             categoria = this.categoriaRepository.findByNombre(solicitudInput.getCategoria());
@@ -171,6 +175,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     }
 
     @Override
+    @Transactional("dinamicaTransactionManager")
     public PageOutputDTO getAllSolicitudes(Pageable paginacion, Boolean resuelta) {
         Page<SolicitudCambio> sc;
         if(resuelta == null) {
