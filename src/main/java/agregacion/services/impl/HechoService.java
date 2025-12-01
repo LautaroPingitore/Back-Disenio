@@ -74,6 +74,15 @@ public class HechoService implements IHechoService {
     }
 
     @Override
+    public HechoAgregacionOutputDTO getHechoById(Long id) {
+        HechoAgregacion hecho = this.hechoRepository.findById(id).orElse(null);
+        if(hecho == null) {
+            throw new NotFoundException("Hecho no existente");
+        }
+        return HechoAgregacionOutputDTO.toOutputDTO(hecho);
+    }
+
+    @Override
     @Transactional("agregacionTransactionManager")
     public PageOutputDTO getHechos(Pageable paginacion, FiltroInputDTO filtroDTO) {
         Specification<HechoAgregacion> spec = Specification.where(null);

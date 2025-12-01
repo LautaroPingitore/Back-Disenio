@@ -27,6 +27,16 @@ public class PublicHechoController {
         return "Hecho Controller is up and running!";
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getHechoById(@PathVariable Long id) {
+        try {
+            var hecho = this.hechoService.getHechoById(id);
+            return ResponseEntity.status(200).body(hecho);
+        } catch (NotFoundException n) {
+            return ResponseEntity.status(404).body(n.getMessage());
+        }
+    }
+
     @GetMapping
     public ResponseEntity<?> getHechos(
             @RequestParam(required = false) Integer page,
