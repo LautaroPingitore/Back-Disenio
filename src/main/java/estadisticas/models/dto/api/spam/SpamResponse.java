@@ -5,5 +5,6 @@ import lombok.Setter;
 
 @Getter @Setter
 public class SpamResponse {
-    private Boolean spam;
+    private Long noSpam;
+    private Long spam;
 }

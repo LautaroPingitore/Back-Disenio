@@ -3,14 +3,13 @@ package agregacion.controllers.privada;
 import agregacion.models.dto.input.hechosInput.HechoDinamicaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoEstaticaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoProxyInputDTO;
+import agregacion.models.dto.output.HechoAgregacionOutputDTO;
 import agregacion.services.IHechoService;
 import jakarta.transaction.Transactional;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
@@ -69,5 +68,23 @@ public class HechoController {
             @RequestBody List<HechoProxyInputDTO> hecho
     ) {
         this.hechoService.crearHechosProxy(hecho);
+    }
+
+    // Para las estadisticas
+    @GetMapping("/all")
+    public ResponseEntity<List<HechoAgregacionOutputDTO>> getAllHechos() {
+        List<HechoAgregacionOutputDTO> hechos = this.hechoService.getAll();
+        return ResponseEntity.status(200).body(hechos);
+    }
+
+    // Para tests y para forzar la ejecucion del scheduler manualmente
+    @PostMapping("/consensuar")
+    public ResponseEntity<String> consensuarHechos() {
+        this.hechoService.consensuarHechos()
+                .doOnSuccess(v -> System.out.println("Hechos consensuados con exito"))
+                .doOnError(e -> System.err.println("Error al consensuar los hechos: " + e.getMessage()))
+                .subscribe();
+
+        return ResponseEntity.status(202).body("Proceso de consensuación iniciado");
     }
 }

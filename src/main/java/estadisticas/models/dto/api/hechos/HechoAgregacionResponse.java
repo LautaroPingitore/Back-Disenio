@@ -10,7 +10,7 @@ import java.util.List;
 public class HechoAgregacionResponse {
     private Long idHecho;
     private String titulo;
-    private CategoriaAgregacionResponse categoria;
+    private String categoria;
     private LugarAgregacionResponse lugar;
     private Date fechaAcontecimiento;
     private Date fechaCarga;

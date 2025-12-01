@@ -24,8 +24,12 @@ public class EstadisticaController {
     private IDatosService datosService;
     private IEstadisticaService estadisticaService;
     private IExportadorService exportadorService;
+
     @Value ("${api.disilab.base-url}")
     private String api_agregacion;
+    @Value("${admin.token}")
+    private String admin_token;
+
 
     public EstadisticaController(IEstadisticaService estadisticaService, IDatosService datosService,
                                  IExportadorService exportadorService) {
@@ -40,28 +44,32 @@ public class EstadisticaController {
         WebClient webClient = WebClient.builder().baseUrl(api_agregacion).build();
         List<HechoAgregacionResponse> hechos = webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/agre/hechos")
+                        .path("/priv/hechos/all")
                         .build()
                 )
+                .header("X-ADMIN-TOKEN", admin_token)
                 .retrieve()
                 .bodyToFlux(HechoAgregacionResponse.class)
                 .collectList()
                 .block();
 
         Date ultimaEjecucion = this.estadisticaService.ultimaEjecucionEstadisticas();
-        List<SpamResponse> spams = webClient.get()
+        if(ultimaEjecucion == null) {
+            ultimaEjecucion = Date.valueOf("1970-01-01");
+        }
+
+        SpamResponse spam = webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/agre/spam")
+                        .path("/spam")
                         .build()
                 )
                 .header("Ultima-Ejecucion", ultimaEjecucion.toString())
                 .retrieve()
                 .bodyToFlux(SpamResponse.class)
-                .collectList()
-                .block();
+                .blockFirst();
 
         Boolean exito = this.estadisticaService.generarEstadisticasHechos(hechos)
-                && this.estadisticaService.generarEstadisticasSpam(spams);
+                && this.estadisticaService.generarEstadisticasSpam(spam);
 
         if(exito) {
             return ResponseEntity.status(201).body("Estadisticas generadas correctamente");

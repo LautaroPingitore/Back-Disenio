@@ -50,8 +50,12 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
 
     @Override
     @Transactional
-    public Boolean generarEstadisticasSpam(List<SpamResponse> spam) {
-        return this.cantidadSpam(spam);
+    public Boolean generarEstadisticasSpam(SpamResponse spam) {
+        CantSpam cs = new CantSpam();
+        cs.setCantNoSpam(spam.getNoSpam());
+        cs.setCantSpam(spam.getNoSpam());
+        this.cantSpamRepository.save(cs);
+        return true;
     }
 
     @Override
@@ -61,7 +65,7 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
     }
 
     private Boolean provinciaConMasHechosColeccion(List<HechoAgregacionResponse> hechos) {
-        Map<String, Map<String, Integer>> mapaColecciones = new HashMap<>();
+       /* Map<String, Map<String, Integer>> mapaColecciones = new HashMap<>();
         Map<String, String> mapaNombreProvincias = new HashMap<>();
 
         hechos.forEach(h -> {
@@ -91,13 +95,13 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
 
                this.provinciaConMasHechosEnColeccion.save(entity);
            }
-        });
+        });*/
 
         return true;
     }
 
     private Boolean categoriaConMasHechos(List<HechoAgregacionResponse> hechos) {
-        Map<Long, Integer> mapaCantidad = new HashMap<>();
+        /*Map<Long, Integer> mapaCantidad = new HashMap<>();
         Map<Long, String> mapaNombres = new HashMap<>();
 
         hechos.forEach(h -> {
@@ -120,11 +124,13 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
             return true;
         } else {
             return false;
-        }
+        }*/
+
+        return true;
     }
 
     private Boolean provinciaConMasHechosConCategoria(List<HechoAgregacionResponse> hechos) {
-        Map<Long, Map<String, Integer>> mapaCantidad = new HashMap<>();
+        /*Map<Long, Map<String, Integer>> mapaCantidad = new HashMap<>();
         Map<Long, String> mapaNombreCat = new HashMap<>();
         Map<String, String> mapaNombreProv = new HashMap<>();
 
@@ -155,13 +161,13 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
 
                 this.provinciaConMasHechosConCategoria.save(entity);
               }
-        });
+        });*/
 
         return true;
     }
 
     private Boolean horaHechosSegunCategoria(List<HechoAgregacionResponse> hechos) {
-        Map<Long, Map<Integer, Integer>> resultado = new HashMap<>();
+        /*Map<Long, Map<Integer, Integer>> resultado = new HashMap<>();
         Map<Long, String> mapaNombres = new HashMap<>();
 
         hechos.forEach(h -> {
@@ -193,28 +199,8 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
 
                 this.horaHechosSegunCategoriaRepository.save(entity);
             }
-        });
+        });*/
 
-        return true;
-    }
-
-    private Boolean cantidadSpam(List<SpamResponse> spam) {
-        AtomicInteger contSpam = new AtomicInteger(0);
-        AtomicInteger contNoSpam = new AtomicInteger(0);
-
-        spam.forEach(sp -> {
-            if (sp.getSpam()) {
-                contSpam.incrementAndGet();
-            } else {
-                contNoSpam.incrementAndGet();
-            }
-        });
-
-        CantSpam entity = new CantSpam();
-        entity.setCantSpam(contSpam.get());
-        entity.setCantNoSpam(contNoSpam.get());
-
-        this.cantSpamRepository.save(entity);
         return true;
     }
 

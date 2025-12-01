@@ -13,6 +13,7 @@ import java.util.List;
 @Data
 public class HechoAgregacionOutputDTO {
     private Long idHecho;
+    private Long idFuente;
     private String titulo;
     private String descripcion;
     private String categoria;
@@ -29,6 +30,7 @@ public class HechoAgregacionOutputDTO {
     public static HechoAgregacionOutputDTO toOutputDTO(HechoAgregacion hecho) {
         HechoAgregacionOutputDTO hechoAgregacionOutputDTO = new HechoAgregacionOutputDTO();
         hechoAgregacionOutputDTO.setIdHecho(hecho.getId());
+        hechoAgregacionOutputDTO.setIdFuente(hecho.getIdFuente());
         hechoAgregacionOutputDTO.setTitulo(hecho.getTitulo());
         hechoAgregacionOutputDTO.setDescripcion(hecho.getDescripcion());
         hechoAgregacionOutputDTO.setCategoria(hecho.getCategoria());

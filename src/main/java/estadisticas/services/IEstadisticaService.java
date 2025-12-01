@@ -8,6 +8,6 @@ import java.util.List;
 
 public interface IEstadisticaService {
     Boolean generarEstadisticasHechos(List<HechoAgregacionResponse> hechos);
-    Boolean generarEstadisticasSpam(List<SpamResponse> spam);
+    Boolean generarEstadisticasSpam(SpamResponse spam);
     Date ultimaEjecucionEstadisticas();
 }

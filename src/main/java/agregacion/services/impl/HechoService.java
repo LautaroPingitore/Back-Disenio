@@ -349,6 +349,12 @@ public class HechoService implements IHechoService {
         return Mono.empty();
     }
 
+    @Override
+    public List<HechoAgregacionOutputDTO> getAll() {
+        var h = this.hechoRepository.findAll();
+        return h.stream().map(HechoAgregacionOutputDTO::toOutputDTO).toList();
+    }
+
     private LugarA obtenerLugarDesdeAPI(Double latitud, Double longitud) {
         try {
             NominatimResponseDTO response = this.nominatimWebClient.get()

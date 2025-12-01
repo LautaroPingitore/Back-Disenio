@@ -20,6 +20,9 @@ public interface IHechoService {
     void crearHechosProxy(List<HechoProxyInputDTO> hechos);
     Mono<Void> consensuarHechos();
 
+    // Para estadisticas
+    List<HechoAgregacionOutputDTO> getAll();
+
     // Para tests
     Boolean hayProxys();
 }

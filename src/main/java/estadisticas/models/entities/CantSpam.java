@@ -10,8 +10,8 @@ import lombok.Setter;
 @Entity @Table(name = "cantidad_spam")
 public class CantSpam extends Estadisticas{
     @Column(name = "cant_spam", nullable = false)
-    private Integer cantSpam;
+    private Long cantSpam;
 
     @Column(name = "cant_no_spam", nullable = false)
-    private Integer cantNoSpam;
+    private Long cantNoSpam;
 }

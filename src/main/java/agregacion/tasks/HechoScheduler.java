@@ -15,7 +15,7 @@ public class HechoScheduler {
 
     @Scheduled(cron = "0 0 0 * * 0")
     public void consensuarHechos() {
-        hechoService.consensuarHechos()
+        this.hechoService.consensuarHechos()
                 .doOnSuccess(v -> logger.info("Hechos consensuados con exito"))
                 .doOnError(e -> logger.error("Error al consensuar los hechos: {}", e.getMessage()))
                 .subscribe();

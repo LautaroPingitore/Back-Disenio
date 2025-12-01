@@ -32,6 +32,7 @@ import reactor.core.publisher.Mono;
 import dinamica.services.IDinamicaHechoService;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.Temporal;
 import java.util.ArrayList;
@@ -132,7 +133,9 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             throw new NotFoundException("Hecho no encontrado");
         }
 
-        if(ChronoUnit.DAYS.between((Temporal) hecho.getFechaCarga(), LocalDate.now()) >= 7) {
+        LocalDate fechaCarga = hecho.getFechaCarga().toLocalDate();
+
+        if (ChronoUnit.DAYS.between(fechaCarga, LocalDate.now()) >= 7) {
             hecho.setSePuedeModificar(false);
             this.hechosRepository.save(hecho);
             throw new BadRequestException("No se puede modificar el hecho despues de 7 dias de su creacion");
@@ -245,7 +248,9 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(Flux::fromIterable)
                 .filter(h -> {
-                    return ChronoUnit.DAYS.between((Temporal) h.getFechaCarga(), LocalDate.now()) >= 7;
+                    LocalDate fechaCarga = h.getFechaCarga().toLocalDate();
+
+                    return ChronoUnit.DAYS.between(fechaCarga, LocalDate.now()) >= 7;
                 })
                 .doOnNext(h -> {
                     h.setSePuedeModificar(false);

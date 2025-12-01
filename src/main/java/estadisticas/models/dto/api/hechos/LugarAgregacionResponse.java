@@ -6,5 +6,7 @@ import lombok.Setter;
 @Getter @Setter
 public class LugarAgregacionResponse {
     private Long id;
-    private LocalidadAgregacionResponse localidad;
+    private String localidad;
+    private String ciudad;
+    private String provincia;
 }

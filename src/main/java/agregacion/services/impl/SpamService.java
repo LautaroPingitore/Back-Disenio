@@ -1,5 +1,6 @@
 package agregacion.services.impl;
 
+import agregacion.models.dto.output.SpamOutputDTO;
 import agregacion.models.entities.EstadoSolicitud;
 import agregacion.models.entities.Spam.TextoSpam;
 import agregacion.models.repositories.ISolicitudEliminacioRepository;
@@ -8,6 +9,9 @@ import agregacion.services.ISpamService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.sql.Date;
+import java.util.List;
 
 @Service
 public class SpamService implements ISpamService {
@@ -35,5 +39,13 @@ public class SpamService implements ISpamService {
 
         this.solicitudesRepositorio.save(solicitud);
         return null;
+    }
+
+    @Override
+    public SpamOutputDTO getAllSpam(Date desdeFecha) {
+        var cantNoSpam = this.spamRepository.countAllByEsSpamAndFechaCreacionAfter(false, desdeFecha);
+        var cantSpam = this.spamRepository.countAllByEsSpamAndFechaCreacionAfter(true, desdeFecha);
+
+        return new SpamOutputDTO(cantNoSpam, cantSpam);
     }
 }
