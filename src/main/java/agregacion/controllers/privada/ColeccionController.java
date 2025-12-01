@@ -67,7 +67,7 @@ public class ColeccionController {
 
     @DeleteMapping("/{idColeccion}")
     public ResponseEntity<String> deleteColeccion(
-            @PathVariable Long idColeccion
+            @PathVariable String idColeccion
     ) {
         try {
             this.coleccionService.deleteById(idColeccion);

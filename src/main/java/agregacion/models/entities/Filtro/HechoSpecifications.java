@@ -7,6 +7,11 @@ import org.springframework.data.jpa.domain.Specification;
 import java.sql.Date;
 
 public class HechoSpecifications {
+    public static Specification<HechoAgregacion> esteDisponible() {
+        return (root, query, criteriaBuilder) ->
+                criteriaBuilder.isTrue(root.get("estaDisponible"));
+    }
+
     public static Specification<HechoAgregacion> perteneceAColeccion(String idColeccion) {
         return (root, query, criteriaBuilder) -> {
             // Hacemos un JOIN desde HechoAgregacion hacia su lista de colecciones.

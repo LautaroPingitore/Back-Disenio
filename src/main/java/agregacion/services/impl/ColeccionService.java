@@ -23,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 import utils.ParseFecha;
 import utils.StringToCargaOrigen;
 
@@ -134,8 +135,8 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     @Transactional("agregacionTransactionManager")
-    public ColeccionOutputDTO getColeccionById(Long id) {
-        Coleccion coleccion = this.coleccionRepository.findById(id).orElse(null);
+    public ColeccionOutputDTO getColeccionById(String id) {
+        Coleccion coleccion = this.coleccionRepository.findById(id);
         if (coleccion == null || coleccion.getEliminado()) {
             throw new NotFoundException("Coleccion no existente");
         }
@@ -144,17 +145,17 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     @Transactional("agregacionTransactionManager")
-    public void deleteById(Long id) {
-        Coleccion coleccion = this.coleccionRepository.findById(id).orElse(null);
+    public void deleteById(String id) {
+        Coleccion coleccion = this.coleccionRepository.findById(id);
         if(coleccion == null) {
             throw new NotFoundException("Coleccion no existente");
         }
-        this.coleccionRepository.deleteById(id);
-
         coleccion.getHechos().forEach(h -> {
             h.eliminarColeccion(coleccion.getId());
             this.hechosRepository.save(h);
         });
+
+        this.coleccionRepository.deleteById(id);
     }
 
     @Override
@@ -292,11 +293,15 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public Mono<Void> refactorizarHechosColeccion() {
-        return Flux.fromIterable(this.coleccionRepository.findAll())
+        return Mono.fromCallable(() -> this.coleccionRepository.findAll())
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable)
                 .flatMap(c -> {
                     var hechosViejos = c.getHechos();
                     c.refactorizarHechosQueCumplenCriterios();
+
                     var hechosRemovidos = hechosViejos.stream()
                             .filter(h -> !c.getHechos().contains(h))
                             .collect(Collectors.toList());
@@ -306,15 +311,17 @@ public class ColeccionService implements IColeccionService {
                                 if (c.getFuentes().contains(h.getCargaOrigen())
                                         && c.cumpleTodosLosCriterios(h)
                                         && !c.estaEnColeccion(h.getId())) {
+
                                     h.agregarColeccion(c);
                                     c.agregarHecho(h);
+
                                     this.hechosRepository.save(h);
                                 }
                             });
+
                     this.coleccionRepository.save(c);
 
                     this.actualizarHechosEliminados(hechosRemovidos, c.getId());
-
                     return Mono.empty();
                 })
                 .onErrorResume(e -> {

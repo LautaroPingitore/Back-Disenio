@@ -77,6 +77,7 @@ public class HechoService implements IHechoService {
     @Transactional("agregacionTransactionManager")
     public PageOutputDTO getHechos(Pageable paginacion, FiltroInputDTO filtroDTO) {
         Specification<HechoAgregacion> spec = Specification.where(null);
+        spec = spec.and(HechoSpecifications.esteDisponible());
 
         if(filtroDTO.getCategoria().isPresent()) {
             spec = spec.and(HechoSpecifications.conCategoria(filtroDTO.getCategoria().get()));

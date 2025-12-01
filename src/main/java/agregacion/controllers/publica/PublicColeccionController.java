@@ -53,7 +53,7 @@ public class PublicColeccionController {
 
     @GetMapping("/{idColeccion}")
     public ResponseEntity<?> getColeccionById(
-            @PathVariable Long idColeccion
+            @PathVariable String idColeccion
     ) {
         try {
             var c = this.coleccionService.getColeccionById(idColeccion);

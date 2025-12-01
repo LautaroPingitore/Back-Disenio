@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.scheduler.Schedulers;
 import utils.ParseFecha;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -131,7 +132,9 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             throw new NotFoundException("Hecho no encontrado");
         }
 
-        if(!hecho.getSePuedeModificar()) {
+        if(ChronoUnit.DAYS.between((Temporal) hecho.getFechaCarga(), LocalDate.now()) >= 7) {
+            hecho.setSePuedeModificar(false);
+            this.hechosRepository.save(hecho);
             throw new BadRequestException("No se puede modificar el hecho despues de 7 dias de su creacion");
         }
 
@@ -238,12 +241,18 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     @Override
     @Transactional("dinamicaTransactionManager")
     public Mono<Void> verificacionDiariaHechos() {
-        return Flux.fromIterable(this.hechosRepository.findAllBySePuedeModificarIsFalse())
-                .flatMap(h -> {
-                    if(ChronoUnit.DAYS.between((Temporal) h.getFechaCarga(), LocalDate.now()) >= 7) {
-                        h.setSePuedeModificar(false);
-                        this.hechosRepository.save(h);
-                    }
+        return Mono.fromCallable(() -> this.hechosRepository.findAllBySePuedeModificarIsFalse())
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable)
+                .filter(h -> {
+                    return ChronoUnit.DAYS.between((Temporal) h.getFechaCarga(), LocalDate.now()) >= 7;
+                })
+                .doOnNext(h -> {
+                    h.setSePuedeModificar(false);
+                })
+                .collectList()
+                .flatMap(modificados -> {
+                    this.hechosRepository.saveAll(modificados);
                     return Mono.empty();
                 })
                 .onErrorResume(e -> {

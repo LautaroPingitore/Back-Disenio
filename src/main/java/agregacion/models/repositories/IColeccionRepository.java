@@ -19,4 +19,6 @@ public interface IColeccionRepository extends JpaRepository<Coleccion, Long> {
     Coleccion findById(String id);
 
     Coleccion findByIdAndEliminadoIsFalse(String id);
+
+    void deleteById(String id);
 }

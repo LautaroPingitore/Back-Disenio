@@ -10,11 +10,11 @@ import reactor.core.publisher.Mono;
 
 public interface IColeccionService {
     ColeccionOutputDTO create(ColeccionInputDTO coleccionInputDTO);
-    ColeccionOutputDTO getColeccionById(Long id);
+    ColeccionOutputDTO getColeccionById(String id);
     PageOutputDTO getAllColecciones(Pageable paginacion);
     PageOutputDTO getColeccionesDestacadas(Pageable paginacion);
     ColeccionOutputDTO update(String id, UpdateColeccionInputDTO coleccion);
-    void deleteById(Long id);
+    void deleteById(String id);
 
     Mono<Void> refactorizarHechosColeccion();
     // Para tests
