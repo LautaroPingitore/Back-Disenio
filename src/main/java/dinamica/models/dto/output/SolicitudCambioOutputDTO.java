@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 @Data
 public class SolicitudCambioOutputDTO {
     private Long id;
-    private Long idHecho;
+    private DinamicaHechoOutputDTO hecho;
     private String titulo;
     private String descripcion;
     private String categoria;
@@ -23,7 +23,7 @@ public class SolicitudCambioOutputDTO {
     public static SolicitudCambioOutputDTO from(SolicitudCambio solicitud) {
         SolicitudCambioOutputDTO dto = new SolicitudCambioOutputDTO();
         dto.setId(solicitud.getId());
-        dto.setIdHecho(solicitud.getHecho().getId());
+        dto.setHecho(DinamicaHechoOutputDTO.from(solicitud.getHecho()));
         if(solicitud.getTitulo() != null) dto.setTitulo(solicitud.getTitulo());
         if(solicitud.getDescripcion() != null) dto.setDescripcion(solicitud.getDescripcion());
         if(solicitud.getCategoria() != null) dto.setCategoria(solicitud.getCategoria().getNombre());
