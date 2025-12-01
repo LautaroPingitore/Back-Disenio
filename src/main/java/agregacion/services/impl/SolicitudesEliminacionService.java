@@ -198,10 +198,13 @@ public class SolicitudesEliminacionService implements ISolicitudesEliminacionSer
             this.spamRepository.saveAll(textosIniciales);
         }
 
-        var textosSpam = this.spamRepository.findAllByEsSpam(true).stream().map(TextoSpam::getTexto).toList();
-        var textosNoSpam = this.spamRepository.findAllByEsSpam(false).stream().map(TextoSpam::getTexto).toList();
+        var listaInmutableSpam = this.spamRepository.findAllByEsSpam(true).stream().map(TextoSpam::getTexto).toList();
+        var listaInmutableNoSpam = this.spamRepository.findAllByEsSpam(false).stream().map(TextoSpam::getTexto).toList();
 
-        this.detectorSpam = new DetectorSpamTFIDF(textosSpam, textosNoSpam);
+        this.detectorSpam = new DetectorSpamTFIDF(
+                new ArrayList<>(listaInmutableSpam),
+                new ArrayList<>(listaInmutableNoSpam)
+        );
     }
 
     @Override
