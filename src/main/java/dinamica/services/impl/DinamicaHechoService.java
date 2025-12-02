@@ -213,6 +213,11 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         if(solicitud.getResuelta()) {
             throw new BadRequestException("Solicitud resuelta");
         }
+        if(!aceptado) {
+            solicitud.setResuelta(true);
+            this.solicitudCambioRepository.save(solicitud);
+            return DinamicaHechoOutputDTO.from(solicitud.getHecho());
+        }
 
         if(solicitud.getTitulo() != null) {
             var hechoMismoTitulo = this.hechosRepository.findByTitulo(solicitud.getTitulo());
