@@ -1,11 +1,9 @@
 package estadisticas.services.impl;
 
-import _exceptions.IoException;
 import com.opencsv.CSVWriter;
-import estadisticas.models.entities.CantSpam;
+import estadisticas.models.entities.*;
 import estadisticas.models.repositories.*;
 import estadisticas.services.IExportadorService;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -53,13 +51,76 @@ public class ExportadorCsv implements IExportadorService {
                     }
                     break;
 
-                    // TODO
+                case "categoria_mas_hechos":
+                    String[] headerCategoria = {"id", "fechaCalculo", "categoria", "cantidad"};
+                    csvWriter.writeNext(headerCategoria);
+
+                    List<CategoriaConMasHechos> categorias = this.categoriaConMasHechosRepository.findAll();
+                    for(CategoriaConMasHechos cch : categorias) {
+                        String[] fila = {
+                                String.valueOf(cch.getId()),
+                                cch.getFechaCalculo().toString(),
+                                cch.getCategoria(),
+                                String.valueOf(cch.getCantidad())
+                        };
+                        csvWriter.writeNext(fila);
+                    }
+                    break;
+
+                case "hora_hechos_categoria":
+                    String[] headerHora = {"id", "fechaCalculo", "categoria", "hora", "cantidad"};
+                    csvWriter.writeNext(headerHora);
+
+                    List<HoraHechosSegunCategoria> horas = this.horaHechosSegunCategoriaRepository.findAll();
+                    for(HoraHechosSegunCategoria hhsc : horas) {
+                        String[] fila = {
+                                String.valueOf(hhsc.getId()),
+                                hhsc.getFechaCalculo().toString(),
+                                hhsc.getCategoria(),
+                                String.valueOf(hhsc.getHora()),
+                                String.valueOf(hhsc.getCantidad())
+                        };
+                        csvWriter.writeNext(fila);
+                    }
+                    break;
+
+                case "provincia_mas_hechos_categoria":
+                    String[] headerProvinciaCategoria = {"id", "fechaCalculo", "categoria", "provincia", "cantidad"};
+                    csvWriter.writeNext(headerProvinciaCategoria);
+
+                    List<ProvinciaConMasHechosConCategoria> provCatList = this.provinciaConMasHechosConCategoria.findAll();
+                    for(ProvinciaConMasHechosConCategoria pcmhc : provCatList) {
+                        String[] fila = {
+                                String.valueOf(pcmhc.getId()),
+                                pcmhc.getFechaCalculo().toString(),
+                                pcmhc.getCategoria(),
+                                pcmhc.getProvincia(),
+                                String.valueOf(pcmhc.getCantidad())
+                        };
+                        csvWriter.writeNext(fila);
+                    }
+                    break;
+
+                case "provincia_mas_hechos_coleccion":
+                    String[] headerProvinciaColeccion = {"id", "fechaCalculo", "idColeccion", "provincia", "cantidad"};
+                    csvWriter.writeNext(headerProvinciaColeccion);
+
+                    List<ProvinciaConMasHechosEnColeccion> provColList = this.provinciaConMasHechosEnColeccion.findAll();
+                    for(ProvinciaConMasHechosEnColeccion pcmhec : provColList) {
+                        String[] fila = {
+                                String.valueOf(pcmhec.getId()),
+                                pcmhec.getFechaCalculo().toString(),
+                                pcmhec.getIdColeccion(),
+                                pcmhec.getProvincia(),
+                                String.valueOf(pcmhec.getCantidad())
+                        };
+                        csvWriter.writeNext(fila);
+                    }
+                    break;
 
                 default:
-                    // Si el nombre de la tabla no coincide con ninguno, lanzamos un error.
                     throw new IllegalArgumentException("Nombre de tabla no válido para exportación: " + nombreTabla);
             }
         }
-
     }
 }

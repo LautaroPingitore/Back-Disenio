@@ -10,9 +10,6 @@ import lombok.Setter;
 @Getter @Setter
 @Entity @Table(name = "provincia_con_mas_hechos")
 public class CategoriaConMasHechos extends Estadisticas {
-    @Column(name = "id_categoria", nullable = false)
-    private Long idCategoria;
-
     @Column(name = "categoria", nullable = false)
     private String categoria;
 
