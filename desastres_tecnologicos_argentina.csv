@@ -1,16 +1,51 @@
 Título,Descripción,Categoría,Latitud,Longitud,Fecha del hecho
-Chivilcoy en alerta por Emanación de gas tóxico,"Grave emanación de gas tóxico ocurrió en las inmediaciones de Chivilcoy, Buenos Aires. El incidente generando caos en el transporte público y privado. Defensa Civil coordina las tareas de asistencia y reconstrucción.",Emanación de gas tóxico,-34.914536,-60.035774,07/06/2022
-Descarrilamiento de tren causa estragos en Puerto Iguazú,"Grave descarrilamiento de tren ocurrió en las inmediaciones de Puerto Iguazú, Misiones. El incidente provocando cortes de energía y problemas en el suministro de agua. Las autoridades locales han desplegado equipos de emergencia para atender a los afectados.",Descarrilamiento de tren,-25.575639,-54.543917,21/04/2013
-Fallo en vuelo deja múltiples daños en Belén,"Grave fallo en vuelo ocurrió en las inmediaciones de Belén, Catamarca. El incidente con un saldo inicial de varias personas heridas. Las fuerzas de seguridad mantienen un perímetro para evitar incidentes adicionales.",Fallo en vuelo,-27.691883,-67.052886,15/05/2010
-"Apagón por tormenta deja múltiples daños en Mar del Plata, Buenos Aires","Autoridades confirmaron un apagón por tormenta en Mar del Plata, Buenos Aires. El incidente generando preocupación entre autoridades provinciales. Defensa Civil coordina las tareas de asistencia y reconstrucción.",Apagón por tormenta,-37.988737,-57.545168,16/09/2024
-"Evacuaciones por Escape de gas en Godoy Cruz, Mendoza","Grave escape de gas ocurrió en las inmediaciones de Godoy Cruz, Mendoza. El incidente obligando a evacuar a residentes de la zona. Las autoridades locales han desplegado equipos de emergencia para atender a los afectados.",Escape de gas,-32.906132,-68.874518,17/11/2016
-Se reporta Pérdida de gas con evacuación en zona de Villa Dolores,"Autoridades confirmaron un pérdida de gas con evacuación en Villa Dolores, Córdoba. El incidente obligando a evacuar a residentes de la zona. Se ha iniciado una investigación para determinar las causas exactas del incidente.",Pérdida de gas con evacuación,-31.940322,-65.18937,08/04/2019
-Colisión frontal genera crisis en Chivilcoy,"Grave colisión frontal ocurrió en las inmediaciones de Chivilcoy, Buenos Aires. El incidente generando preocupación entre autoridades provinciales. Se ha iniciado una investigación para determinar las causas exactas del incidente.",Colisión frontal,-34.944636,-59.982504,24/05/2004
-"Autoridades responden a Incidente en fábrica en Pico Truncado, Santa Cruz","Grave incidente en fábrica ocurrió en las inmediaciones de Pico Truncado, Santa Cruz. El incidente generando serios daños ambientales en la región. Las autoridades locales han desplegado equipos de emergencia para atender a los afectados.",Incidente en fábrica,-46.83602,-67.93958,04/07/2008
-"Evacuaciones por Accidente con transporte público en Gualeguay, Entre Ríos","Autoridades confirmaron un accidente con transporte público en Gualeguay, Entre Ríos. El incidente dejando un rastro de destrucción importante. Equipos de rescate continúan buscando posibles víctimas.",Accidente con transporte público,-33.164954,-59.274578,09/08/2007
-San Francisco sufre las consecuencias de Siniestro vial fatal,"Un grave siniestro vial fatal se registró en San Francisco, Córdoba. El incidente dejando a la población incomunicada por varias horas. Se ha declarado estado de emergencia en la región para facilitar la asistencia.",Siniestro vial fatal,-31.385636,-62.09374,02/04/2010
-"Atropello masivo deja múltiples daños en Villa Krause, San Juan","Un grave atropello masivo se registró en Villa Krause, San Juan. El incidente generando preocupación entre autoridades provinciales. El gobierno provincial ha enviado ayuda humanitaria a los damnificados.",Atropello masivo,-31.573212,-68.562543,18/01/2018
-Fuga masiva de gas natural provoca emergencia en Caucete,"Un grave fuga masiva de gas natural se registró en Caucete, San Juan. El incidente destruyendo viviendas y dejando a familias evacuadas. Las autoridades locales han desplegado equipos de emergencia para atender a los afectados.",Fuga masiva de gas natural,-31.646612,-68.230844,03/08/2014
-Incendio en fábrica genera crisis en Quilmes,"Grave incendio en fábrica ocurrió en las inmediaciones de Quilmes, Buenos Aires. El incidente afectando gravemente la infraestructura local. Se ha declarado estado de emergencia en la región para facilitar la asistencia.",Incendio en fábrica,-34.675776,-58.238241,17/04/2003
-"Detonación en fábrica sorprende a habitantes de Goya, Corrientes","Un grave detonación en fábrica se registró en Goya, Corrientes. El incidente destruyendo viviendas y dejando a familias evacuadas. Autoridades nacionales se han puesto a disposición para brindar asistencia.",Detonación en fábrica,-29.101055,-59.252038,21/02/2020
-"Explosión seguida de incendio impacta en Gualeguay, Entre Ríos","Un grave explosión seguida de incendio se registró en Gualeguay, Entre Ríos. El incidente generando caos en el transporte público y privado. Se ha iniciado una investigación para determinar las causas exactas del incidente.",Explosión seguida de incendio,-33.120037,-59.293536,07/08/2018
+Tormenta de granizo en Chilecito,Vecinos reportan daños en vehículos por piedras de hielo.,Precipitación de granizo,-29.19831,-67.533537,09/10/2020
+Granizada intensa en zona de Chilecito,Cultivos afectados por el temporal repentino.,Precipitación de granizo,-29.19831,-67.533537,09/10/2020
+Derrumbe en Cerro de Bariloche,Desprendimiento de rocas bloquea acceso turístico.,Derrumbe de cerro,-41.161771,-71.334277,03/08/2019
+Peligro por derrumbe en Bariloche,Autoridades cierran el paso por seguridad.,Derrumbe de cerro,-41.161771,-71.334277,03/08/2019
+Calor histórico en Palpalá,La temperatura superó los promedios estacionales.,Calor extremo,-24.231944,-65.20929,10/09/2006
+Ola de calor en Palpalá Jujuy,Se recomienda hidratación constante.,Calor extremo,-24.231944,-65.20929,10/09/2006
+Calles inundadas en 25 de Mayo,El agua ingresó a comercios del centro.,Inundación por lluvias intensas,-35.397014,-60.174991,05/08/2013
+Inundación tras lluvias en 25 de Mayo,Bomberos asisten a familias aisladas.,Inundación por lluvias intensas,-35.397014,-60.174991,05/08/2013
+Ciudad anegada General Roca,Desborde de desagües por tormenta.,Anegamiento masivo,-39.077095,-67.628701,03/07/2013
+Anegamiento total en Roca,Tránsito interrumpido en avenidas principales.,Anegamiento masivo,-39.077095,-67.628701,03/07/2013
+Lluvia fuerte en Realicó,Visibilidad reducida a cero en rutas.,Lluvia torrencial,-35.081124,-64.22791,05/03/2000
+Granizo grande en Guaymallén,Vidrios rotos por impacto de hielo.,Granizo de gran tamaño,-32.915019,-68.75387,04/12/2016
+Viento fuerte en San Salvador,Ráfagas provocan caída de postes.,Vientos huracanados,-24.19794,-65.266033,06/04/2012
+Sin agua en Merlo San Luis,Crisis por bajante en reservorios.,Crisis hídrica,-32.329726,-65.037938,05/11/2013
+Granizo en Salta Capital,Tormenta eléctrica severa en la tarde.,Fenómeno meteorológico con granizo,-24.77728,-65.402076,02/03/2024
+Bache en Avenida Pellegrini,Pozo profundo causa accidentes en Rosario.,Infraestructura,-32.9595,-60.6393,15/05/2025
+Semáforos rotos en Rosario centro,Peligro de choque en cruce importante.,Tránsito,-32.9475,-60.6301,20/05/2025
+Basura en Barrio Martin,Olor nauseabundo por falta de recolección.,Higiene Urbana,-32.9550,-60.6250,22/05/2025
+Rama caída Parque Independencia,Árbol viejo cede tras viento.,Espacios Verdes,-32.9600,-60.6550,25/05/2025
+Protesta en Monumento Bandera,Manifestantes cortan la costanera.,Social,-32.9477,-60.6285,28/05/2025
+Sin luz en Nueva Córdoba,Barrio a oscuras por falla de transformador.,Servicios Públicos,-31.4241,-64.1895,01/06/2025
+Caño de agua roto Güemes,Pérdida de agua potable en vía pública.,Infraestructura,-31.4280,-64.1920,02/06/2025
+Vendedores en Buen Pastor,Feria improvisada ocupa veredas.,Espacio Público,-31.4255,-64.1888,03/06/2025
+Choque Av Colón Córdoba,Colisión múltiple genera demoras.,Accidente,-31.4100,-64.2000,04/06/2025
+Ruidos molestos Córdoba,Música alta en horario de descanso.,Convivencia,-31.4300,-64.1800,05/06/2025
+Playa sucia La Perla MDQ,Turistas dejan residuos en la arena.,Medio Ambiente,-37.9900,-57.5500,10/06/2025
+Lobos marinos en costa,Animales descansan en zona peatonal.,Fauna,-38.0300,-57.5300,11/06/2025
+Neblina en Mar del Plata,Banco de niebla cubre la ciudad.,Clima,-38.0100,-57.5400,12/06/2025
+Vereda rota calle Güemes,Baldosas levantadas son un riesgo.,Infraestructura,-38.0150,-57.5450,13/06/2025
+Cortes por Festival de Cine,Calles cerradas por evento internacional.,Eventos,-38.0000,-57.5500,14/06/2025
+Manifestación La Plata,Reclamo frente a edificios gubernamentales.,Protesta,-34.9150,-57.9550,15/06/2025
+Ramas en cables La Plata,Peligro eléctrico por falta de poda.,Seguridad,-34.9200,-57.9600,16/06/2025
+Feria en Plaza Moreno,Puestos de comida atraen multitud.,Comercio,-34.9210,-57.9540,17/06/2025
+Accidente diagonal 74,Moto derrapa por asfalto mojado.,Accidente,-34.9100,-57.9500,18/06/2025
+Graffitis en centro cultural,Vandalismo en fachada histórica.,Vandalismo,-34.9250,-57.9450,19/06/2025
+Semaforo titilando en Tucuman,Cruce peligroso en San Miguel de Tucumán.,Tránsito,-26.8083,-65.2176,01/08/2025
+Basural a cielo abierto Tucuman,Vecinos denuncian foco infeccioso.,Higiene Urbana,-26.8200,-65.2000,02/08/2025
+Arbol caido Parque 9 de Julio,Tormenta derriba ejemplar centenario.,Espacios Verdes,-26.8300,-65.1900,03/08/2025
+Bache en calle San Martin,Pozo afecta tren delantero de autos.,Infraestructura,-26.8100,-65.2200,04/08/2025
+Perro perdido centro Tucuman,Buscan mascota extraviada con collar.,Mascotas,-26.8150,-65.2100,05/08/2025
+Viento fuerte en Neuquen,Alerta meteorológica en el valle.,Clima,-38.9516,-68.0591,10/08/2025
+Caño roto en Neuquen Capital,Barrio Alta Barda sin suministro.,Infraestructura,-38.9400,-68.0600,11/08/2025
+Protesta ruta 22 Neuquen,Corte total por reclamo salarial.,Social,-38.9600,-68.0700,12/08/2025
+Plaza sucia Neuquen,Juegos infantiles en mal estado.,Espacio Público,-38.9550,-68.0500,13/08/2025
+Alumbrado roto Neuquen,Calles oscuras favorecen inseguridad.,Seguridad,-38.9450,-68.0550,14/08/2025
+Calor en Corrientes Capital,Sensación térmica elevada en costanera.,Calor extremo,-27.4692,-58.8306,20/08/2025
+Pesca ilegal en el Paraná,Denuncian redes prohibidas en el río.,Medio Ambiente,-27.4600,-58.8400,21/08/2025
+Carnaval en Corrientes,Corte de calles por desfile de comparsas.,Cultura,-27.4700,-58.8200,22/08/2025
+Moto mal estacionada,Bloqueo de rampa para discapacitados.,Tránsito,-27.4650,-58.8350,23/08/2025
+Incendio de pastizales,Humo afecta visibilidad en puente.,Emergencia,-27.4750,-58.8100,24/08/2025

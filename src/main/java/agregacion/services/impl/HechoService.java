@@ -396,4 +396,10 @@ public class HechoService implements IHechoService {
         HechoAgregacion proxy = this.hechoRepository.findFirstByCargaOrigen(CargaOrigen.PROXY);
         return proxy != null;
     }
+
+    @Override
+    public Boolean hayEstaticas() {
+        HechoAgregacion estatica = this.hechoRepository.findFirstByCargaOrigen(CargaOrigen.ESTATICA);
+        return estatica != null;
+    }
 }

@@ -21,9 +21,9 @@ public class EstaticaHechoContoller {
         return "Coleccion Controller is up and running!";
     }
 
-    @PostMapping("{link}")
+    @PostMapping
     public Mono<EPageOutputDTO> importHechos(
-            @PathVariable String link,
+            @RequestBody String link,
             @RequestHeader("URL") String url,
             @RequestHeader("TOKEN") String token,
             @RequestHeader("HEADER") String header

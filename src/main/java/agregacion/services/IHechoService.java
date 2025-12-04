@@ -25,4 +25,5 @@ public interface IHechoService {
 
     // Para tests
     Boolean hayProxys();
+    Boolean hayEstaticas();
 }

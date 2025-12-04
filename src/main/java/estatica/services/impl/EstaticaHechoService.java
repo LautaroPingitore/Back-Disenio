@@ -6,6 +6,7 @@ import estatica.models.entities.HechoEstatica;
 import estatica.models.entities.ImportadorHechos.AdapterImportadorDeHechos;
 import estatica.models.entities.Notificador;
 import estatica.services.IEstaticaHechoService;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -21,7 +22,7 @@ public class EstaticaHechoService implements IEstaticaHechoService {
 
     private AdapterImportadorDeHechos importador;
 
-    public EstaticaHechoService(AdapterImportadorDeHechos importador) {
+    public EstaticaHechoService(@Qualifier("importadorHechosCSV") AdapterImportadorDeHechos importador) {
         this.importador = importador;
     }
 

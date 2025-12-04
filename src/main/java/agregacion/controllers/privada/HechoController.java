@@ -5,7 +5,6 @@ import agregacion.models.dto.input.hechosInput.HechoEstaticaInputDTO;
 import agregacion.models.dto.input.hechosInput.HechoProxyInputDTO;
 import agregacion.models.dto.output.HechoAgregacionOutputDTO;
 import agregacion.services.IHechoService;
-import jakarta.transaction.Transactional;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.ResponseEntity;
@@ -24,8 +23,8 @@ public class HechoController {
     }
 
     @EventListener(ApplicationReadyEvent.class)
-    public void inicializarDatos() {
-        if(!hechoService.hayProxys()) {
+    public void inicializarDatosProxy() {
+        if(!this.hechoService.hayProxys()) {
 
             // Valores extraídos de tu imagen de Postman
             String urlEndpoint = "http://localhost:8080/api/priv/desastres/guardarHechos";
@@ -36,6 +35,9 @@ public class HechoController {
             WebClient webClient = WebClient.create(urlEndpoint);
 
             webClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .queryParam("limit", 50)
+                            .build())
                     .header("X-ADMIN-TOKEN", tokenPrivado)
                     .header("URL", urlProxyCallback)
                     .header("TOKEN", tokenPrivado)
@@ -46,6 +48,13 @@ public class HechoController {
                     .doOnSuccess(response -> System.out.println("Petición de desastres enviada. Status: " + response.getStatusCode()))
                     .doOnError(error -> System.err.println("Error al pedir desastres: " + error.getMessage()))
                     .subscribe();
+        }
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void inicializarDatosEstatica() {
+        if(!this.hechoService.hayEstaticas()) {
+            String urlEndpoint = "http://localhost:8080/esta/priv/hechos";
         }
     }
 
