@@ -3,7 +3,11 @@ package estatica.controllers;
 import estatica.models.dto.output.EPageOutputDTO;
 import estatica.models.entities.Notificador;
 import estatica.services.IEstaticaHechoService;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Mono;
 
 
@@ -21,14 +25,23 @@ public class EstaticaHechoContoller {
         return "Coleccion Controller is up and running!";
     }
 
-    @PostMapping
-    public Mono<EPageOutputDTO> importHechos(
-            @RequestBody String link,
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<EPageOutputDTO> importHechos(
+            @RequestPart("file") MultipartFile file,
             @RequestHeader("URL") String url,
             @RequestHeader("TOKEN") String token,
             @RequestHeader("HEADER") String header
     ) {
 
-        return this.hechoService.importHechos(new Notificador(url, token, header), link);
+        try {
+            if (file.isEmpty()) {
+                return ResponseEntity.badRequest().build();
+            }
+
+            EPageOutputDTO response = this.hechoService.importHechos(new Notificador(url, token, header), file);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build();
+        }
     }
 }

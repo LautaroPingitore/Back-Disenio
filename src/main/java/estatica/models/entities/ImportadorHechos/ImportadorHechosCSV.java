@@ -1,43 +1,55 @@
 package estatica.models.entities.ImportadorHechos;
 
+import agregacion.models.dto.NominatimResponseDTO;
+import agregacion.models.entities.LugarA;
 import com.opencsv.CSVReader;
 import estatica.models.dto.output.ApiResponseWrapper;
 import estatica.models.dto.output.RespuestaApiDTO;
 import estatica.models.entities.*;
+import org.springframework.core.io.buffer.DataBufferUtils;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 import utils.ParseFecha;
 
-import java.io.FileReader;
+import java.io.*;
 import java.util.ArrayList;
 import java.sql.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @Component
 public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
 
-    private String apiUrl = "https://apis.datos.gob.ar/georef/api/v2.0";
-    private WebClient webClient = WebClient.builder().baseUrl(apiUrl).build();
+    private WebClient nominatimWebClient = WebClient.builder()
+            .baseUrl("https://nominatim.openstreetmap.org")
+            .defaultHeader(HttpHeaders.USER_AGENT, "MiAppDeEstaica/1.0")
+                .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
+                .build();
 
     @Override
-    public List<HechoEstatica> importarHechos(String path) {
-        Map<String, HechoEstatica> hechosCsv = Map.of();
+    public List<HechoEstatica> importarHechos(MultipartFile file) {
+        Map<String, HechoEstatica> hechosCsv = new HashMap<>();
 
-        try (CSVReader reader = new CSVReader(new FileReader(path))) {
+        try (Reader reader = new InputStreamReader(file.getInputStream())) {
+            CSVReader csvReader = new CSVReader(reader);
             String[] datos;
-            reader.readNext();
+            csvReader.readNext();
 
-            while ((datos = reader.readNext()) != null) {
+            while ((datos = csvReader.readNext()) != null) {
                 if(datos.length != 6) {
                     throw new ResponseStatusException(
                             HttpStatus.BAD_REQUEST,
                             "Datos mal enviados, no se importan los hechos"
                     );
                 }
-                
+
                 String titulo = datos[0];
                 if(hechosCsv.containsKey(titulo)) {
                     throw new ResponseStatusException(
@@ -52,17 +64,10 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
                 CategoriaE categoria = new CategoriaE();
                 categoria.setNombre(nombreCategoria);
 
-                Long latitud = Long.parseLong(datos[3]);
-                Long longitud = Long.parseLong(datos[4]);
+                Double latitud = Double.parseDouble(datos[3]);
+                Double longitud = Double.parseDouble(datos[4]);
 
-                RespuestaApiDTO rta = this.obtenerUbicacion(latitud, longitud);
-
-                LugarE lugar = new LugarE();
-                lugar.setLatitud(latitud);
-                lugar.setLongitud(longitud);
-                lugar.setLocalidad(rta.getLocalidad());
-                lugar.setCiudad(rta.getCiudad());
-                lugar.setProvincia(rta.getProvincia());
+                LugarE lugar = this.obtenerUbicacion(latitud, longitud);
 
                 Date fechaAcontecimiento = ParseFecha.parseFecha(datos[5]);
 
@@ -76,30 +81,47 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
 
                 hechosCsv.put(hecho.getTitulo(), hecho);
             }
+        }
 
-        } catch (Exception e) {
+         catch (Exception e) {
             e.printStackTrace();
-            return null;
+            throw new RuntimeException("Error al importar el CSV: " + e.getMessage(), e);
         }
 
         return new ArrayList<>(hechosCsv.values());
     }
 
-    private RespuestaApiDTO obtenerUbicacion(Long lat, Long lon) {
-        ApiResponseWrapper response = webClient
-                .get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/ubicacion")
-                        .queryParam("lat", lat)
-                        .queryParam("lon", lon)
-                        .queryParam("aplanar", true)
-                        .queryParam("campos", "estandar")
-                        .build()
-                )
-                .retrieve()
-                .bodyToMono(ApiResponseWrapper.class)
-                .block();
+    private LugarE obtenerUbicacion(Double latitud, Double longitud) {
+        try {
+            NominatimResponseDTO response = this.nominatimWebClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/reverse")
+                            .queryParam("format", "jsonv2")
+                            .queryParam("lat", latitud)
+                            .queryParam("lon", longitud)
+                            .queryParam("accept-language", "es-ES")
+                            .build()
+                    )
+                    .header(HttpHeaders.USER_AGENT, "MiAppDeAgregacion/1.0")
+                    .retrieve()
+                    .bodyToMono(NominatimResponseDTO.class)
+                    .block();
 
-        return response != null ? response.getUbicacion() : null;
+            LugarE nuevoLugar = new LugarE();
+            nuevoLugar.setLatitud(latitud);
+            nuevoLugar.setLongitud(longitud);
+
+            if (response != null) {
+                nuevoLugar.setProvincia(response.getAddress().getState());
+                nuevoLugar.setCiudad(response.getAddress().getCity());
+                nuevoLugar.setLocalidad(response.getAddress().getSuburb());
+            }
+
+            return nuevoLugar;
+        } catch (Exception e) {
+            LugarE lugarFallido = new LugarE();
+            lugarFallido.setCiudad("Desconocida");
+            return lugarFallido;
+        }
     }
 }

@@ -12,9 +12,8 @@ import java.util.List;
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
 public class LugarE {
-    private Long id;
-    private Long latitud;
-    private Long longitud;
+    private Double latitud;
+    private Double longitud;
     private String localidad;
     private String ciudad;
     private String provincia;

@@ -7,7 +7,9 @@ import estatica.models.entities.ImportadorHechos.AdapterImportadorDeHechos;
 import estatica.models.entities.Notificador;
 import estatica.services.IEstaticaHechoService;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
@@ -27,24 +29,23 @@ public class EstaticaHechoService implements IEstaticaHechoService {
     }
 
     @Override
-    public Mono<EPageOutputDTO> importHechos(Notificador notificador, String link) {
+    public EPageOutputDTO importHechos(Notificador notificador, MultipartFile file) {
             try {
-                List<HechoEstatica> resultado = this.importador.importarHechos(link);
+                List<HechoEstatica> resultado = this.importador.importarHechos(file);
                 List<EstaticaHechoOutputDTO> dtoResultado = resultado.stream()
                         .map(EstaticaHechoOutputDTO::toOutputDTO)
                         .toList();
 
                 this.notificar(dtoResultado, notificador);
 
-                return Mono.just(new EPageOutputDTO(
+                return new EPageOutputDTO(
                         1,
                         10,
                         resultado.size(),
                         new ArrayList<>(dtoResultado.subList(0, 9))
-                ));
+                );
             }  catch (Exception e) {
-                e.printStackTrace();
-                return null;
+                throw new RuntimeException("Error importing hechos", e);
             }
     }
 

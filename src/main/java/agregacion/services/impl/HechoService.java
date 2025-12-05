@@ -257,17 +257,21 @@ public class HechoService implements IHechoService {
         AtomicReference<Integer> errores = new AtomicReference<>(0);
 
         hechos.forEach(h -> {
-            HechoAgregacion agregacion = this.hechoRepository.findByIdFuenteAndCargaOrigen(h.getId(), CargaOrigen.ESTATICA);
+            HechoAgregacion agregacion = this.hechoRepository.findByTituloAndCargaOrigen(h.getTitulo(), CargaOrigen.ESTATICA);
             if(agregacion != null) {
                 errores.updateAndGet(v -> v + 1);
             } else {
                 String nombreCat = this.normalizadorService.normalizar(h.getCategoria());
 
-                LugarA lug = LugarA.fromDTO(h.getLugar());
-                this.lugarRepository.save(lug);
+                LugarA lug = this.lugarRepository.findByLatitudAndLongitud(h.getLugar().getLatitud(),  h.getLugar().getLongitud());
+                if(lug == null) {
+                    lug = this.lugarRepository.save(LugarA.fromDTO(h.getLugar()));
+                }
+
+                Long ultimoIdFuente = this.hechoRepository.findMaxIdFuenteByCargaOrigen(CargaOrigen.ESTATICA);
 
                 agregacion = new HechoAgregacion.Builder(
-                        h.getId(),
+                        (ultimoIdFuente != null ? ultimoIdFuente + 1 : 1),
                         h.getTitulo(),
                         h.getDescripcion(),
                         nombreCat,

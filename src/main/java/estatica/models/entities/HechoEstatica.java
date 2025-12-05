@@ -11,8 +11,6 @@ import java.sql.Date;
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
 public class HechoEstatica {
-    private Long id;
-
     private String titulo;
 
     private String descripcion;

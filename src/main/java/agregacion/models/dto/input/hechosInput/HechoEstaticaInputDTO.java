@@ -7,7 +7,6 @@ import java.sql.Date;
 
 @Data
 public class HechoEstaticaInputDTO {
-    private Long id;
     private String titulo;
     private String descripcion;
     private String categoria;

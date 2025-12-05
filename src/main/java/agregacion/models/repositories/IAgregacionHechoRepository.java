@@ -9,6 +9,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -27,5 +28,10 @@ public interface IAgregacionHechoRepository extends JpaRepository<HechoAgregacio
     List<HechoAgregacion> findAllByCategoria(String categoria);
 
     HechoAgregacion findFirstByCargaOrigen(CargaOrigen cargaOrigen);
+
+    HechoAgregacion findByTituloAndCargaOrigen(String titulo, CargaOrigen cargaOrigen);
+
+    @Query("SELECT MAX(h.idFuente) FROM HechoAgregacion h WHERE h.cargaOrigen = :cargaOrigen")
+    Long findMaxIdFuenteByCargaOrigen(@Param("cargaOrigen") CargaOrigen cargaOrigen);
 }
 
