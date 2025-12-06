@@ -46,7 +46,7 @@ public class DinamicaHechoController {
         return ResponseEntity.status(200).body(p);
     }
 
-    @PutMapping("/{idSolicitud}")
+    @PutMapping("/solicitudCambio/{idSolicitud}")
     public ResponseEntity<?> manejarSolicitud(
             @PathVariable Long idSolicitud,
             @RequestParam Long idAdmin,
