@@ -151,7 +151,6 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    @Transactional("agregacionTransactionManager")
     public void crearHechoDinamica(HechoDinamicaInputDTO hecho) {
         HechoAgregacion agregacion = this.hechoRepository.findByIdFuenteAndCargaOrigen(hecho.getId(), CargaOrigen.DINAMICA);
         if(agregacion != null) {
@@ -252,7 +251,6 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    @Transactional("agregacionTransactionManager")
     public void crearHechosEstatica(List<HechoEstaticaInputDTO> hechos) {
         AtomicReference<Integer> errores = new AtomicReference<>(0);
 
@@ -291,7 +289,6 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    @Transactional("agregacionTransactionManager")
     public void crearHechosProxy(List<HechoProxyInputDTO> hechos) {
         AtomicReference<Integer> actualizaciones = new AtomicReference<>(0);
 

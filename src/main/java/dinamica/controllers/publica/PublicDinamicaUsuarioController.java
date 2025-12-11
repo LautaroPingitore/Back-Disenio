@@ -22,6 +22,7 @@ import reactor.core.publisher.Mono;
 import dinamica.services.IDinamicaUsuarioService;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 
 @RestController
@@ -34,7 +35,7 @@ public class PublicDinamicaUsuarioController {
     }
 
     @EventListener(ApplicationReadyEvent.class)
-    public void inicializarDatos() {
+    public void inicializarDatos() throws InterruptedException {
         // Chequeo de inicialización
         if(!usuarioService.existeUsuario("lautaro")) {
 
