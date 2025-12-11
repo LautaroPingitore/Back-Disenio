@@ -365,6 +365,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public List<HechoAgregacionOutputDTO> getAll() {
         var h = this.hechoRepository.findAll();
         return h.stream().map(HechoAgregacionOutputDTO::toOutputDTO).toList();

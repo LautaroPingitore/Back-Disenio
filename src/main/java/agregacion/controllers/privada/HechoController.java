@@ -51,13 +51,6 @@ public class HechoController {
         }
     }
 
-    @EventListener(ApplicationReadyEvent.class)
-    public void inicializarDatosEstatica() {
-        if(!this.hechoService.hayEstaticas()) {
-            String urlEndpoint = "http://localhost:8080/esta/priv/hechos";
-        }
-    }
-
     @PostMapping("/dinamica")
     public void crearHechoDinamica(
             @RequestBody HechoDinamicaInputDTO hecho

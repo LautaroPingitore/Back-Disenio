@@ -61,6 +61,10 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
 
     @Override
     public Date ultimaEjecucionEstadisticas() {
+        if(this.cantSpamRepository.count() == 0) {
+            return null;
+        }
+
         return this.cantSpamRepository.findTopByOrderByFechaCalculoDesc()
                 .getFechaCalculo();
     }
@@ -71,14 +75,16 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
         hechos.forEach(h -> {
             var l = h.getLugar();
 
-            h.getColeccionesEnLasQueEsta().forEach(c -> {
-                mapaColecciones
-                        .computeIfAbsent(c, k -> new HashMap<>())
-                        .merge(l.getProvincia(), new AtomicInteger(1), (oldVal, newVal) -> {
-                            oldVal.addAndGet(1);
-                            return oldVal;
-                        });
-            });
+            if(h.getColeccionesEnLasQueEsta() != null && !h.getColeccionesEnLasQueEsta().isEmpty()) {
+                h.getColeccionesEnLasQueEsta().forEach(c -> {
+                    mapaColecciones
+                            .computeIfAbsent(c, k -> new HashMap<>())
+                            .merge(l.getProvincia(), new AtomicInteger(1), (oldVal, newVal) -> {
+                                oldVal.addAndGet(1);
+                                return oldVal;
+                            });
+                });
+            }
         });
 
         AtomicBoolean error = new AtomicBoolean(false);

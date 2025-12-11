@@ -38,7 +38,7 @@ public class EstadisticaController {
         this.exportadorService = exportadorService;
     }
 
-    @PostMapping("/{date}")
+    @PostMapping("/generar")
     public ResponseEntity<?> crearEstadisticas(
     ) {
         WebClient webClient = WebClient.builder().baseUrl(api_agregacion).build();
@@ -60,9 +60,10 @@ public class EstadisticaController {
 
         SpamResponse spam = webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/spam")
+                        .path("/priv/spam/all")
                         .build()
                 )
+                .header("X-ADMIN-TOKEN", admin_token)
                 .header("Ultima-Ejecucion", ultimaEjecucion.toString())
                 .retrieve()
                 .bodyToFlux(SpamResponse.class)

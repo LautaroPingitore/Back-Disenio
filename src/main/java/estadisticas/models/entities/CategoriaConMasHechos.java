@@ -8,7 +8,7 @@ import lombok.Setter;
 
 // PEDIDO DE TODOS LOS HECHOS
 @Getter @Setter
-@Entity @Table(name = "provincia_con_mas_hechos")
+@Entity @Table(name = "categoria_con_mas_hechos")
 public class CategoriaConMasHechos extends Estadisticas {
     @Column(name = "categoria", nullable = false)
     private String categoria;

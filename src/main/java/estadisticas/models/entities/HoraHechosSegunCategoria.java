@@ -13,8 +13,6 @@ public class HoraHechosSegunCategoria extends Estadisticas{
     @Column(name = "horario")
     private Integer hora;
 
-    @Column(name = "id_categoria")
-    private Long idCategoria;
     @Column(name = "categoria")
     private String categoria;
 
