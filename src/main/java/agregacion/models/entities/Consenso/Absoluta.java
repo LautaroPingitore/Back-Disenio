@@ -14,5 +14,5 @@ public class Absoluta extends ConsensoBasico {
     }
 
     @Override
-    public String getString() {return "Curacion Absoluta";}
+    public String getString() {return "absoluta";}
 }

@@ -8,22 +8,21 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
-@EnableJpaRepositories(basePackages = {
-        "agregacion.models.repositories",
-        "dinamica.models.repositories",
-})
 @EntityScan(basePackages = {
-        "agregacion.models.entities",
-        "dinamica.models.entities",
+        "estatica.models.entities",
         "proxy.models.entities"
 })
 @ComponentScan(basePackages = {
         "_applications",
         "_exceptions",
-        "_config",
+        "_configs",
+        "_filters",
         "agregacion",
         "dinamica",
-        "proxy"
+        "estadisticas",
+        "estatica",
+        "proxy",
+        "utils"
 })
 public class MetaData {
     public static void main(String[] args) {

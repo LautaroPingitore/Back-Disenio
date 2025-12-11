@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,12 +42,15 @@ public class Coleccion {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CriterioDePertenencia> criterios;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "metodo_consenso_id", referencedColumnName = "id")
     private ConsensoBasico metodoConsenso;
 
     @Column(name = "eliminado", nullable = false)
     private Boolean eliminado;
+
+    @Column(name = "fecha_carga", nullable = false)
+    private Date fechaCarga;
 
     public Boolean estaEnColeccion(Long id) {
         return this.hechos.stream().anyMatch(h -> h.getId().equals(id));
@@ -73,6 +77,10 @@ public class Coleccion {
         if (hecho.getEstaDisponible()) {
             hechos.add(hecho);
         }
+    }
+
+    public void sacarDeColeccion(Long idHecho) {
+        hechos.removeIf(h -> h.getId().equals(idHecho));
     }
 
     public void eliminarHecho(Long idHecho) {
@@ -109,8 +117,8 @@ public class Coleccion {
         this.fuentes = builder.fuentes;
         this.hechos = builder.hechos != null ? builder.hechos : new ArrayList<>();
         this.criterios = builder.criterios != null ? builder.criterios : new ArrayList<>();
-        this.metodoConsenso = builder.metodoConsenso;
         this.eliminado = false;
+        this.fechaCarga = new Date(System.currentTimeMillis());
     }
 
     public static class Builder {
@@ -122,7 +130,6 @@ public class Coleccion {
         // Opcional
         private List<HechoAgregacion> hechos;
         private List<CriterioDePertenencia> criterios;
-        private ConsensoBasico metodoConsenso;
 
         public Builder(String titulo, String descripcion, List<CargaOrigen> fuentes) {
             this.titulo = titulo;
@@ -137,11 +144,6 @@ public class Coleccion {
 
         public Builder criterios(List<CriterioDePertenencia> criterios) {
             this.criterios = criterios;
-            return this;
-        }
-
-        public Builder metodoConsenso(ConsensoBasico metodoConsenso) {
-            this.metodoConsenso = metodoConsenso;
             return this;
         }
 

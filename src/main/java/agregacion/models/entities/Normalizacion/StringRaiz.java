@@ -18,15 +18,16 @@ public class StringRaiz {
     @Column(name = "raiz", unique = true, nullable = false, columnDefinition = "VARCHAR(64)")
     private String raiz;
 
+    @Column(nullable = false, name = "raiz_limpia")
+    private String raizLimpia;
+
     @OneToMany(mappedBy = "padre", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     List<StringHijo> hijos;
 
-    public StringHijo getHijoById(Long id) {
-        for(StringHijo hijo : this.hijos) {
-            if(hijo.getId().equals(id)) {
-                return hijo;
-            }
+    public void setRaiz(String raiz, INormalizador normalizador) {
+        this.raiz = raiz;
+        if (normalizador != null) {
+            this.raizLimpia = normalizador.limpiar(raiz);
         }
-        return null;
     }
 }

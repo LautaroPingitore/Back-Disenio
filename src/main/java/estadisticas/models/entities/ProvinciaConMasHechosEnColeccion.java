@@ -12,8 +12,6 @@ public class ProvinciaConMasHechosEnColeccion extends Estadisticas {
     @Column(name = "id_coleccion", nullable = false)
     private String idColeccion;
 
-    @Column(name = "id_provincia", nullable = false)
-    private String provinciaId;
     @Column(name = "provincia", nullable = false)
     private String provincia;
 

@@ -3,6 +3,7 @@ package agregacion.models.dto.output;
 import lombok.Data;
 import agregacion.models.entities.Coleccion;
 
+import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,7 +15,8 @@ public class ColeccionOutputDTO {
     private List<String> fuentes = new ArrayList<>();
     private CriterioPertenenciaOutputDTO criterios;
     private String metodoConsenso;
-    private List<HechoAgregacionOutputDTO> hechos;
+    private Date fechaCreacion;
+    private PageOutputDTO hechos;
 
     public static ColeccionOutputDTO toOutputDTO(Coleccion coleccion) {
         ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
@@ -32,11 +34,23 @@ public class ColeccionOutputDTO {
             coleccionOutputDTO.setMetodoConsenso(coleccion.getMetodoConsenso().getString());
         }
 
-        coleccionOutputDTO.setHechos(new ArrayList<>());
-        coleccion.getHechosDisponibles().forEach(hecho -> {
-            var hechoOutputDTO = HechoAgregacionOutputDTO.toOutputDTO(hecho);
-            coleccionOutputDTO.getHechos().add(hechoOutputDTO);
-        });
+        coleccionOutputDTO.setFechaCreacion(coleccion.getFechaCarga());
+
+        var listaHechos = new ArrayList<>(coleccion.getHechos());
+        final int pageSize = 5;
+        int totalPages = (listaHechos.size() + pageSize - 1) / pageSize;
+        var paginaEntidades = listaHechos.subList(0, Math.min(listaHechos.size(), pageSize));
+
+        List<HechoAgregacionOutputDTO> paginaDTOs = paginaEntidades.stream()
+                .map(HechoAgregacionOutputDTO::toOutputDTO)
+                .toList();
+
+        coleccionOutputDTO.setHechos(new PageOutputDTO(
+                totalPages,
+                (long) listaHechos.size(),
+                1,
+                new ArrayList<>(paginaDTOs)
+        ));
 
         return coleccionOutputDTO;
     }

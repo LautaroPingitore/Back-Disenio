@@ -12,10 +12,16 @@ import java.util.List;
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
 public class LugarE {
-    private Long id;
-    private Long latitud;
-    private Long longitud;
-    private LocalidadE localidad;
-    private List<HechoDinamica> hechos;
+    private Double latitud;
+    private Double longitud;
+    private String localidad;
+    private String ciudad;
+    private String provincia;
+
+    public void limpiarLugar() {
+        if(this.provincia == null) this.provincia = "Desconocida";
+        if(this.ciudad == null) this.ciudad = "Desconocida";
+        if(this.localidad == null) this.localidad = "Desconocida";
+    }
 }
 

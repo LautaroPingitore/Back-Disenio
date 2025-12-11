@@ -1,13 +1,13 @@
 package estatica.services;
 
-import Z_deprecados.dto.input.PageInputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
-import estatica.models.entities.HechoEstatica;
-import estatica.models.entities.pub_sub.PublicadorE;
+import estatica.models.dto.output.EPageOutputDTO;
+import estatica.models.entities.ImportadorHechos.AdapterImportadorDeHechos;
+import estatica.models.entities.Notificador;
+import org.springframework.http.codec.multipart.FilePart;
+import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Mono;
 
-import java.util.List;
-
-public interface IEstaticaHechoService extends PublicadorE {
-    public Mono<PageOutputDTO> importHechos(String link);
+public interface IEstaticaHechoService {
+    EPageOutputDTO importHechos(Notificador notificador, MultipartFile file);
+    void cambiarImportador(AdapterImportadorDeHechos nuevoImportador);
 }

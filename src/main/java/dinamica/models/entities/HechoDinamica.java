@@ -6,7 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Date;
+import java.util.ArrayList;
+import java.sql.Date;
 import java.util.List;
 
 @Getter @Setter
@@ -56,7 +57,25 @@ public class HechoDinamica {
         if(solicitudCambio.getCategoria() != null) this.setCategoria(solicitudCambio.getCategoria());
         if(solicitudCambio.getLugar() != null) this.setLugar(solicitudCambio.getLugar());
         if(solicitudCambio.getFechaAcontecimiento() != null) this.setFechaAcontecimiento(solicitudCambio.getFechaAcontecimiento());
-        if(solicitudCambio.getMultimedia() != null) this.setMultimedia(solicitudCambio.getMultimedia());
+        if (solicitudCambio.getMultimedia() != null) {
+            // 1. Creamos una lista completamente NUEVA
+            List<MultimediaD> nuevasMultimedias = new ArrayList<>();
+
+            // 2. Recorremos la lista original y creamos NUEVOS objetos para cada item
+            // Esto es necesario para que tengan sus propios IDs y no choquen con los de la solicitud
+            for (MultimediaD mediaOriginal : solicitudCambio.getMultimedia()) {
+                MultimediaD mediaCopia = new MultimediaD();
+                mediaCopia.setUrl(mediaOriginal.getUrl());
+                mediaCopia.setDescripcion(mediaOriginal.getDescripcion());
+                // Si MultimediaD tiene relación con el padre, asígnala aquí:
+                // mediaCopia.setHecho(this);
+
+                nuevasMultimedias.add(mediaCopia);
+            }
+
+            // 3. Asignamos la lista nueva al hecho
+            this.setMultimedia(nuevasMultimedias);
+        }
 
         return this;
     }
@@ -73,7 +92,7 @@ public class HechoDinamica {
         this.multimedia = builder.multimedia;
         this.usuarioAnonimo = builder.fueAnonimo;
 
-        this.sePuedeModificar = this.usuario != null && !this.usuarioAnonimo;
+        this.sePuedeModificar = this.usuario != null;
     }
 
     static public class Builder {
@@ -83,7 +102,7 @@ public class HechoDinamica {
         private CategoriaD categoria;
         private LugarD lugar;
         private Date fechaAcontecimiento;
-        private Date fechaCarga = new Date();
+        private Date fechaCarga = new Date(System.currentTimeMillis());
 
         // Opcionales
         private Usuario usuario = null;

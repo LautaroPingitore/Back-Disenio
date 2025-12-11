@@ -5,14 +5,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Date;
+import java.sql.Date;
 
 
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
 public class HechoEstatica {
-    private Long id;
-
     private String titulo;
 
     private String descripcion;
@@ -31,6 +29,6 @@ public class HechoEstatica {
         this.categoria = categoria;
         this.lugar = lugar;
         this.fechaAcontecimiento = fechaAcontecimiento;
-        this.fechaCarga = new Date();
+        this.fechaCarga = new Date(System.currentTimeMillis());
     }
 }

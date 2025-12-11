@@ -4,7 +4,7 @@ import dinamica.models.dto.DMultimediaDTO;
 import lombok.Data;
 import dinamica.models.entities.HechoDinamica;
 
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 @Data
@@ -16,8 +16,12 @@ public class DinamicaHechoOutputDTO {
     private DLugarOutputDTO lugar;
     private Date fechaAcontecimiento;
     private Date fechaCarga;
-    private UsuarioOutputDTO usuario;
+    private Long idUsuario;
+    private String nombreUsuario;
+    private Long usuarioId;
+    private Boolean anonimo;
     private List<DMultimediaDTO> multimedia;
+    private Boolean nuevo;
 
     static public DinamicaHechoOutputDTO from(HechoDinamica hecho) {
         DinamicaHechoOutputDTO output = new DinamicaHechoOutputDTO();
@@ -29,9 +33,9 @@ public class DinamicaHechoOutputDTO {
         output.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
         output.setFechaCarga(hecho.getFechaCarga());
         if(hecho.getUsuario() != null && !hecho.getUsuarioAnonimo()) {
-            output.setUsuario(UsuarioOutputDTO.from(hecho.getUsuario()));
+            output.setNombreUsuario(hecho.getUsuario().getNombreUsuario());
         } else {
-            output.setUsuario(null);
+            output.setNombreUsuario(null);
         }
         output.setMultimedia(hecho.getMultimedia().stream().map(DMultimediaDTO::from).toList());
         return output;

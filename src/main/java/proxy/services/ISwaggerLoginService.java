@@ -5,5 +5,5 @@ import proxy.models.dto.output.response.SwaggerResponse;
 import reactor.core.publisher.Mono;
 
 public interface ISwaggerLoginService {
-    public Mono<SwaggerResponse> login(SwaggerUserInputDTO loginInputDTO);
+    Mono<SwaggerResponse> login(SwaggerUserInputDTO loginInputDTO);
 }

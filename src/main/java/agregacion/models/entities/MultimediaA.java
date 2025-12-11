@@ -1,5 +1,6 @@
 package agregacion.models.entities;
 
+import agregacion.models.dto.MultimediaDTO;
 import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,4 +15,8 @@ import lombok.Setter;
 public class MultimediaA {
     private String url;
     private String descripcion;
+
+    public static MultimediaA fromDTO(MultimediaDTO m) {
+        return new MultimediaA(m.getUrl(), m.getDescripcion());
+    }
 }

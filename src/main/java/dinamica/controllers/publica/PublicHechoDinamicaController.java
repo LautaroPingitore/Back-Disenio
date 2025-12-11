@@ -1,15 +1,14 @@
 package dinamica.controllers.publica;
 
-import dinamica.models.dto.input.SubscriptorInputDTO;
+import _exceptions.ConflictException;
+import _exceptions.NotFoundException;
 import jakarta.validation.Valid;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.input.SolicitudCambioInputDTO;
 import dinamica.models.dto.output.DinamicaHechoOutputDTO;
 import dinamica.models.dto.output.SolicitudCambioOutputDTO;
-import jakarta.validation.constraints.NotEmpty;
-import org.springframework.context.annotation.Profile;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Mono;
 import dinamica.services.IDinamicaHechoService;
 
 
@@ -23,27 +22,34 @@ public class PublicHechoDinamicaController {
     }
 
     @PostMapping("/new")
-    public Mono<DinamicaHechoOutputDTO> createHechoAnonimo(
+    public ResponseEntity<?> createHecho(
             @Valid @RequestBody DinamicaHechoInputDTO hechoInputDTO
     ) {
-        return this.hechoService.create(hechoInputDTO, null);
+        try {
+            DinamicaHechoOutputDTO d = this.hechoService.create(hechoInputDTO);
+            return ResponseEntity.status(201).body(d);
+        } catch (ConflictException c) {
+            return ResponseEntity.status(409).body(c.getMessage());
+        } catch (NotFoundException n) {
+            return ResponseEntity.status(404).body(n.getMessage());
+        }
     }
 
-    @PostMapping("/new/{id}")
-    public Mono<DinamicaHechoOutputDTO> createHecho(
-            @PathVariable(required = false) Long id,
-            @Valid @RequestBody DinamicaHechoInputDTO hechoInputDTO
-    ) {
-        return this.hechoService.create(hechoInputDTO, id);
-    }
-
-    @PutMapping("/{idUsuario}/{idHecho}")
-    public Mono<SolicitudCambioOutputDTO> updateHecho(
-            @PathVariable Long idUsuario,
+    @PostMapping("/{idHecho}")
+    public ResponseEntity<?> updateHecho(
             @PathVariable Long idHecho,
+            @RequestParam Long idUsuario,
             @RequestBody SolicitudCambioInputDTO solicitudCambioInputDTO
     ) {
-        return this.hechoService.update(idHecho, solicitudCambioInputDTO, idUsuario);
+        try {
+            System.out.println(solicitudCambioInputDTO);
+            SolicitudCambioOutputDTO s = this.hechoService.update(idHecho, solicitudCambioInputDTO, idUsuario);
+            return ResponseEntity.status(201).body(s);
+        } catch (NotFoundException n) {
+            return ResponseEntity.status(404).body(n.getMessage());
+        } catch (ConflictException c) {
+            return ResponseEntity.status(409).body(c.getMessage());
+        }
     }
 }
 

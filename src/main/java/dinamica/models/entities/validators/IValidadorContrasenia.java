@@ -1,5 +1,6 @@
 package dinamica.models.entities.validators;
 
 public interface IValidadorContrasenia {
-    public Boolean validarContrasenia(String password);
+    Boolean validarContrasenia(String password);
+    String requisitosContrasenia();
 }

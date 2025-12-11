@@ -1,14 +1,17 @@
 package agregacion.services;
 
-import Z_deprecados.dto.input.PageInputDTO;
-
 import agregacion.models.dto.input.SolicitudInputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
 import agregacion.models.dto.output.SolicitudOutputDTO;
+import agregacion.models.entities.EstadoSolicitud;
+import org.springframework.data.domain.Pageable;
 
 public interface ISolicitudesEliminacionService {
-    public SolicitudOutputDTO create(SolicitudInputDTO solicitudInputDTO);
-    public PageOutputDTO getAllSolicitudes(PageInputDTO paginacion);
-    public PageOutputDTO getAllByHecho(PageInputDTO paginacion, Long idHecho);
-    public SolicitudOutputDTO manejarSolicitud(Long idSolicitud, char estado);
+    SolicitudOutputDTO create(SolicitudInputDTO solicitudInputDTO);
+    PageOutputDTO getAllSolicitudes(Pageable paginacion, EstadoSolicitud estado);
+    PageOutputDTO getAllByHecho(Pageable paginacion, Long idHecho);
+    SolicitudOutputDTO manejarSolicitud(Long idSolicitud, char estado);
+
+    void inicializarDatosSpam();
+    Boolean esTextoSpam(String texto);
 }

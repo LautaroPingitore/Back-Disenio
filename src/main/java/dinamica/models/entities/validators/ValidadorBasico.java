@@ -17,4 +17,9 @@ public class ValidadorBasico implements IValidadorContrasenia{
 
         return password.matches(regex);
     }
+
+    @Override
+    public String requisitosContrasenia() {
+        return "La contrasenia debe tener al menos 8 caracteres, una mayúscula, un número y un caracter especial.";
+    }
 }

@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ICategoriaConMasHechosRepository extends JpaRepository<CategoriaConMasHechos, Long> {
+    CategoriaConMasHechos findTopByOrderByFechaCalculoDesc();
 }

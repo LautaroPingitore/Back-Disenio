@@ -1,5 +1,11 @@
 package dinamica.services.impl;
 
+import _exceptions.BadRequestException;
+import _exceptions.ConflictException;
+import _exceptions.NotFoundException;
+import _exceptions.UnauthorizedException;
+import agregacion.models.dto.output.HechoAgregacionOutputDTO;
+import agregacion.models.dto.output.PageOutputDTO;
 import dinamica.models.dto.input.DLugarInputDTO;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.input.SolicitudCambioInputDTO;
@@ -10,7 +16,11 @@ import dinamica.models.entities.*;
 import dinamica.models.entities.pub_sub.Publicador;
 import dinamica.models.entities.pub_sub.Subscriptor;
 import dinamica.models.repositories.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.scheduler.Schedulers;
 import utils.ParseFecha;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,8 +32,10 @@ import reactor.core.publisher.Mono;
 import dinamica.services.IDinamicaHechoService;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.Temporal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -32,9 +44,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     private IDinamicaHechoRepository hechosRepository;
     private IDCategoriaRepository categoriaRepository;
     private IDLugarRepository lugarRepository;
-    private IDCiudadRepository ciudadRepository;
-    private IDProvinciaRepository provinciaRepository;
-    private IDLocalidadRepository localidadRepository;
     private IUsuarioRepository usuarioRepository;
     private ISolicitudCambioRepository solicitudCambioRepository;
     private IDSubscriptorRepository subscriptorRepository;
@@ -42,9 +51,6 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     public DinamicaHechoService(IDinamicaHechoRepository hechosRepository,
                                 IDCategoriaRepository categoriaRepository,
                                 IDLugarRepository lugarRepository,
-                                IDCiudadRepository ciudadRepository,
-                                IDProvinciaRepository provinciaRepository,
-                                IDLocalidadRepository localidadRepository,
                                 IUsuarioRepository usuarioRepository,
                                 ISolicitudCambioRepository solicitudCambioRepository,
                                 IDSubscriptorRepository subscriptorRepository
@@ -52,22 +58,17 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         this.hechosRepository = hechosRepository;
         this.categoriaRepository = categoriaRepository;
         this.lugarRepository = lugarRepository;
-        this.ciudadRepository = ciudadRepository;
-        this.provinciaRepository = provinciaRepository;
-        this.localidadRepository = localidadRepository;
         this.usuarioRepository = usuarioRepository;
         this.solicitudCambioRepository = solicitudCambioRepository;
         this.subscriptorRepository = subscriptorRepository;
     }
 
     @Override
-    public Mono<DinamicaHechoOutputDTO> create(DinamicaHechoInputDTO hechoInputDTO, Long idUsuario) {
+    @Transactional("dinamicaTransactionManager")
+    public DinamicaHechoOutputDTO create(DinamicaHechoInputDTO hechoInputDTO) {
         HechoDinamica hechoExistente = this.hechosRepository.findByTitulo(hechoInputDTO.getTitulo());
         if(hechoExistente != null) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Ya existe un hecho con el título: " + hechoInputDTO.getTitulo()
-            );
+            throw new ConflictException("Ya existe un hecho con el titulo: " + hechoInputDTO.getTitulo());
         }
 
         CategoriaD categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria().toLowerCase());
@@ -79,19 +80,23 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
         LugarD lugar = this.manejarLugar(hechoInputDTO.getLugar());
 
-        List<MultimediaD> multimedias = null;
+        List<MultimediaD> multimedias = new ArrayList<>();
         hechoInputDTO.getMultimedia().forEach(m -> {
-            MultimediaD multimedia = new MultimediaD(m.getDescripcion(), m.getUrl());
+            MultimediaD multimedia = new MultimediaD(m.getUrl(), m.getDescripcion());
             multimedias.add(multimedia);
         });
 
-        Usuario usuario = this.usuarioRepository.findById(idUsuario).orElse(null);
-        if(usuario == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Usuario inexistente con el id: " + idUsuario
-            );
-        };
+        Usuario usuario = null;
+        if(hechoInputDTO.getIdUsuario() != null) {
+            usuario = this.usuarioRepository.findById(hechoInputDTO.getIdUsuario()).orElse(null);
+            if(usuario == null) {
+                throw new NotFoundException("Usuario no encontrado");
+            };
+            usuario.creoHecho();
+            this.usuarioRepository.save(usuario);
+        } else {
+            hechoInputDTO.setPublicadoAnonimo(true);
+        }
 
         var hechoNuevo = new HechoDinamica.Builder(
                 hechoInputDTO.getTitulo(),
@@ -106,27 +111,34 @@ public class DinamicaHechoService implements IDinamicaHechoService {
                 .build();
 
         this.hechosRepository.save(hechoNuevo);
-        this.notificar(hechoNuevo);
+        var dto = DinamicaHechoOutputDTO.from(hechoNuevo);
+        dto.setIdUsuario(usuario != null ? usuario.getId() : null);
+        dto.setAnonimo(hechoInputDTO.getPublicadoAnonimo());
 
-        return Mono.just(DinamicaHechoOutputDTO.from((hechoNuevo)));
+        this.notificar(dto, true);
+
+        return dto;
     }
 
     @Override
-    public Mono<SolicitudCambioOutputDTO> update(Long idHecho, SolicitudCambioInputDTO solicitudInput, Long idUsuario) {
+    @Transactional("dinamicaTransactionManager")
+    public SolicitudCambioOutputDTO update(Long idHecho, SolicitudCambioInputDTO solicitudInput, Long idUsuario) {
         Usuario usuario = this.usuarioRepository.findById(idUsuario).orElse(null);
         if(usuario == null || usuario.getRol() != Rol.CONTRIBUYENTE) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Usuario no encontrado"
-            );
+            throw new NotFoundException("Usuario no encontrado");
         }
         
         HechoDinamica hecho = this.hechosRepository.findById(idHecho).orElse(null);
-        if(hecho == null || hecho.getUsuarioAnonimo() || hecho.getUsuario().getId() != idUsuario) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Hecho no encontrado"
-            );
+        if(hecho == null || !hecho.getUsuario().getId().equals(idUsuario)) {
+            throw new NotFoundException("Hecho no encontrado");
+        }
+
+        LocalDate fechaCarga = hecho.getFechaCarga().toLocalDate();
+
+        if (ChronoUnit.DAYS.between(fechaCarga, LocalDate.now()) >= 7) {
+            hecho.setSePuedeModificar(false);
+            this.hechosRepository.save(hecho);
+            throw new BadRequestException("No se puede modificar el hecho despues de 7 dias de su creacion");
         }
 
         CategoriaD categoria = null;
@@ -144,7 +156,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
             lugarNuevo = this.manejarLugar(solicitudInput.getLugar());
         }
 
-        List<MultimediaD> multimedias = null;
+        List<MultimediaD> multimedias = List.of();
         if(solicitudInput.getArchivosMultimedia() != null && !solicitudInput.getArchivosMultimedia().isEmpty()) {
             solicitudInput.getArchivosMultimedia().forEach(m -> {
                 MultimediaD multimedia = new MultimediaD(m.getDescripcion(), m.getUrl());
@@ -165,61 +177,92 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
         this.solicitudCambioRepository.save(solicitud);
 
-        return Mono.just(SolicitudCambioOutputDTO.from((solicitud)));
+        return SolicitudCambioOutputDTO.from((solicitud));
     }
 
     @Override
-    public Mono<DinamicaHechoOutputDTO> manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptado) {
+    @Transactional("dinamicaTransactionManager")
+    public PageOutputDTO getAllSolicitudes(Pageable paginacion, EstadoSolicitud estado) {
+        Page<SolicitudCambio> sc;
+        if(estado == null) {
+            sc = this.solicitudCambioRepository.findAll(paginacion);
+        } else {
+            sc = this.solicitudCambioRepository.findAllByEstado(estado, paginacion);
+        }
+
+        return new PageOutputDTO(
+                sc.getTotalPages(),
+                sc.getTotalElements(),
+                paginacion.getPageNumber(),
+                sc.getContent().stream().map(SolicitudCambioOutputDTO::from).toList()
+        );
+    }
+
+    @Override
+    @Transactional("dinamicaTransactionManager")
+    public DinamicaHechoOutputDTO manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptado) {
         var admin = this.usuarioRepository.findById(idAdmin).orElse(null);
         if(admin == null || !admin.getRol().equals(Rol.ADMINISTRADOR)) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Administrador no existente"
-            );
+            throw new UnauthorizedException("Usuario no autorizado");
         }
 
         var solicitud = this.solicitudCambioRepository.findById(idSolicitud).orElse(null);
         if(solicitud == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Solicitud no existente"
-            );
+            throw new NotFoundException("Solicitud no encontrada");
         }
-        if(solicitud.getResuelta()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Solicitud ya resuelta"
-            );
+        if(solicitud.getEstado().equals(EstadoSolicitud.APROBADA)) {
+            throw new BadRequestException("Solicitud resuelta");
+        }
+        if(!aceptado) {
+            solicitud.setEstado(EstadoSolicitud.RECHAZADA);
+            this.solicitudCambioRepository.save(solicitud);
+            return DinamicaHechoOutputDTO.from(solicitud.getHecho());
+        }
+
+        if(solicitud.getTitulo() != null) {
+            var hechoMismoTitulo = this.hechosRepository.findByTitulo(solicitud.getTitulo());
+            if(hechoMismoTitulo != null) {
+                solicitud.setEstado(EstadoSolicitud.RECHAZADA);
+                this.solicitudCambioRepository.save(solicitud);
+                throw new ConflictException("Ya existe un hecho con el titulo: " + solicitud.getTitulo());
+            }
         }
 
         var hechoAModificar = this.hechosRepository.findById(solicitud.getHecho().getId()).orElse(null);
         if(hechoAModificar == null) {
             this.solicitudCambioRepository.deleteAllByHecho_Id(solicitud.getHecho().getId());
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "El hecho se encuentra eliminado"
-            );
+            throw new NotFoundException("El hecho asociado a la solicitud no existe o fue eliminado");
         }
 
         var nuevoHecho = hechoAModificar.actualizarHecho(solicitud);
 
         this.hechosRepository.save(nuevoHecho);
-        this.notificar(nuevoHecho);
+        var dto = DinamicaHechoOutputDTO.from(nuevoHecho);
+        this.notificar(dto, false);
 
-        solicitud.setResuelta(true);
+        solicitud.setEstado(EstadoSolicitud.APROBADA);
         this.solicitudCambioRepository.save(solicitud);
 
-        return Mono.just(DinamicaHechoOutputDTO.from(nuevoHecho));
+        return dto;
     }
 
     @Override
+    @Transactional("dinamicaTransactionManager")
     public Mono<Void> verificacionDiariaHechos() {
-        return Flux.fromIterable(this.hechosRepository.findAllBySePuedeModificarIsFalse())
-                .flatMap(h -> {
-                    if(ChronoUnit.DAYS.between((Temporal) h.getFechaCarga(), LocalDate.now()) >= 7) {
-                        h.setSePuedeModificar(false);
-                        this.hechosRepository.save(h);
-                    }
+        return Mono.fromCallable(() -> this.hechosRepository.findAllBySePuedeModificarIsFalse())
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable)
+                .filter(h -> {
+                    LocalDate fechaCarga = h.getFechaCarga().toLocalDate();
+
+                    return ChronoUnit.DAYS.between(fechaCarga, LocalDate.now()) >= 7;
+                })
+                .doOnNext(h -> {
+                    h.setSePuedeModificar(false);
+                })
+                .collectList()
+                .flatMap(modificados -> {
+                    this.hechosRepository.saveAll(modificados);
                     return Mono.empty();
                 })
                 .onErrorResume(e -> {
@@ -231,90 +274,75 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
     // Para tests
     @Override
-    public Mono<String> importarVariosHechos(List<DinamicaHechoInputDTO> hechosInputDTOS) {
-        hechosInputDTOS.forEach(h -> {
-            this.create(h, null);
-        });
-
-        return Mono.just("Se importaron correctamente los hechos");
+    @Transactional("dinamicaTransactionManager")
+    public String importarVariosHechos(List<DinamicaHechoInputDTO> hechosInputDTOS) {
+        hechosInputDTOS.forEach(this::create);
+        return "Se importaron correctamente los " + hechosInputDTOS.size() +  " hechos";
     }
 
     public LugarD manejarLugar(DLugarInputDTO lugar) {
-        var ciudad = lugar.getLocalidad().getCiudad();
-
-        ProvinciaD provincia = null;
-        provincia = this.provinciaRepository.findByNombre(ciudad.getProvincia());
-        if(provincia == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Provincia no encontrada"
-            );
+        LugarD lugarExistente = this.lugarRepository.findByLatitudAndLongitud(lugar.getLatitud(), lugar.getLongitud());
+        if(lugarExistente == null) {
+            lugarExistente = new LugarD();
+            lugarExistente.setLatitud(lugar.getLatitud());
+            lugarExistente.setLongitud(lugar.getLongitud());
+            lugarExistente.setLocalidad(lugar.getLocalidad());
+            lugarExistente.setCiudad(lugar.getCiudad());
+            lugarExistente.setProvincia(lugar.getProvincia());
+            lugarExistente = this.lugarRepository.save(lugarExistente);
         }
+        return lugarExistente;
+    }
 
-
-        CiudadD ciudadNueva = null;
-        ciudadNueva = this.ciudadRepository.findByNombreAndProvincia_Id(ciudad.getNombre(), provincia.getId());
-        if(ciudad == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Ciudad no encontrada"
-            );
+    @Override
+    public boolean estaSuscripto(String url) {
+        Subscriptor existente = this.subscriptorRepository.findByUrl(url);
+        if(existente != null) {
+            return true;
         }
-
-
-        LocalidadD localidad = null;
-        localidad = this.localidadRepository.findByNombreAndCiudad_Id(lugar.getLocalidad().getNombre(), ciudadNueva.getId());
-        if(localidad == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Localidad no encontrada"
-            );
-        }
-
-        LugarD lugarNuevo = new LugarD();
-        lugarNuevo.setLatitud(lugar.getLatitud());
-        lugarNuevo.setLongitud(lugar.getLongitud());
-        lugarNuevo.setLocalidad(localidad);
-        this.lugarRepository.save(lugarNuevo);
-
-        return lugarNuevo;
+        return false;
     }
 
     // Metodos del Patron Publicacion Subscripcion
     @Override
-    public void notificar(HechoDinamica h) {
+    public void notificar(DinamicaHechoOutputDTO dto, boolean nuevo) {
         List<Subscriptor> subscriptores = this.subscriptorRepository.findAll();
+        dto.setNuevo(nuevo);
+
         subscriptores.forEach(s -> {
+
             WebClient webClient = WebClient.create(s.getUrl());
             webClient.post()
                     .header(s.getHeader(), s.getToken())
-                    // TODO: Agregar un header personalizado para identificar el publicador o podes mandar la url del publicador
-                    .header("PUBLISHER", "DinamicaHechoService")
-                    .body(Mono.just(DinamicaHechoOutputDTO.from(h)), DinamicaHechoOutputDTO.class)
+                    .body(Mono.just(dto), DinamicaHechoOutputDTO.class)
                     .retrieve()
                     .bodyToMono(Void.class)
                     .doOnError(error -> logger.error("Error notificando al subscriptor {}: {}", s.getUrl(), error.getMessage()))
-                    .subscribe();
+                    .doOnSuccess(response -> logger.info("Notificación enviada al subscriptor {}", s.getUrl()))
+                    .block();
         });
     }
 
     @Override
-    public Mono<Boolean> suscribir(SubscriptorInputDTO input) {
+    public void suscribir(SubscriptorInputDTO input) {
+        Subscriptor existente = this.subscriptorRepository.findByUrl(input.getUrl());
+        if(existente != null) {
+            throw new ConflictException("Ya existe un subscriptor con la url: " + input.getUrl());
+        }
+
         Subscriptor subscriptor = new Subscriptor();
         subscriptor.setUrl(input.getUrl());
         subscriptor.setHeader(input.getHeader());
         subscriptor.setToken(input.getToken());
         this.subscriptorRepository.save(subscriptor);
-        return Mono.just(true);
     }
 
     @Override
-    public Mono<Boolean>  desuscribir(String url) {
+    public void  desuscribir(String url) {
         Subscriptor subscriptor = this.subscriptorRepository.findByUrl(url);
-        if(subscriptor != null) {
-            this.subscriptorRepository.deleteById(subscriptor.getId());
-            return Mono.just(true);
+        if(subscriptor == null) {
+            throw new NotFoundException("No existe un subscriptor con la url: " + url);
         }
-        return Mono.just(false);
+        this.subscriptorRepository.deleteById(subscriptor.getId());
     }
 }

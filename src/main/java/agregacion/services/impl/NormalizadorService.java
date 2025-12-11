@@ -1,129 +1,121 @@
 package agregacion.services.impl;
 
+import agregacion.models.entities.HechoAgregacion;
 import agregacion.models.entities.Normalizacion.INormalizador;
 import agregacion.models.entities.Normalizacion.StringHijo;
 import agregacion.models.entities.Normalizacion.StringRaiz;
-import agregacion.models.repositories.INormalizadorRepository;
+import agregacion.models.repositories.IAgregacionHechoRepository;
+import agregacion.models.repositories.IStringRaizRepository;
+import agregacion.models.repositories.IStringHijoRepository;
 import agregacion.services.INormalizadorService;
-import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional; // <-- IMPORTANTE
 
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class NormalizadorService implements INormalizadorService {
-    private INormalizadorRepository normalizadorRepository;
-    private INormalizador normalizador;
 
-    // Cahce de Map<StringNormalizado, StringRaiz>
-    private Map<String, String> cache;
+    private final IStringRaizRepository stringRaizRepository;
+    private final IStringHijoRepository hijoRepository;
+    private final IAgregacionHechoRepository hechoRepository;
+    private final INormalizador normalizador; // (Lo usamos para 'limpiar')
 
-    @PostConstruct
-    public void iniciarCache() {
-        this.cargarCacheCompleta();
-    }
-
-    public NormalizadorService(INormalizadorRepository normalizadorRepository,
+    public NormalizadorService(IStringRaizRepository stringRaizRepository,
+                               IStringHijoRepository hijoRepository,
+                               IAgregacionHechoRepository hechoRepository,
                                INormalizador normalizador) {
-        this.normalizadorRepository = normalizadorRepository;
+        this.stringRaizRepository = stringRaizRepository;
+        this.hijoRepository = hijoRepository;
+        this.hechoRepository = hechoRepository;
         this.normalizador = normalizador;
     }
 
+    /**
+     * Normaliza un texto consultando directamente la base de datos.
+     * Es rápido porque las columnas 'limpias' están indexadas.
+     */
     @Override
+    @Transactional("agregacionTransactionManager")
     public String normalizar(String textoANormalizar) {
-        String normal = this.normalizador.normalizar(textoANormalizar, this.cache);
+        String textoLimpio = this.normalizador.limpiar(textoANormalizar);
 
-        if(normal == null) {
-            StringRaiz nuevo = new StringRaiz();
-            nuevo.setRaiz(textoANormalizar);
-            this.normalizadorRepository.save(nuevo);
-
-            this.cache.put(this.normalizador.limpiar(textoANormalizar), textoANormalizar);
-            return textoANormalizar;
-        } else {
-            String padre = this.cache.get(normal);
-            if(padre.equals(this.normalizador.limpiar(normal))) return padre;
-
-            StringRaiz raiz = this.normalizadorRepository.findByRaiz(padre);
-            StringHijo hijo = new StringHijo();
-            raiz.getHijos().add(hijo);
-            this.normalizadorRepository.save(raiz);
-
-            return padre;
+        // 1. Buscar si es una raíz
+        StringRaiz raiz = this.stringRaizRepository.findByRaizLimpia(textoLimpio);
+        if (raiz != null) {
+            return raiz.getRaiz(); // Devuelve el string raíz (ej: "Incendio")
         }
+
+        // 2. Buscar si es un hijo
+        StringHijo hijo = this.hijoRepository.findByHijoLimpio(textoLimpio);
+        if (hijo != null) {
+            return hijo.getPadre().getRaiz(); // Devuelve la raíz de su padre
+        }
+
+        // 3. Es nuevo, crear una nueva raíz
+        StringRaiz nuevo = new StringRaiz();
+        nuevo.setRaiz(textoANormalizar, this.normalizador); // Usa el setter modificado
+        this.stringRaizRepository.save(nuevo);
+
+        return nuevo.getRaiz();
     }
-
-    // RaizA -> A1, A2, A3
-    // RaizB -> B1, B2, A4
-
-    // CASO 1: Mergear RaizA con A4
-    // - Eliminas A4 de RaizB
-    // - Agregas A4 a RaizA
-
-    // CASO 2: Mergear RaizA con RaizB
-    // - Agregas todos los hijos de RaizB a RaizA
-    // - Eliminás RaizB
-    // - Agregas RaizB como hijo de RaizA
 
     @Override
+    @Transactional("agregacionTransactionManager")
     public void mergearStrings(String principal, String secundario) {
-        StringRaiz raiz = this.normalizadorRepository.findByRaiz(principal);
-        List<StringHijo> hijos = raiz.getHijos();
+        // Obtenemos la raíz principal (ej: "Incendio")
+        StringRaiz raizPrincipal = this.stringRaizRepository.findByRaiz(principal);
+        if (raizPrincipal == null) {
+            throw new RuntimeException("La raíz principal '" + principal + "' no existe.");
+        }
 
-        StringRaiz raizSecundaria = this.normalizadorRepository.findByRaiz(secundario);
-        if(raizSecundaria == null) {
-            // Significa que es hija de otro
-            String nombreRaizSecundaria = this.cache.get(this.normalizador.limpiar(secundario));
-            raizSecundaria = this.normalizadorRepository.findByRaiz(nombreRaizSecundaria);
-            StringHijo nuevoHijo = raizSecundaria.getHijos()
-                    .stream()
-                    .filter(h -> h.getHijo().equals(secundario))
-                    .findFirst().orElse(null);
+        // Buscamos el string secundario. Puede ser una raíz o un hijo.
+        StringRaiz raizSecundaria = this.stringRaizRepository.findByRaiz(secundario);
 
-            raizSecundaria.getHijos().remove(nuevoHijo);
-            this.normalizadorRepository.save(raizSecundaria);
-            hijos.add(nuevoHijo);
-        } else {
-            // Significa que es raiz
-            raizSecundaria.getHijos().forEach(r -> {
-                r.setPadre(raiz);
-                hijos.add(r);
-                this.cache.put(this.normalizador.limpiar(r.getHijo()), principal);
-            });
+        if (raizSecundaria != null) {
+            // CASO 2: Mergear Raíz con Raíz (ej: "Incendio" con "Fuego")
 
-            //convierte la raiz secundaria en hijo
+            // Re-asignamos todos los hijos de la raíz secundaria
+            for (StringHijo hijo : raizSecundaria.getHijos()) {
+                hijo.setPadre(raizPrincipal);
+                raizPrincipal.getHijos().add(hijo);
+            }
+            raizSecundaria.getHijos().clear(); // Vaciamos la lista
+
+            // Creamos un nuevo hijo para la raíz vieja
             StringHijo nuevoHijo = new StringHijo();
-            nuevoHijo.setPadre(raiz);
-            nuevoHijo.setHijo(raizSecundaria.getRaiz());
-            hijos.add(nuevoHijo);
+            nuevoHijo.setHijo(raizSecundaria.getRaiz(), this.normalizador); // ej: "Fuego"
+            nuevoHijo.setPadre(raizPrincipal);
+            raizPrincipal.getHijos().add(nuevoHijo);
 
-            this.normalizadorRepository.deleteById(raizSecundaria.getId()); //elimina raiz secundaria con hijos
+            // Eliminamos la raíz secundaria
+            this.stringRaizRepository.delete(raizSecundaria);
+
+        } else {
+            // CASO 1: Mergear Raíz con Hijo (ej: "Incendio" con "Llamas")
+            StringHijo hijo = this.hijoRepository.findByHijo(secundario);
+            if (hijo == null) {
+                throw new RuntimeException("El string secundario '" + secundario + "' no existe.");
+            }
+
+            // Simplemente movemos el hijo al nuevo padre
+            hijo.setPadre(raizPrincipal);
+            this.hijoRepository.save(hijo); // Guardamos el cambio de padre
         }
 
-        this.cache.put(this.normalizador.limpiar(secundario), principal);
-        raiz.setHijos(hijos);
-        this.normalizadorRepository.save(raiz);
+        // Guardamos la raíz principal con sus nuevos hijos
+        this.stringRaizRepository.save(raizPrincipal);
+
+        // Finalmente, actualizamos los hechos
+        this.actualizarCategoriaHechos(secundario, principal);
     }
 
-    private void cargarCacheCompleta() {
-        cache.clear();
-
-        List<StringRaiz> todasRaices = this.normalizadorRepository.findAll();
-        for (StringRaiz raiz : todasRaices) {
-            agregarRaizAlCache(raiz);
-        }
-    }
-
-    private void agregarRaizAlCache(StringRaiz raiz) {
-        String raizNormalizada = this.normalizador.limpiar(raiz.getRaiz());
-
-        cache.put(raizNormalizada, raiz.getRaiz());
-
-        // Agregar todos los hijos
-        for (StringHijo hijo : raiz.getHijos()) {
-            String hijoNormalizado = this.normalizador.limpiar(hijo.getHijo());
-            cache.put(hijoNormalizado, raiz.getRaiz());
-        }
+    @Transactional("agregacionTransactionManager")
+    protected void actualizarCategoriaHechos(String anterior, String nueva) {
+        List<HechoAgregacion> hechos = this.hechoRepository.findAllByCategoria(anterior);
+        hechos.forEach(h -> {
+            h.setCategoria(nueva);
+            this.hechoRepository.save(h);
+        });
     }
 }

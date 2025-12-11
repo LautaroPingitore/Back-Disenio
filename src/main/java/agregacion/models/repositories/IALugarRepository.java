@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface IALugarRepository extends JpaRepository<LugarA,Long> {
+    LugarA findByLatitudAndLongitud(Double latitud, Double longitud);
 }

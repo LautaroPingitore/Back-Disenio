@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Date;
+import java.sql.Date;
 
 @Getter @Setter
 @NoArgsConstructor
@@ -15,5 +15,5 @@ public abstract class Estadisticas {
     private Long id;
 
     @Column(name = "fecha_calculo", nullable = false)
-    private Date fechaCalculo;
+    private Date fechaCalculo = new Date(System.currentTimeMillis());
 }

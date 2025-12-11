@@ -1,38 +1,39 @@
 package proxy.services.impl;
 
-import Z_deprecados.dto.input.PageInputDTO;
-import Z_deprecados.dto.output.PageOutputDTO;
+import dinamica.services.impl.DinamicaHechoService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import proxy.models.dto.input.PPageInputDTO;
+import proxy.models.dto.output.PPageOutputDTO;
 import proxy.models.dto.output.SwaggerHechoOutputDTO;
 import proxy.models.dto.output.response.SwaggerHechoResponseDTO;
 import proxy.models.dto.output.response.SwaggerResponse;
 import proxy.models.entities.CoordenadasP;
 import proxy.models.entities.HechoProxy;
+import proxy.models.entities.Notificador;
 import proxy.services.ISwaggerHechoService;
 import reactor.core.publisher.Mono;
 import utils.ParseFecha;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 
 @Service
 public class SwaggerHechoService implements ISwaggerHechoService {
     private WebClient webClient;
-    private WebClient webClientAgregacion;
+    private static final Logger logger = LoggerFactory.getLogger(SwaggerHechoService.class);
 
-    public SwaggerHechoService(WebClient.Builder webClientBuilder,
-                                 WebClient.Builder webClientAgregacionBuilder
-    ) {
+    public SwaggerHechoService(WebClient.Builder webClientBuilder) {
         this.webClient = webClientBuilder.baseUrl("https://api-ddsi.disilab.ar/public").build();
-        this.webClientAgregacion = webClientBuilder.baseUrl("https://api-ddsi.disilab.ar/agre/priv").build();
     }
 
     @Override
-    public Mono<PageOutputDTO> getAllHechos(PageInputDTO paginacion, String token) {
+    public Mono<PPageOutputDTO> getAllHechos(PPageInputDTO paginacion, String token) {
         return webClient
                 .get()
                 .uri(uriBuilder -> uriBuilder
@@ -44,7 +45,7 @@ public class SwaggerHechoService implements ISwaggerHechoService {
                 .header("Authorization", "Bearer " + token)
                 .retrieve()
                 .bodyToMono(SwaggerHechoResponseDTO.class)
-                .map(respuesta -> new PageOutputDTO(
+                .map(respuesta -> new PPageOutputDTO(
                         paginacion.getPage(),
                         respuesta.getPer_page(),
                         respuesta.getTotal(),
@@ -68,11 +69,11 @@ public class SwaggerHechoService implements ISwaggerHechoService {
     }
 
     @Override
-    public Mono<Void> actualizarHechos(String token, String f) {
+    public Mono<Void> actualizarHechos(String token, String f, Notificador n) {
         Date fechaFiltro = ParseFecha.parseFecha(f);
         int LIMITE = 100;
 
-        PageInputDTO primeraPagina = new PageInputDTO(1, LIMITE);
+        PPageInputDTO primeraPagina = new PPageInputDTO(1, LIMITE);
 
         return this.getAllHechos(primeraPagina, token)
                 .expand(page -> {
@@ -84,28 +85,19 @@ public class SwaggerHechoService implements ISwaggerHechoService {
                         return Mono.empty();
                     }
 
-                    PageInputDTO siguientePagina = new PageInputDTO(paginaActual + 1, LIMITE);
+                    PPageInputDTO siguientePagina = new PPageInputDTO(paginaActual + 1, LIMITE);
                     return this.getAllHechos(siguientePagina, token);
                 })
-                .flatMapIterable(PageOutputDTO::getData)
-                .map(hecho -> this.convertToHechoProxy((SwaggerHechoOutputDTO) hecho))
-                .filter(hechoProxy -> hechoProxy.getFechaActualizacion().after(fechaFiltro))
+                .flatMapIterable(PPageOutputDTO::getData)
+                .filter(hechoProxy -> hechoProxy.getUpdated_at().after(fechaFiltro))
                 .collectList()
-                .flatMap(this::enviarHechosAgregacion);
+                .flatMap(hechosActualizados -> this.enviarHechosAgregacion(hechosActualizados, n));
     }
 
     @Override
-    public Mono<Void> guardarHechos(PageInputDTO p, String token) {
-        return this.getAllHechos(p, token)
-                .flatMap(pageOutputDTO -> {
-                    List<HechoProxy> hechos = pageOutputDTO.getData().stream()
-                            .map(hecho -> this.convertToHechoProxy((SwaggerHechoOutputDTO) hecho))
-                            .toList();
-
-                    this.enviarHechosAgregacion(hechos);
-
-                    return Mono.empty();
-                });
+    public void guardarHechos(PPageInputDTO p, String token, Notificador n) {
+        List<SwaggerHechoOutputDTO> hechos = this.getAllHechos(p, token).block().getData();
+        this.enviarHechosAgregacion(hechos, n).block();
     }
 
     private HechoProxy convertToHechoProxy(SwaggerHechoOutputDTO swaggerHecho) {
@@ -124,13 +116,16 @@ public class SwaggerHechoService implements ISwaggerHechoService {
         return hecho;
     }
 
-    private Mono<Void> enviarHechosAgregacion(List<HechoProxy> hechos) {
-        return webClientAgregacion
+    private Mono<Void> enviarHechosAgregacion(List<SwaggerHechoOutputDTO> hechos, Notificador n) {
+        WebClient webClient = WebClient.create(n.getUrl());
+
+        return webClient
                 .post()
-                .uri("/hechos/proxy")
-                .header("X-ADMIN-TOKEN", "GRUPO-28")
+                .header(n.getHeader(), n.getToken())
                 .bodyValue(hechos)
                 .retrieve()
-                .bodyToMono(Void.class);
+                .bodyToMono(Void.class)
+                .doOnError(error -> logger.error("Error notificando al subscriptor {}: {}", n.getUrl(), error.getMessage()))
+                .then();
     }
 }

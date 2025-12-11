@@ -1,39 +1,35 @@
 package utils;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.DateTimeParseException;
 
 public interface ParseFecha {
+
+    // Definimos un formateador que acepta múltiples patrones
+    static final DateTimeFormatter FORMATTER = new DateTimeFormatterBuilder()
+            .appendOptional(DateTimeFormatter.ofPattern("yyyy-MM-dd")) // ISO estándar
+            .appendOptional(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+            .appendOptional(DateTimeFormatter.ofPattern("yyyy/MM/dd"))
+            .toFormatter();
+
     static Date parseFecha(String fecha) {
-        if(fecha == null || fecha.isEmpty()) {
+        if (fecha == null || fecha.trim().isEmpty()) {
             return null;
         }
 
-        String[] listDate = fecha.split("/");
-        if(listDate.length != 3) {
-            throw new IllegalArgumentException("Formato de fecha inválido. Debe ser dd/MM/yyyy o yyyy/MM/dd");
+        try {
+            // 1. Intentamos parsear con los formatos definidos
+            LocalDate localDate = LocalDate.parse(fecha, FORMATTER);
+
+            // 2. Convertimos a java.sql.Date
+            return Date.valueOf(localDate);
+
+        } catch (DateTimeParseException e) {
+            // Si falla, lanzamos tu excepción original
+            throw new IllegalArgumentException("Formato de fecha inválido: " + fecha + ". Se esperaba yyyy-MM-dd, dd/MM/yyyy o yyyy/MM/dd");
         }
-        int anio, mes, dia;
-
-        if(listDate[0].length() == 4) {
-            // yyyy/MM/dd
-            anio = Integer.parseInt(listDate[0]);
-            mes = Integer.parseInt(listDate[1]);
-            dia = Integer.parseInt(listDate[2]);
-
-        } else if(listDate[0].length() == 2){
-            // dd/MM/yyyy
-            anio = Integer.parseInt(listDate[2]);
-            mes = Integer.parseInt(listDate[1]);
-            dia = Integer.parseInt(listDate[0]);
-
-        } else {
-            throw new IllegalArgumentException("Formato de fecha inválido. Debe ser dd/MM/yyyy o yyyy/MM/dd");
-        }
-
-        LocalDate localDate = LocalDate.of(anio, mes, dia);
-
-        return (Date) Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 }

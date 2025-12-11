@@ -12,11 +12,8 @@ public class Usuario {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "nombre", nullable = false)
-    private String nombre;
-
-    @Column(name = "apellido")
-    private String apellido;
+    @Column(name = "nombre_usuario", nullable = false)
+    private String nombreUsuario;
 
     @Column(name = "email", nullable = false, unique = true)
     private String email;
@@ -38,8 +35,7 @@ public class Usuario {
     }
 
     private Usuario (Builder builder) {
-        this.nombre = builder.nombre;
-        this.apellido = builder.apellido;
+        this.nombreUsuario = builder.nombreUsuario;
         this.email = builder.email;
         this.contrasenia = builder.contrasenia;
         this.fechaNacimiento = builder.fechaNacimiento;
@@ -47,22 +43,15 @@ public class Usuario {
     }
 
     static public class Builder {
-        private String nombre;
+        private String nombreUsuario;
         private String email;
         private String contrasenia;
-        private String apellido = null;
         private Date fechaNacimiento = null;
 
-        public Builder(String nombre, String email,  String contrasenia) {
-            this.nombre = nombre;
+        public Builder(String nombreUsuario, String email,  String contrasenia) {
+            this.nombreUsuario = nombreUsuario;
             this.email = email;
             this.contrasenia = contrasenia;
-        }
-
-        public Builder apellido(String apellido) {
-            if(apellido == null || apellido.isBlank()) return this;
-            this.apellido = apellido;
-            return this;
         }
 
         public Builder fechaNacimiento(Date fechaNacimiento) {

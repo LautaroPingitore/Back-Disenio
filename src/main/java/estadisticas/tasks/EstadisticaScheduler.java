@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 @Component
@@ -41,7 +41,7 @@ public class EstadisticaScheduler {
                 .block();
 
         Date ultimaEjecucion = this.estadisticaService.ultimaEjecucionEstadisticas();
-        List<SpamResponse> spams = webClient.get()
+        SpamResponse spams = webClient.get()
                 .uri(uriBuilder -> uriBuilder
                             .path("/agre/spam")
                             .build()
@@ -49,12 +49,16 @@ public class EstadisticaScheduler {
                 .header("Ultima-Ejecucion", ultimaEjecucion.toString())
                 .retrieve()
                 .bodyToFlux(SpamResponse.class)
-                .collectList()
-                .block();
+                .blockFirst();
 
         Boolean exito = this.estadisticaService.generarEstadisticasHechos(hechos)
                         && this.estadisticaService.generarEstadisticasSpam(spams);
 
+        if(exito) {
+            logger.info("Estadisticas generadas correctamente");
+        } else {
+            logger.error("Error al generar las estadisticas");
+        }
 
     }
 }
