@@ -15,11 +15,13 @@ import agregacion.models.entities.Consenso.ConsensoBasico;
 import agregacion.models.entities.Consenso.MayoriaSimple;
 import agregacion.models.entities.Consenso.MultiplesMenciones;
 import agregacion.models.entities.Filtro.HechoSpecifications;
+import agregacion.models.repositories.IAEtiquetaRepository;
 import agregacion.models.repositories.IALugarRepository;
 import agregacion.models.repositories.IAgregacionHechoRepository;
 import agregacion.models.repositories.IColeccionRepository;
 import agregacion.services.IHechoService;
 import agregacion.services.INormalizadorService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -43,6 +45,10 @@ import java.util.logging.Logger;
 @Service
 public class HechoService implements IHechoService {
     private Logger logger = Logger.getLogger(HechoService.class.getName());
+
+    @Value("${metadata.fuentes}")
+    protected Integer cantFuentes;
+
     private List<ConsensoBasico> consensos = List.of(
             new Absoluta(),
             new MayoriaSimple(),
@@ -54,17 +60,20 @@ public class HechoService implements IHechoService {
     private INormalizadorService normalizadorService;
     private IALugarRepository lugarRepository;
     private IColeccionRepository coleccionRepository;
+    private IAEtiquetaRepository etiquetaRepository;
 
     public HechoService(IAgregacionHechoRepository hechoRepository,
                         INormalizadorService normalizadorService,
                         IALugarRepository lugarRepository,
                         IColeccionRepository coleccionRepository,
+                        IAEtiquetaRepository etiquetaRepository,
                         WebClient.Builder webClientBuilder
     ) {
         this.hechoRepository = hechoRepository;
         this.normalizadorService = normalizadorService;
         this.lugarRepository = lugarRepository;
         this.coleccionRepository = coleccionRepository;
+        this.etiquetaRepository = etiquetaRepository;
 
         this.nominatimWebClient = webClientBuilder
                 .baseUrl("https://nominatim.openstreetmap.org")
@@ -291,8 +300,6 @@ public class HechoService implements IHechoService {
     @Override
     public void crearHechosProxy(List<HechoProxyInputDTO> hechos) {
         AtomicReference<Integer> actualizaciones = new AtomicReference<>(0);
-
-
         hechos.forEach(h -> {
             HechoAgregacion agregacion = this.hechoRepository.findByIdFuenteAndCargaOrigen(h.getId(), CargaOrigen.PROXY);
             if(agregacion != null) {
@@ -331,19 +338,26 @@ public class HechoService implements IHechoService {
     public Mono<Void> consensuarHechos() {
         List<HechoAgregacion> hechos = this.hechoRepository.findAll();
         this.consensos.forEach(c -> {
-            var mapaConsenso = c.consensuarHechos(hechos);
-            var etiqueta = new EtiquetaA();
-            etiqueta.setNombre(c.getString());
+            System.out.println("Iniciando consenso: " + c.getString());
+            var mapaConsenso = c.consensuarHechos(hechos, this.cantFuentes);
+
+            var etiqueta = this.etiquetaRepository.findByNombre(c.getString());
+            if(etiqueta == null) {
+                etiqueta = new EtiquetaA();
+                etiqueta.setNombre(c.getString());
+                etiqueta = this.etiquetaRepository.save(etiqueta);
+            }
 
             var consensuados = mapaConsenso.get("Consensuados");
             var fallidos = mapaConsenso.get("Fallidos");
 
+            EtiquetaA finalEtiqueta = etiqueta;
             consensuados.forEach(hc -> {
-                if(hc.agregarEtiqueta(etiqueta)) this.hechoRepository.save(hc);
+                if(hc.agregarEtiqueta(finalEtiqueta)) this.hechoRepository.save(hc);
             });
 
             fallidos.forEach(hf -> {
-                if(hf.eliminarEtiqueta(etiqueta)) this.hechoRepository.save(hf);
+                if(hf.eliminarEtiqueta(finalEtiqueta)) this.hechoRepository.save(hf);
             });
         });
 
@@ -381,6 +395,8 @@ public class HechoService implements IHechoService {
                 nuevoLugar.setCiudad(response.getAddress().getCity());
                 nuevoLugar.setLocalidad(response.getAddress().getSuburb());
             }
+
+            nuevoLugar.curarLugar();
 
             return nuevoLugar;
         } catch (Exception e) {

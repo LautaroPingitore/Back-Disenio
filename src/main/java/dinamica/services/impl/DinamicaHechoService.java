@@ -182,12 +182,12 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
     @Override
     @Transactional("dinamicaTransactionManager")
-    public PageOutputDTO getAllSolicitudes(Pageable paginacion, Boolean resuelta) {
+    public PageOutputDTO getAllSolicitudes(Pageable paginacion, EstadoSolicitud estado) {
         Page<SolicitudCambio> sc;
-        if(resuelta == null) {
+        if(estado == null) {
             sc = this.solicitudCambioRepository.findAll(paginacion);
         } else {
-            sc = this.solicitudCambioRepository.findAllByResuelta(resuelta, paginacion);
+            sc = this.solicitudCambioRepository.findAllByEstado(estado, paginacion);
         }
 
         return new PageOutputDTO(
@@ -210,11 +210,11 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         if(solicitud == null) {
             throw new NotFoundException("Solicitud no encontrada");
         }
-        if(solicitud.getResuelta()) {
+        if(solicitud.getEstado().equals(EstadoSolicitud.APROBADA)) {
             throw new BadRequestException("Solicitud resuelta");
         }
         if(!aceptado) {
-            solicitud.setResuelta(true);
+            solicitud.setEstado(EstadoSolicitud.RECHAZADA);
             this.solicitudCambioRepository.save(solicitud);
             return DinamicaHechoOutputDTO.from(solicitud.getHecho());
         }
@@ -222,7 +222,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         if(solicitud.getTitulo() != null) {
             var hechoMismoTitulo = this.hechosRepository.findByTitulo(solicitud.getTitulo());
             if(hechoMismoTitulo != null) {
-                solicitud.setResuelta(true);
+                solicitud.setEstado(EstadoSolicitud.RECHAZADA);
                 this.solicitudCambioRepository.save(solicitud);
                 throw new ConflictException("Ya existe un hecho con el titulo: " + solicitud.getTitulo());
             }
@@ -240,7 +240,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         var dto = DinamicaHechoOutputDTO.from(nuevoHecho);
         this.notificar(dto, false);
 
-        solicitud.setResuelta(true);
+        solicitud.setEstado(EstadoSolicitud.APROBADA);
         this.solicitudCambioRepository.save(solicitud);
 
         return dto;

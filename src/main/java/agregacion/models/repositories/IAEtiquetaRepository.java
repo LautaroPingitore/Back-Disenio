@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface IAEtiquetaRepository extends JpaRepository<EtiquetaA,Long> {
+    EtiquetaA findByNombre(String nombre);
 }

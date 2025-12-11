@@ -68,6 +68,7 @@ public class ImportadorHechosCSV implements AdapterImportadorDeHechos {
                 Double longitud = Double.parseDouble(datos[4]);
 
                 LugarE lugar = this.obtenerUbicacion(latitud, longitud);
+                lugar.limpiarLugar();
 
                 Date fechaAcontecimiento = ParseFecha.parseFecha(datos[5]);
 

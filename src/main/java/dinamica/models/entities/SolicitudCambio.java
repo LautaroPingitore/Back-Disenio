@@ -38,8 +38,9 @@ public class SolicitudCambio {
     @CollectionTable(name = "multimedia_solicitud", joinColumns = @JoinColumn(name = "solicitud_id"))
     private List<MultimediaD> multimedia;
 
-    @Column(name = "resuelta")
-    private Boolean resuelta;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado", nullable = false)
+    private EstadoSolicitud estado;
 
     public SolicitudCambio(Builder b) {
         this.hecho = b.hecho;
@@ -49,7 +50,7 @@ public class SolicitudCambio {
         this.lugar = b.lugar;
         this.fechaAcontecimiento = b.fechaAcontecimiento;
         this.multimedia = b.multimedia;
-        this.resuelta = b.resuelta;
+        this.estado = b.estado;
     }
 
     static public class Builder {
@@ -65,7 +66,7 @@ public class SolicitudCambio {
         private List<MultimediaD> multimedia = null;
 
         // Base
-        private Boolean resuelta = false;
+        private EstadoSolicitud estado = EstadoSolicitud.PENDIENTE;
 
         public Builder(HechoDinamica hecho) {
             this.hecho = hecho;

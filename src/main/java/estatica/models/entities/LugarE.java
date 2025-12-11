@@ -17,5 +17,11 @@ public class LugarE {
     private String localidad;
     private String ciudad;
     private String provincia;
+
+    public void limpiarLugar() {
+        if(this.provincia == null) this.provincia = "Desconocida";
+        if(this.ciudad == null) this.ciudad = "Desconocida";
+        if(this.localidad == null) this.localidad = "Desconocida";
+    }
 }
 

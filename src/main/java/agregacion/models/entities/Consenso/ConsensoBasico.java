@@ -6,9 +6,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.apache.commons.text.similarity.JaroWinklerDistance;
+import org.apache.commons.text.similarity.JaroWinklerSimilarity;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -23,12 +25,14 @@ public abstract class ConsensoBasico {
     private Long id;
 
     @Column(name = "cant_fuentes")
-    @Value("${metadata.fuentes}")
     protected Integer cantFuentes;
 
-    public Map<String, List<HechoAgregacion>> consensuarHechos(List<HechoAgregacion> hechos) {
+    public Map<String, List<HechoAgregacion>> consensuarHechos(List<HechoAgregacion> hechos, Integer cantFuentes) {
+        if(this.cantFuentes == null) this.setCantFuentes(cantFuentes);
         List<HechoAgregacion> consensuados = new ArrayList<>();
         List<HechoAgregacion> consensosFallidos = new ArrayList<>();
+
+        System.out.println("Iniciando proceso de consenso con " + hechos.size() + " hechos y umbral de " + this.cantFuentes + " fuentes.");
 
         for(HechoAgregacion h: hechos) {
             if(consensuados.contains(h) || consensosFallidos.contains(h)) continue;
@@ -36,8 +40,8 @@ public abstract class ConsensoBasico {
             var hechosSimilares = this.primerFiltrado(hechos, h);
 
             // HechosSimilares tiene una lista de hechos que tienen la misma categoria, fecha y localidad
-            JaroWinklerDistance jaro = new JaroWinklerDistance();
-            double UMBRAL = 0.85;
+            JaroWinklerSimilarity jaro = new JaroWinklerSimilarity();
+            double UMBRAL = 0.65;
             hechosSimilares = hechosSimilares.stream()
                     .filter(hc -> {
                         String t1 = hc.getTitulo().trim().toLowerCase();
@@ -54,7 +58,7 @@ public abstract class ConsensoBasico {
             }
         }
 
-        Map<String, List<HechoAgregacion>> mapaConsenso = Map.of();
+        Map<String, List<HechoAgregacion>> mapaConsenso = new HashMap<>();
         mapaConsenso.put("Consensuados", consensuados);
         mapaConsenso.put("Fallidos", consensosFallidos);
 

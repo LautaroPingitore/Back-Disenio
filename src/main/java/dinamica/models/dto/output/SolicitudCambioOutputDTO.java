@@ -1,6 +1,7 @@
 package dinamica.models.dto.output;
 
 import dinamica.models.dto.DMultimediaDTO;
+import dinamica.models.entities.EstadoSolicitud;
 import lombok.Data;
 import dinamica.models.entities.SolicitudCambio;
 
@@ -18,7 +19,7 @@ public class SolicitudCambioOutputDTO {
     private DLugarOutputDTO lugar;
     private Date fechaAcontecimiento;
     private List<DMultimediaDTO> multimedia;
-    private Boolean resuelta;
+    private EstadoSolicitud estado;
 
     public static SolicitudCambioOutputDTO from(SolicitudCambio solicitud) {
         SolicitudCambioOutputDTO dto = new SolicitudCambioOutputDTO();
@@ -34,7 +35,7 @@ public class SolicitudCambioOutputDTO {
                     .map(DMultimediaDTO::from)
                     .collect(Collectors.toList()));
         }
-        dto.setResuelta(solicitud.getResuelta());
+        dto.setEstado(solicitud.getEstado());
         return dto;
     }
 }

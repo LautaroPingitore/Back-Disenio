@@ -1,5 +1,6 @@
 package dinamica.models.repositories;
 
+import dinamica.models.entities.EstadoSolicitud;
 import dinamica.models.entities.SolicitudCambio;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +13,7 @@ import java.util.List;
 public interface ISolicitudCambioRepository extends JpaRepository<SolicitudCambio, Long> {
     List<SolicitudCambio> getAllByHecho_Id(Long idHecho);
     Page<SolicitudCambio> findAll(Pageable pageable);
-    Page<SolicitudCambio> findAllByResuelta(Boolean resuelta, Pageable pageable);
+
+    Page<SolicitudCambio> findAllByEstado(EstadoSolicitud estado, Pageable pageable);
     void deleteAllByHecho_Id(Long idHecho);
 }

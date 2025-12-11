@@ -16,19 +16,19 @@ public class LugarA {
     @Id @GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "latitud")
+    @Column(name = "latitud", nullable = false)
     private Double latitud;
 
-    @Column(name = "longitud")
+    @Column(name = "longitud", nullable = false)
     private Double longitud;
 
-    @Column(name = "localidad")
+    @Column(name = "localidad", nullable = false)
     private String localidad;
 
-    @Column(name = "ciudad")
+    @Column(name = "ciudad", nullable = false)
     private String ciudad;
 
-    @Column(name = "provincia")
+    @Column(name = "provincia", nullable = false)
     private String provincia;
 
     @OneToMany(mappedBy = "lugar", fetch = FetchType.LAZY)
@@ -48,5 +48,11 @@ public class LugarA {
         return this.localidad.equalsIgnoreCase(l.getLocalidad()) &&
                this.ciudad.equalsIgnoreCase(l.getCiudad()) &&
                this.provincia.equalsIgnoreCase(l.getProvincia());
+    }
+
+    public void curarLugar() {
+        if(this.provincia == null) this.provincia = "Desconocida";
+        if(this.ciudad == null) this.ciudad = "Desconocida";
+        if(this.localidad == null) this.localidad = "Desconocida";
     }
 }

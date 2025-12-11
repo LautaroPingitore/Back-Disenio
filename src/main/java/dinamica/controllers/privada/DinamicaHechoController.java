@@ -5,6 +5,7 @@ import _exceptions.ConflictException;
 import _exceptions.NotFoundException;
 import _exceptions.UnauthorizedException;
 import _exceptions.validators.ValidEnumNombre;
+import dinamica.models.entities.EstadoSolicitud;
 import jakarta.validation.Valid;
 import dinamica.models.dto.input.DinamicaHechoInputDTO;
 import dinamica.models.dto.output.DinamicaHechoOutputDTO;
@@ -35,14 +36,14 @@ public class DinamicaHechoController {
     public ResponseEntity<?> obtenerSolicitudes(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer limit,
-            @RequestParam(required = false) Boolean resuelta
+            @RequestParam(required = false) EstadoSolicitud estado
     ) {
         if(page == null || page < 1) page = 1;
         if(limit == null || limit < 1) limit = 10;
 
         Pageable paginacion = PageRequest.of(page - 1, limit);
 
-        var p = this.hechoService.getAllSolicitudes(paginacion, resuelta);
+        var p = this.hechoService.getAllSolicitudes(paginacion, estado);
         return ResponseEntity.status(200).body(p);
     }
 
