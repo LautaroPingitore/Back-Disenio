@@ -8,10 +8,10 @@ import lombok.Setter;
 
 // PEDIDO DE TODOS LOS HECHOS
 @Getter @Setter
-@Entity @Table(name = "hora_hechos_segun_categoria")
-public class HoraHechosSegunCategoria extends Estadisticas{
-    @Column(name = "horario")
-    private Integer hora;
+@Entity @Table(name = "dia_hechos_segun_categoria")
+public class DiaHechosSegunCategoria extends Estadisticas{
+    @Column(name = "dia")
+    private Integer dia;
 
     @Column(name = "categoria")
     private String categoria;

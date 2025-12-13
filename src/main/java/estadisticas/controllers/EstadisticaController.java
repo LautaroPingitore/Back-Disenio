@@ -109,8 +109,18 @@ public class EstadisticaController {
         }
     }
 
+    @GetMapping("/dia-categoria")
+    public ResponseEntity<?> estDiaCategoria() {
+        try {
+            var list = this.datosService.getDiaHechosSegunCategoria();
+            return ResponseEntity.status(200).body(list);
+        } catch (InternalError i) {
+            return ResponseEntity.status(500).body(i.getMessage());
+        }
+    }
+
     @GetMapping("/spam")
-    public ResponseEntity<?> recibirSpam() {
+    public ResponseEntity<?> estSpam() {
         try {
             var spam = this.datosService.getSpam();
             return ResponseEntity.status(200).body(spam);

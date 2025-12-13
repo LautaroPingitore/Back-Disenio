@@ -3,10 +3,7 @@ package estadisticas.services.impl;
 import _exceptions.InternalException;
 import estadisticas.models.dto.api.hechos.HechoAgregacionResponse;
 import estadisticas.models.dto.api.spam.SpamResponse;
-import estadisticas.models.dto.output.CategoriaConMasHechosDTO;
-import estadisticas.models.dto.output.ProvinciaConMasHechosConCategoriaDTO;
-import estadisticas.models.dto.output.ProvinciaConMasHechosDeColeccionDTO;
-import estadisticas.models.dto.output.SpamDTO;
+import estadisticas.models.dto.output.*;
 import estadisticas.models.entities.*;
 import estadisticas.models.repositories.*;
 import estadisticas.services.IDatosService;
@@ -23,19 +20,19 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class EstadisticaService implements IEstadisticaService, IDatosService {
     private ICantSpamRepository cantSpamRepository;
     private ICategoriaConMasHechosRepository categoriaConMasHechosRepository;
-    private IHoraHechosSegunCategoriaRepository horaHechosSegunCategoriaRepository;
+    private IDiaHechosSegunCategoriaRepository diaHechosSegunCategoria;
     private IProvinciaConMasHechosEnColeccion provinciaConMasHechosEnColeccion;
     private IProvinciaConMasHechosConCategoria provinciaConMasHechosConCategoria;
 
     public EstadisticaService(ICantSpamRepository cantSpamRepository,
                               ICategoriaConMasHechosRepository categoriaConMasHechosRepository,
-                              IHoraHechosSegunCategoriaRepository horaHechosSegunCategoriaRepository,
+                              IDiaHechosSegunCategoriaRepository diaHechosSegunCategoria,
                               IProvinciaConMasHechosEnColeccion provinciaConMasHechosEnColeccion,
                               IProvinciaConMasHechosConCategoria provinciaConMasHechosConCategoria
     ) {
         this.cantSpamRepository = cantSpamRepository;
         this.categoriaConMasHechosRepository = categoriaConMasHechosRepository;
-        this.horaHechosSegunCategoriaRepository = horaHechosSegunCategoriaRepository;
+        this.diaHechosSegunCategoria = diaHechosSegunCategoria;
         this.provinciaConMasHechosEnColeccion = provinciaConMasHechosEnColeccion;
         this.provinciaConMasHechosConCategoria = provinciaConMasHechosConCategoria;
     }
@@ -44,7 +41,7 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
     @Transactional("estadisticasTransactionManager")
     public Boolean generarEstadisticasHechos(List<HechoAgregacionResponse> hechos) {
         return this.categoriaConMasHechos(hechos)
-                && this.horaHechosSegunCategoria(hechos)
+                && this.diaHechosSegunCategoria(hechos)
                 && this.provinciaConMasHechosColeccion(hechos)
                 && this.provinciaConMasHechosConCategoria(hechos);
     }
@@ -172,34 +169,34 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
         return !error.get();
     }
 
-    private Boolean horaHechosSegunCategoria(List<HechoAgregacionResponse> hechos) {
+    private Boolean diaHechosSegunCategoria(List<HechoAgregacionResponse> hechos) {
         Map<String, Map<Integer, Integer>> resultado = new HashMap<>();
 
         hechos.forEach(h -> {
            Calendar cal = Calendar.getInstance();
            cal.setTime(h.getFechaAcontecimiento());
-           int hora = cal.get(Calendar.HOUR_OF_DAY);
+           int dia = cal.get(Calendar.DAY_OF_MONTH);
 
               resultado
                      .computeIfAbsent(h.getCategoria(), k -> new HashMap<>())
-                     .merge(hora, 1, Integer::sum);
+                     .merge(dia, 1, Integer::sum);
         });
 
         AtomicBoolean error = new AtomicBoolean(false);
-        resultado.forEach((categoria, horas) -> {
-            Map.Entry<Integer, Integer> maxHora = horas.entrySet()
+        resultado.forEach((categoria, dias) -> {
+            Map.Entry<Integer, Integer> maxDia = dias.entrySet()
                     .stream()
                     .max(Map.Entry.comparingByValue())
                     .orElse(null);
 
-            if(maxHora != null) {
-                HoraHechosSegunCategoria entity = new HoraHechosSegunCategoria();
+            if(maxDia != null) {
+                DiaHechosSegunCategoria entity = new DiaHechosSegunCategoria();
                 entity.setCategoria(categoria);
 
-                entity.setHora(maxHora.getKey());
-                entity.setCantidad(maxHora.getValue());
+                entity.setDia(maxDia.getKey());
+                entity.setCantidad(maxDia.getValue());
 
-                this.horaHechosSegunCategoriaRepository.save(entity);
+                this.diaHechosSegunCategoria.save(entity);
             } else {
                 error.set(true);
             }
@@ -235,6 +232,16 @@ public class EstadisticaService implements IEstadisticaService, IDatosService {
             throw new InternalException("No se encontraron estadisticas de provincia con mas hechos en coleccion");
         }
         return list.stream().map(ProvinciaConMasHechosDeColeccionDTO::from).toList();
+    }
+
+    @Override
+    public List<DiaHechosSegunCategoriaDTO> getDiaHechosSegunCategoria() {
+        Date ultimaFecha = this.provinciaConMasHechosConCategoria.ultimaFecha();
+        var list = this.diaHechosSegunCategoria.findAllByFechaCalculo(ultimaFecha);
+        if(list == null || list.isEmpty()) {
+            throw new InternalException("No se encontraron estadisticas de dia con mas hechos segun categoria");
+        }
+        return list.stream().map(DiaHechosSegunCategoriaDTO::from).toList();
     }
 
     @Override

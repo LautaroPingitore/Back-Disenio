@@ -14,19 +14,19 @@ import java.util.List;
 public class ExportadorCsv implements IExportadorService {
     private ICantSpamRepository cantSpamRepository;
     private ICategoriaConMasHechosRepository categoriaConMasHechosRepository;
-    private IHoraHechosSegunCategoriaRepository horaHechosSegunCategoriaRepository;
+    private IDiaHechosSegunCategoriaRepository diaHechosSegunCategoriaRepository;
     private IProvinciaConMasHechosConCategoria provinciaConMasHechosConCategoria;
     private IProvinciaConMasHechosEnColeccion provinciaConMasHechosEnColeccion;
 
     public ExportadorCsv(ICantSpamRepository cantSpamRepository,
                          ICategoriaConMasHechosRepository categoriaConMasHechosRepository,
-                         IHoraHechosSegunCategoriaRepository horaHechosSegunCategoriaRepository,
+                         IDiaHechosSegunCategoriaRepository diaHechosSegunCategoriaRepository,
                          IProvinciaConMasHechosConCategoria provinciaConMasHechosConCategoria,
                          IProvinciaConMasHechosEnColeccion provinciaConMasHechosEnColeccion
     ) {
         this.cantSpamRepository = cantSpamRepository;
         this.categoriaConMasHechosRepository = categoriaConMasHechosRepository;
-        this.horaHechosSegunCategoriaRepository = horaHechosSegunCategoriaRepository;
+        this.diaHechosSegunCategoriaRepository = diaHechosSegunCategoriaRepository;
         this.provinciaConMasHechosConCategoria = provinciaConMasHechosConCategoria;
         this.provinciaConMasHechosEnColeccion = provinciaConMasHechosEnColeccion;
     }
@@ -67,18 +67,18 @@ public class ExportadorCsv implements IExportadorService {
                     }
                     break;
 
-                case "hora_hechos_categoria":
-                    String[] headerHora = {"id", "fechaCalculo", "categoria", "hora", "cantidad"};
-                    csvWriter.writeNext(headerHora);
+                case "dia_hechos_categoria":
+                    String[] headerDia = {"id", "fechaCalculo", "categoria", "dia", "cantidad"};
+                    csvWriter.writeNext(headerDia);
 
-                    List<HoraHechosSegunCategoria> horas = this.horaHechosSegunCategoriaRepository.findAll();
-                    for(HoraHechosSegunCategoria hhsc : horas) {
+                    List<DiaHechosSegunCategoria> dias = this.diaHechosSegunCategoriaRepository.findAll();
+                    for(DiaHechosSegunCategoria ddsc : dias) {
                         String[] fila = {
-                                String.valueOf(hhsc.getId()),
-                                hhsc.getFechaCalculo().toString(),
-                                hhsc.getCategoria(),
-                                String.valueOf(hhsc.getHora()),
-                                String.valueOf(hhsc.getCantidad())
+                                String.valueOf(ddsc.getId()),
+                                ddsc.getFechaCalculo().toString(),
+                                ddsc.getCategoria(),
+                                String.valueOf(ddsc.getDia()),
+                                String.valueOf(ddsc.getCantidad())
                         };
                         csvWriter.writeNext(fila);
                     }
