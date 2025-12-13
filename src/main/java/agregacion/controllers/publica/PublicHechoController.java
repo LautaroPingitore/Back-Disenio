@@ -49,7 +49,8 @@ public class PublicHechoController {
             @RequestParam(required = false) String ciudad,
             @RequestParam(required = false) String provincia,
             @RequestParam(required = false) String cargaOrigen,
-            @RequestParam(required = false) Boolean busquedaCurada
+            @RequestParam(required = false) Boolean busquedaCurada,
+            @RequestParam(required = false) Long misHechos
     ) {
         if(page == null || page < 1) page = 1;
         if(limit == null || limit < 1) limit = 10;
@@ -69,6 +70,7 @@ public class PublicHechoController {
                 ciudad,
                 provincia,
                 cargaOrigen,
+                misHechos,
                 busquedaCurada
         );
 

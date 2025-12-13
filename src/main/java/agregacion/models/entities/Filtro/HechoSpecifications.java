@@ -102,4 +102,12 @@ public class HechoSpecifications {
         return (root, query, criteriaBuilder) ->
                 criteriaBuilder.equal(root.get("cargaOrigen"), cargaOrigen);
     }
+
+    /**
+     * Crea una especificación para filtrar hechos asociados a un usuario específico.
+     */
+    public static Specification<HechoAgregacion> creadaPor(Long idUsuario) {
+        return (root, query, criteriaBuilder) ->
+                criteriaBuilder.equal(root.get("idUsuario"), idUsuario);
+    }
 }

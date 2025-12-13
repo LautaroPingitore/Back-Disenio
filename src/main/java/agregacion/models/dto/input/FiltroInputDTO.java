@@ -18,9 +18,10 @@ public class FiltroInputDTO {
     private Optional<String> ciudad;
     private Optional<String> provincia;
     private Optional<String> cargaOrigen;
+    private Optional<Long> misHechos;
     private Boolean busquedaCurada;
 
-    public FiltroInputDTO(String idColeccion, String categoria, String fechaInicio, String fechaFin, String localidad, String ciudad, String provincia, String cargaOrigen, Boolean busquedaCurada) {
+    public FiltroInputDTO(String idColeccion, String categoria, String fechaInicio, String fechaFin, String localidad, String ciudad, String provincia, String cargaOrigen, Long misHechos,Boolean busquedaCurada) {
         this.idColeccion = Optional.ofNullable(idColeccion);
         this.categoria = Optional.ofNullable(categoria);
         this.fechaInicio = Optional.ofNullable(fechaInicio);
@@ -29,6 +30,7 @@ public class FiltroInputDTO {
         this.ciudad = Optional.ofNullable(ciudad);
         this.provincia = Optional.ofNullable(provincia);
         this.cargaOrigen = Optional.ofNullable(cargaOrigen);
+        this.misHechos = Optional.ofNullable(misHechos);
         this.busquedaCurada = busquedaCurada;
     }
 }

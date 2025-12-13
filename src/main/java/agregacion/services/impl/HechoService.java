@@ -122,6 +122,9 @@ public class HechoService implements IHechoService {
             CargaOrigen enumOrigen = StringToCargaOrigen.ParsearCargaOrigen(filtroDTO.getCargaOrigen().get());
             spec = spec.and(HechoSpecifications.conCargaOrigen(enumOrigen));
         }
+        if(filtroDTO.getMisHechos().isPresent()) {
+            spec = spec.and(HechoSpecifications.creadaPor(filtroDTO.getMisHechos().get()));
+        }
 
         Page<HechoAgregacion> hechosFiltrados;
         if(filtroDTO.getIdColeccion().isPresent()) {
