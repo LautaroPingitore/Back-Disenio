@@ -55,6 +55,8 @@ public class PublicHechoDinamicaController {
             return ResponseEntity.status(404).body(n.getMessage());
         } catch (ConflictException c) {
             return ResponseEntity.status(409).body(c.getMessage());
+        } catch (BadRequestException n) {
+            return ResponseEntity.status(400).body(n.getMessage());
         }
     }
 }
