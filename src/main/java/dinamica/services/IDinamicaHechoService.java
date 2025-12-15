@@ -9,12 +9,13 @@ import dinamica.models.entities.EstadoSolicitud;
 import dinamica.models.entities.HechoDinamica;
 import dinamica.models.entities.pub_sub.Publicador;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
 
 public interface IDinamicaHechoService extends Publicador {
-    DinamicaHechoOutputDTO create(DinamicaHechoInputDTO hechoInputDTO);
+    DinamicaHechoOutputDTO create(DinamicaHechoInputDTO hechoInputDTO, MultipartFile fichero);
     SolicitudCambioOutputDTO update(Long idHecho, SolicitudCambioInputDTO solicitudCambioInputDTO, Long idUsuario);
     PageOutputDTO getAllSolicitudes(Pageable paginacion, EstadoSolicitud estado);
     DinamicaHechoOutputDTO manejarSolicitud(Long idAdmin, Long idSolicitud, Boolean aceptado);

@@ -19,6 +19,7 @@ import dinamica.models.repositories.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.scheduler.Schedulers;
 import utils.ParseFecha;
@@ -31,6 +32,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import dinamica.services.IDinamicaHechoService;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
@@ -65,7 +67,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
     @Override
     @Transactional("dinamicaTransactionManager")
-    public DinamicaHechoOutputDTO create(DinamicaHechoInputDTO hechoInputDTO) {
+    public DinamicaHechoOutputDTO create(DinamicaHechoInputDTO hechoInputDTO, MultipartFile fichero) {
         HechoDinamica hechoExistente = this.hechosRepository.findByTitulo(hechoInputDTO.getTitulo());
         if(hechoExistente != null) {
             throw new ConflictException("Ya existe un hecho con el titulo: " + hechoInputDTO.getTitulo());
@@ -82,9 +84,30 @@ public class DinamicaHechoService implements IDinamicaHechoService {
 
         List<MultimediaD> multimedias = new ArrayList<>();
         hechoInputDTO.getMultimedia().forEach(m -> {
-            MultimediaD multimedia = new MultimediaD(m.getUrl(), m.getDescripcion());
+            MultimediaD multimedia = new MultimediaD();
+            multimedia.setDescripcion(m.getDescripcion());
+            multimedia.setUrl(m.getUrl());
             multimedias.add(multimedia);
         });
+
+        if(fichero != null && !fichero.isEmpty()) {
+            try {
+                byte[] bytesImagen = fichero.getBytes(); // Convertimos el archivo a bytes
+                String tipoContenido = fichero.getContentType(); // "image/png", etc.
+
+                // Creamos la entidad con los bytes dentro
+                MultimediaD multimediaFoto = new MultimediaD(
+                        null,
+                        "Imagen subida",
+                        bytesImagen,
+                        tipoContenido
+                );
+
+                multimedias.add(multimediaFoto);
+            } catch (IOException e) {
+                throw new BadRequestException("Error al leer los bytes de la imagen");
+            }
+        }
 
         Usuario usuario = null;
         if(hechoInputDTO.getIdUsuario() != null) {
@@ -159,7 +182,9 @@ public class DinamicaHechoService implements IDinamicaHechoService {
         List<MultimediaD> multimedias = List.of();
         if(solicitudInput.getArchivosMultimedia() != null && !solicitudInput.getArchivosMultimedia().isEmpty()) {
             solicitudInput.getArchivosMultimedia().forEach(m -> {
-                MultimediaD multimedia = new MultimediaD(m.getDescripcion(), m.getUrl());
+                MultimediaD multimedia = new MultimediaD();
+                multimedia.setDescripcion(m.getDescripcion());
+                multimedia.setUrl(m.getUrl());
                 multimedias.add(multimedia);
             });
         }
@@ -276,7 +301,7 @@ public class DinamicaHechoService implements IDinamicaHechoService {
     @Override
     @Transactional("dinamicaTransactionManager")
     public String importarVariosHechos(List<DinamicaHechoInputDTO> hechosInputDTOS) {
-        hechosInputDTOS.forEach(this::create);
+        hechosInputDTOS.forEach(h -> this.create(h, null));
         return "Se importaron correctamente los " + hechosInputDTOS.size() +  " hechos";
     }
 

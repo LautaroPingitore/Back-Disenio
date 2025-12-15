@@ -13,10 +13,15 @@ public class DMultimediaDTO {
 
     private String descripcion;
 
+    private byte[] datosImagen;
+    private String tipoContenido;
+
     public static DMultimediaDTO from(MultimediaD multimedia) {
         DMultimediaDTO dto = new DMultimediaDTO();
         dto.setUrl(multimedia.getUrl());
         dto.setDescripcion(multimedia.getDescripcion());
+        dto.setTipoContenido(multimedia.getTipoContenido());
+        dto.setDatosImagen(multimedia.getDatosImagen());
         return dto;
     }
 }

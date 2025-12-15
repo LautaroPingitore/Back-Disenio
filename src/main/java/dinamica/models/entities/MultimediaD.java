@@ -1,6 +1,8 @@
 package dinamica.models.entities;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import jakarta.persistence.Lob;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,4 +14,9 @@ import lombok.Setter;
 public class MultimediaD {
     private String url;
     private String descripcion;
+
+    @Lob // Indica que es un objeto grande (Large Object)
+    @Column(columnDefinition = "LONGBLOB")
+    private byte[] datosImagen;
+    private String tipoContenido;
 }
