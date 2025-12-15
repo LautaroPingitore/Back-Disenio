@@ -356,7 +356,12 @@ public class ColeccionService implements IColeccionService {
 
         if (c.getFecha() != null) {
             Date fechaInicio = ParseFecha.parseFecha(c.getFecha().getFechaInicio());
-            Date fechaFin = ParseFecha.parseFecha(c.getFecha().getFechaFin());
+            Date fechaFin;
+            if(c.getFecha().getFechaFin() == null) {
+                fechaFin = new Date(System.currentTimeMillis());
+            } else {
+                fechaFin = ParseFecha.parseFecha(c.getFecha().getFechaFin());
+            }
             CriterioSegunFecha criterio = new CriterioSegunFecha();
             criterio.setFechaInicio(fechaInicio);
             criterio.setFechaFin(fechaFin);

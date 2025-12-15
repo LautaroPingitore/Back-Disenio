@@ -1,5 +1,6 @@
 package dinamica.controllers.publica;
 
+import _exceptions.BadRequestException;
 import _exceptions.ConflictException;
 import _exceptions.NotFoundException;
 import jakarta.validation.Valid;
@@ -49,6 +50,8 @@ public class PublicHechoDinamicaController {
             return ResponseEntity.status(404).body(n.getMessage());
         } catch (ConflictException c) {
             return ResponseEntity.status(409).body(c.getMessage());
+        } catch (BadRequestException n) {
+            return ResponseEntity.status(400).body(n.getMessage());
         }
     }
 }
