@@ -2,7 +2,6 @@ package _configs;
 
 import _filters.AdminTokenFilter;
 import _filters.JwtAuthenticationFilter;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -15,7 +14,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -29,22 +32,47 @@ public class SecurityConfig {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
+    // ---------------------------------------------------------
+    // 1. ESTE ES EL MÉTODO QUE FALTABA (Configuración CORS)
+    // ---------------------------------------------------------
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        // Le damos permiso al puerto del Front (8085)
+        configuration.setAllowedOrigins(List.of("http://localhost:8085"));
+        // Métodos HTTP permitidos
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        // Headers permitidos (el asterisco es importante para tu Authorization header)
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+
     /**
      * Cadena de Seguridad para las rutas de Admin (/priv).
-     * Esta cadena tiene mayor prioridad (Order 1).
+     * Esta es la que estaba fallando.
      */
     @Bean
     @Order(1)
     public SecurityFilterChain adminFilterChain(HttpSecurity http) throws Exception {
         http
-                // 1. Aplicamos esta configuración SOLO a las rutas que contengan /priv
                 .securityMatcher(new AntPathRequestMatcher("/**/priv/**"))
 
-                // 2. Desactivamos CSRF y configuramos sesión stateless
+                // 2. ACTIVAMOS CORS AQUÍ
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                // 4. Agregamos ÚNICAMENTE el filtro de Admin a esta cadena
+                // Permitimos explícitamente OPTIONS para evitar bloqueos de preflight
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
+                        .anyRequest().authenticated()
+                )
+
                 .addFilterBefore(adminTokenFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -52,7 +80,6 @@ public class SecurityConfig {
 
     /**
      * Cadena de Seguridad Principal para el resto de la API.
-     * Esta cadena tiene menor prioridad (Order 2) y actúa como fallback.
      */
     @Bean
     @Order(2)
@@ -64,17 +91,20 @@ public class SecurityConfig {
         );
 
         http
-                // Esta cadena se aplica a todas las rutas que NO coincidieron con la anterior
+                // 3. ACTIVAMOS CORS TAMBIÉN AQUÍ (Por si acaso)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                // Aplicamos las reglas de autorización generales
                 .authorizeHttpRequests(auth -> auth
+                        // Permitimos OPTIONS
+                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
+
                         .requestMatchers(endpointsPrivados.toArray(new String[0])).authenticated()
-                        .anyRequest().permitAll() // El resto es público
+                        .anyRequest().permitAll()
                 )
 
-                // Agregamos ÚNICAMENTE el filtro JWT a esta cadena
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -82,7 +112,6 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        // Usamos BCrypt, el codificador fuerte y estándar de la industria.
         return new BCryptPasswordEncoder();
     }
 }
