@@ -67,7 +67,7 @@ public class HechoAgregacion {
     @Column(name = "esta_disponible")
     private Boolean estaDisponible = true;
 
-    @ManyToMany(mappedBy = "hechos", fetch = FetchType.LAZY)
+    @ManyToMany(mappedBy = "hechos", fetch = FetchType.EAGER)
     private List<Coleccion> coleccionesEnLasQueEsta = new ArrayList<>();
 
     public void agregarColeccion(Coleccion coleccion) {
