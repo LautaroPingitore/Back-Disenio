@@ -51,11 +51,24 @@ public class HechoDinamica {
     @Column(name = "modificable")
     private Boolean sePuedeModificar;
 
+    private void modificarLugar(LugarD lugar) {
+        var lugarHecho = this.getLugar();
+        if(lugar.getProvincia() != null) {
+            lugarHecho.setProvincia(lugar.getProvincia());
+        }
+        if(lugar.getCiudad() != null) {
+            lugarHecho.setCiudad(lugar.getCiudad());
+        }
+        if(lugar.getLocalidad() != null) {
+            lugarHecho.setLocalidad(lugar.getLocalidad());
+        }
+    }
+
     public HechoDinamica actualizarHecho(SolicitudCambio solicitudCambio) {
         if(solicitudCambio.getTitulo() != null) this.setTitulo(solicitudCambio.getTitulo());
         if(solicitudCambio.getDescripcion() != null) this.setDescripcion(solicitudCambio.getDescripcion());
         if(solicitudCambio.getCategoria() != null) this.setCategoria(solicitudCambio.getCategoria());
-        if(solicitudCambio.getLugar() != null) this.setLugar(solicitudCambio.getLugar());
+        if(solicitudCambio.getLugar() != null) this.modificarLugar(solicitudCambio.getLugar());
         if(solicitudCambio.getFechaAcontecimiento() != null) this.setFechaAcontecimiento(solicitudCambio.getFechaAcontecimiento());
         if (solicitudCambio.getMultimedia() != null) {
             // 1. Creamos una lista completamente NUEVA
