@@ -39,7 +39,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         // Le damos permiso al puerto del Front (8085)
-        configuration.setAllowedOrigins(List.of("http://54.232.5.23:8883"));
+        configuration.setAllowedOrigins(List.of("http://localhost:8883"));
         // Métodos HTTP permitidos
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         // Headers permitidos (el asterisco es importante para tu Authorization header)

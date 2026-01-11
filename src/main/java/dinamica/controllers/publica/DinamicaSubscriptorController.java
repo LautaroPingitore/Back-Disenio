@@ -21,7 +21,7 @@ public class DinamicaSubscriptorController {
     public DinamicaSubscriptorController(IDinamicaHechoService hechoService) {
         this.hechoService = hechoService;
 
-        var url = "http://54.232.5.23:8080/agre/priv/hechos/dinamica";
+        var url = "http://localhost:8080/agre/priv/hechos/dinamica";
         var header = "X-ADMIN-TOKEN";
         var token = "GRUPO-28";
         if(!this.hechoService.estaSuscripto(url)) {
